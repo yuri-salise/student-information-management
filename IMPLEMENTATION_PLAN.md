@@ -9,7 +9,26 @@ Build a full client-server Student Information Management System as two independ
 
 The backend is the authoritative source of academic data, validation, authentication, authorization, and business rules. The frontend is a pure client.
 
-## 2. Source-of-Truth Rules
+## 2. Current Implementation Status & Progress Tracker
+
+| Phase | Description | Status | Evidence / Notes |
+|---|---|---|---|
+| **Phase B1** | Backend Bootstrap | **COMPLETED** | NestJS 12, TS strict, `@prisma/client`, `@prisma/adapter-pg`, `pg`, `class-validator`, `bcrypt`, `@nestjs/swagger` installed. |
+| **Phase B2** | Database & ERD | **COMPLETED** | PostgreSQL 17 in dedicated Docker container (`sims-postgres` on `localhost:5433`, fallback on `localhost:5432`). Schema pushed, 100 students, 20 courses, 2 terms, 20 offerings, 200 enrollments, 100 grades seeded. [`docs/ERD.md`](./docs/ERD.md) created. |
+| **Phase F2** | React Client Bootstrap | **COMPLETED** | Vite + React 19 + TypeScript, `react-router-dom`, `@tanstack/react-query`, `axios`, `lucide-react` installed. `npm run build` passes. |
+| **Phase B3** | Authentication | **IN PROGRESS** | JWT setup (`@nestjs/jwt`, `passport-jwt`), password hashing, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`. |
+| **Phase B4** | Authorization & Guards | **QUEUED** | Roles (`ADMIN`, `REGISTRAR`, `INSTRUCTOR`, `STUDENT`), `@Roles()`, `RolesGuard`, object-level student/instructor data isolation. |
+| **Phase B5** | Core Resources CRUD | **QUEUED** | Programs, Courses, Academic Terms, Students with search/filter/sort/pagination. |
+| **Phase B6** | Academic Transactions | **QUEUED** | Course Offerings, Enrollments (duplicate prevention), Grades, Academic Record aggregate. |
+| **Phase B7** | Collection Features | **QUEUED** | Pagination metadata (`meta`: `total`, `page`, `limit`, `totalPages`), multi-field search, multi-field filters. |
+| **Phase B8** | Swagger Documentation | **QUEUED** | OpenAPI interactive documentation at `/api/docs`. |
+| **Phase B9** | Backend Testing | **QUEUED** | Vitest unit and integration test suite. |
+| **Phase F1** | API Contract Inspection | **QUEUED** | Generate `docs/API-INTEGRATION-MAP.md`. |
+| **Phase F3** | Central API Client & Auth | **QUEUED** | Centralized client with token management and 401/403/422 error normalization. |
+| **Phase F4–F7** | Frontend Screens & Polish | **QUEUED** | Dashboard, Students, Offerings, Enrollments, Grades, Records, full state coverage. |
+| **Phase F8–F9** | E2E & Final Submission | **QUEUED** | Automated E2E tests, AI log, architecture notes, demo checklist. |
+
+## 3. Source-of-Truth Rules
 
 1. The laboratory PDFs are the assessment contract.
 2. The backend API contract is the source of truth for frontend implementation.
@@ -116,7 +135,11 @@ Cross-cutting concerns belong in common infrastructure:
 - configuration
 - logging
 
-Use a relational DB. PostgreSQL + Prisma is the preferred default unless course/environment constraints dictate otherwise.
+Use a relational DB with Prisma ORM:
+- **Dedicated Docker Container**: `postgres:17-alpine` managed via [`docker-compose.yml`](./docker-compose.yml), exposed on host port `5433:5432` (`localhost:5433/sims_db`).
+- **Local Fallback**: Windows PostgreSQL 17 on `localhost:5432/sims_db` (using same credentials: `postgres:341648`).
+- **Connection pooling**: Managed via `@prisma/adapter-pg` and `pg.Pool`.
+
 
 ### Frontend
 
