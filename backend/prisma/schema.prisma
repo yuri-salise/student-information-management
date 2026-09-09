@@ -1,0 +1,166 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  role         String    @default("STUDENT") // ADMIN, REGISTRAR, INSTRUCTOR, STUDENT
+  firstName    String
+  lastName     String
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  student      Student?
+  offerings    CourseOffering[] @relation("InstructorOfferings")
+  submittedGrades Grade[]       @relation("GradeSubmitter")
+
+  @@index([role])
+  @@index([email])
+}
+
+model Program {
+  id          String    @id @default(uuid())
+  code        String    @unique // e.g. "BSCS", "BSIT", "BSIS"
+  name        String
+  description String?
+  department  String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  students    Student[]
+
+  @@index([code])
+}
+
+model Course {
+  id          String    @id @default(uuid())
+  code        String    @unique // e.g. "CS101", "IT201"
+  title       String
+  description String?
+  credits     Int       @default(3)
+  department  String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  offerings   CourseOffering[]
+
+  @@index([code])
+}
+
+model AcademicTerm {
+  id           String    @id @default(uuid())
+  code         String    @unique // e.g. "2024-2025-1S", "2024-2025-2S"
+  name         String    // e.g. "1st Semester A.Y. 2024-2025"
+  academicYear String    // e.g. "2024-2025"
+  semester     String    // e.g. "1st", "2nd", "Summer"
+  startDate    DateTime
+  endDate      DateTime
+  isCurrent    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  offerings    CourseOffering[]
+
+  @@index([code])
+  @@index([isCurrent])
+}
+
+model CourseOffering {
+  id           String    @id @default(uuid())
+  courseId     String
+  termId       String
+  section      String    // e.g. "CS-1A", "IT-2B"
+  instructorId String?
+  capacity     Int       @default(40)
+  schedule     String?   // e.g. "MWF 09:00 - 10:30"
+  room         String?   // e.g. "Lab 3", "Room 402"
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  course       Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  term         AcademicTerm  @relation(fields: [termId], references: [id], onDelete: Cascade)
+  instructor   User?         @relation("InstructorOfferings", fields: [instructorId], references: [id], onDelete: SetNull)
+  enrollments  Enrollment[]
+
+  @@unique([courseId, termId, section])
+  @@index([courseId])
+  @@index([termId])
+  @@index([instructorId])
+}
+
+model Student {
+  id            String    @id @default(uuid())
+  studentNumber String    @unique // e.g. "2024-00001"
+  firstName     String
+  lastName      String
+  email         String    @unique
+  dateOfBirth   DateTime?
+  gender        String?
+  address       String?
+  contactNumber String?
+  yearLevel     Int       @default(1)
+  status        String    @default("ACTIVE") // ACTIVE, INACTIVE, GRADUATED, SUSPENDED
+  programId     String
+  userId        String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  program       Program      @relation(fields: [programId], references: [id], onDelete: Restrict)
+  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  enrollments   Enrollment[]
+
+  @@index([studentNumber])
+  @@index([email])
+  @@index([programId])
+  @@index([status])
+  @@index([yearLevel])
+}
+
+model Enrollment {
+  id               String    @id @default(uuid())
+  studentId        String
+  courseOfferingId String
+  status           String    @default("ENROLLED") // ENROLLED, DROPPED, COMPLETED
+  enrolledAt       DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  student          Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseOffering   CourseOffering @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
+  grade            Grade?
+
+  @@unique([studentId, courseOfferingId])
+  @@index([studentId])
+  @@index([courseOfferingId])
+  @@index([status])
+}
+
+model Grade {
+  id            String    @id @default(uuid())
+  enrollmentId  String    @unique
+  numericGrade  Float     // e.g. 1.0, 1.25, 1.5, 2.0, 3.0, 5.0 (or percentage 95, 88)
+  letterGrade   String?   // e.g. "A", "B+", "Passed", "Failed"
+  remarks       String?   // e.g. "Passed", "Incomplete", "Dropped"
+  submittedById String?
+  submittedAt   DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  enrollment    Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  submittedBy   User?      @relation("GradeSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+
+  @@index([enrollmentId])
+  @@index([submittedById])
+}
+
