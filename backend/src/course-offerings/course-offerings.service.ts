@@ -1,0 +1,283 @@
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service.js';
+import { CreateCourseOfferingDto } from './dto/create-course-offering.dto.js';
+import { UpdateCourseOfferingDto } from './dto/update-course-offering.dto.js';
+import { CourseOfferingQueryDto } from './dto/course-offering-query.dto.js';
+import { PaginatedResult } from '../common/dto/paginated-result.dto.js';
+
+@Injectable()
+export class CourseOfferingsService {
+  constructor(private prisma: PrismaService) {}
+
+  async findAll(query: CourseOfferingQueryDto): Promise<PaginatedResult<any>> {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      termId,
+      courseId,
+      instructorId,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+    } = query;
+
+    const skip = (page - 1) * limit;
+    const where: any = {};
+
+    if (search) {
+      where.OR = [
+        { section: { contains: search, mode: 'insensitive' } },
+        { course: { code: { contains: search, mode: 'insensitive' } } },
+        { course: { title: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    if (termId) where.termId = termId;
+    if (courseId) where.courseId = courseId;
+    if (instructorId) where.instructorId = instructorId;
+
+    const [total, offerings] = await Promise.all([
+      this.prisma.courseOffering.count({ where }),
+      this.prisma.courseOffering.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { [sortBy]: sortOrder },
+        include: {
+          course: true,
+          term: true,
+          instructor: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              role: true,
+            },
+          },
+          enrollments: {
+            where: { status: { not: 'DROPPED' } },
+            select: { id: true },
+          },
+        },
+      }),
+    ]);
+
+    const data = offerings.map((item) => {
+      const enrolledCount = item.enrollments.length;
+      const { enrollments: _enrollments, ...rest } = item;
+      return {
+        ...rest,
+        enrolledCount,
+        availableSeats: Math.max(0, item.capacity - enrolledCount),
+        isFull: enrolledCount >= item.capacity,
+      };
+    });
+
+    const totalPages = Math.ceil(total / limit) || 1;
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    };
+  }
+
+  async findById(id: string) {
+    const offering = await this.prisma.courseOffering.findUnique({
+      where: { id },
+      include: {
+        course: true,
+        term: true,
+        instructor: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            role: true,
+          },
+        },
+        enrollments: {
+          include: {
+            student: {
+              select: {
+                id: true,
+                studentNumber: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                yearLevel: true,
+              },
+            },
+            grade: true,
+          },
+        },
+      },
+    });
+
+    if (!offering) {
+      throw new NotFoundException(`Course offering with ID "${id}" was not found.`);
+    }
+
+    const activeEnrollments = offering.enrollments.filter((e) => e.status !== 'DROPPED');
+    const enrolledCount = activeEnrollments.length;
+
+    return {
+      ...offering,
+      enrolledCount,
+      availableSeats: Math.max(0, offering.capacity - enrolledCount),
+      isFull: enrolledCount >= offering.capacity,
+    };
+  }
+
+  async create(dto: CreateCourseOfferingDto) {
+    const [course, term] = await Promise.all([
+      this.prisma.course.findUnique({ where: { id: dto.courseId } }),
+      this.prisma.academicTerm.findUnique({ where: { id: dto.termId } }),
+    ]);
+
+    if (!course) {
+      throw new NotFoundException(`Course with ID "${dto.courseId}" does not exist.`);
+    }
+    if (!term) {
+      throw new NotFoundException(`Academic term with ID "${dto.termId}" does not exist.`);
+    }
+
+    if (dto.instructorId) {
+      const instructor = await this.prisma.user.findUnique({
+        where: { id: dto.instructorId },
+      });
+      if (!instructor) {
+        throw new NotFoundException(`Instructor with ID "${dto.instructorId}" does not exist.`);
+      }
+    }
+
+    const existingSection = await this.prisma.courseOffering.findUnique({
+      where: {
+        courseId_termId_section: {
+          courseId: dto.courseId,
+          termId: dto.termId,
+          section: dto.section.trim().toUpperCase(),
+        },
+      },
+    });
+
+    if (existingSection) {
+      throw new ConflictException(
+        `Course offering for course "${course.code}", term "${term.code}", and section "${dto.section}" already exists.`,
+      );
+    }
+
+    return this.prisma.courseOffering.create({
+      data: {
+        courseId: dto.courseId,
+        termId: dto.termId,
+        section: dto.section.trim().toUpperCase(),
+        instructorId: dto.instructorId,
+        capacity: dto.capacity,
+        schedule: dto.schedule?.trim(),
+        room: dto.room?.trim(),
+      },
+      include: {
+        course: true,
+        term: true,
+        instructor: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    });
+  }
+
+  async update(id: string, dto: UpdateCourseOfferingDto) {
+    const offering = await this.findById(id);
+
+    const targetCourseId = dto.courseId ?? offering.courseId;
+    const targetTermId = dto.termId ?? offering.termId;
+    const targetSection = dto.section ? dto.section.trim().toUpperCase() : offering.section;
+
+    if (dto.courseId || dto.termId || dto.section) {
+      const existing = await this.prisma.courseOffering.findUnique({
+        where: {
+          courseId_termId_section: {
+            courseId: targetCourseId,
+            termId: targetTermId,
+            section: targetSection,
+          },
+        },
+      });
+      if (existing && existing.id !== id) {
+        throw new ConflictException(
+          `Another course offering already exists with the same course, term, and section (${targetSection}).`,
+        );
+      }
+    }
+
+    if (dto.instructorId) {
+      const instructor = await this.prisma.user.findUnique({
+        where: { id: dto.instructorId },
+      });
+      if (!instructor) {
+        throw new NotFoundException(`Instructor with ID "${dto.instructorId}" does not exist.`);
+      }
+    }
+
+    return this.prisma.courseOffering.update({
+      where: { id },
+      data: {
+        ...(dto.courseId && { courseId: dto.courseId }),
+        ...(dto.termId && { termId: dto.termId }),
+        ...(dto.section && { section: dto.section.trim().toUpperCase() }),
+        ...(dto.instructorId !== undefined && { instructorId: dto.instructorId }),
+        ...(dto.capacity !== undefined && { capacity: dto.capacity }),
+        ...(dto.schedule !== undefined && { schedule: dto.schedule?.trim() }),
+        ...(dto.room !== undefined && { room: dto.room?.trim() }),
+      },
+      include: {
+        course: true,
+        term: true,
+        instructor: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    });
+  }
+
+  async delete(id: string) {
+    await this.findById(id);
+
+    const enrollmentsCount = await this.prisma.enrollment.count({
+      where: { courseOfferingId: id },
+    });
+
+    if (enrollmentsCount > 0) {
+      throw new ConflictException(
+        `Cannot delete course offering because it has ${enrollmentsCount} student enrollment(s). Drop or reassign enrollments first.`,
+      );
+    }
+
+    await this.prisma.courseOffering.delete({
+      where: { id },
+    });
+
+    return { message: 'Course offering successfully deleted.' };
+  }
+}
