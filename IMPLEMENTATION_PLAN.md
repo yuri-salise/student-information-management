@@ -19,10 +19,10 @@ The backend is the authoritative source of academic data, validation, authentica
 | **Phase B3** | Authentication | **COMPLETED** | JWT strategy, bcrypt hashing, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`. Verified with live HTTP tests. Vitest suite passing. |
 | **Phase B4** | Authorization & Guards | **COMPLETED** | Roles (`ADMIN`, `REGISTRAR`, `INSTRUCTOR`, `STUDENT`), `@Roles()`, `RolesGuard`, `StudentIsolationGuard`. |
 | **Phase B8** | Swagger Documentation | **COMPLETED** | OpenAPI 3.0 documentation mounted at `/api/docs` with Bearer auth support. |
-| **Phase B5** | Core Resources CRUD (Phase 4) | **IN PROGRESS / NEXT** | Programs, Courses, Academic Terms, Students with search/filter/sort/pagination. |
-| **Phase B6** | Academic Transactions | **QUEUED** | Course Offerings, Enrollments (duplicate prevention), Grades, Academic Record aggregate. |
-| **Phase B7** | Collection Features | **QUEUED** | Pagination metadata (`meta`: `total`, `page`, `limit`, `totalPages`), multi-field search, multi-field filters. |
-| **Phase B9** | Backend Testing | **QUEUED** | Vitest unit and integration test suite. |
+| **Phase B5** | Core Resources CRUD (Phase 4) | **COMPLETED** | Programs, Courses, Academic Terms, Students with search/filter/sort/pagination. |
+| **Phase B6** | Academic Transactions (Phase 4) | **COMPLETED** | Course Offerings (capacity tracking), Enrollments (duplicate prevention & capacity check), Grades, Academic Record aggregate. |
+| **Phase B7** | Collection Features (Phase 4) | **COMPLETED** | Pagination metadata (`meta`: `total`, `page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`), multi-field search, filters. |
+| **Phase B9** | Backend Testing (Phase 5) | **COMPLETED** | Vitest test suite passing: 27 unit tests across 7 test suites, live HTTP verification script passing 100%. |
 | **Phase F1** | API Contract Inspection | **QUEUED** | Generate `docs/API-INTEGRATION-MAP.md`. |
 | **Phase F3** | Central API Client & Auth | **QUEUED** | Centralized client with token management and 401/403/422 error normalization. |
 | **Phase F4–F7** | Frontend Screens & Polish | **QUEUED** | Dashboard, Students, Offerings, Enrollments, Grades, Records, full state coverage. |
