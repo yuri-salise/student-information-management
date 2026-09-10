@@ -1,0 +1,15 @@
+packages:
+  - 'frontend'
+  - 'backend'
+  - 'packages/*'
+allowBuilds:
+  '@prisma/engines': true
+  '@scarf/scarf': true
+  bcrypt: true
+  prisma: true
+minimumReleaseAgeExclude:
+  - '@types/react-dom@19.3.0'
+  - '@types/react@19.3.0'
+  - react-dom@19.3.0
+  - react@19.3.0
+  - scheduler@0.28.0
