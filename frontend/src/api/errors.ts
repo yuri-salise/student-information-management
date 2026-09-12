@@ -75,7 +75,9 @@ export function normalizeApiError(error: unknown): AppError {
           const msg = item.substring(separatorIdx + 1).trim();
           fieldErrors[field] = msg;
         } else {
-          fieldErrors['_general'] = item;
+          fieldErrors['_general'] = fieldErrors['_general']
+            ? `${fieldErrors['_general']}; ${item}`
+            : item;
         }
       }
     }
