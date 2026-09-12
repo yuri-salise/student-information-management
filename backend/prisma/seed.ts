@@ -230,15 +230,32 @@ async function main() {
 
   console.log('Seeding course offerings (20)...');
   const createdOfferings = [];
-  const sections = ['CS-1A', 'CS-1B', 'IT-1A', 'IT-2A', 'CS-3A', 'IT-3A', 'ED-1A', 'EN-1A', 'BA-1A', 'GE-1A'];
   const instructors = [instructor1.id, instructor2.id];
 
+  function getSectionForCourse(code: string, termSuffix: string): string {
+    const prefix = code.startsWith('CS')
+      ? 'CS'
+      : code.startsWith('IT')
+      ? 'IT'
+      : code.startsWith('EDUC')
+      ? 'ED'
+      : code.startsWith('ENGR')
+      ? 'EN'
+      : code.startsWith('ACCT') || code.startsWith('MGMT')
+      ? 'BA'
+      : 'GE';
+    const numMatch = code.match(/\d/);
+    const year = numMatch ? numMatch[0] : '1';
+    return `${prefix}-${year}${termSuffix}`;
+  }
+
   for (let i = 0; i < 10; i++) {
+    const c = createdCourses[i];
     const offering = await prisma.courseOffering.create({
       data: {
-        courseId: createdCourses[i].id,
+        courseId: c.id,
         termId: term1.id,
-        section: sections[i],
+        section: getSectionForCourse(c.code, i % 2 === 0 ? 'A' : 'B'),
         instructorId: instructors[i % 2],
         capacity: 40,
         schedule: i % 2 === 0 ? 'MWF 08:00 - 09:30' : 'TTH 10:00 - 11:30',
@@ -249,11 +266,12 @@ async function main() {
   }
 
   for (let i = 10; i < 20; i++) {
+    const c = createdCourses[i];
     const offering = await prisma.courseOffering.create({
       data: {
-        courseId: createdCourses[i].id,
+        courseId: c.id,
         termId: term2.id,
-        section: sections[i - 10],
+        section: getSectionForCourse(c.code, i % 2 === 0 ? 'A' : 'B'),
         instructorId: instructors[i % 2],
         capacity: 40,
         schedule: i % 2 === 0 ? 'MWF 13:00 - 14:30' : 'TTH 14:00 - 15:30',
@@ -302,13 +320,25 @@ async function main() {
     const prog = createdPrograms[i % createdPrograms.length];
     const yLevel = (i % 4) + 1;
     const status = i > 95 ? 'GRADUATED' : (i % 17 === 0 ? 'INACTIVE' : 'ACTIVE');
+    const sEmail = `student${i}@sims.edu`;
+
+    const sUser = await prisma.user.create({
+      data: {
+        email: sEmail,
+        passwordHash,
+        role: 'STUDENT',
+        firstName: fn,
+        lastName: `${ln} ${i}`,
+        isActive: status !== 'INACTIVE',
+      },
+    });
 
     const s = await prisma.student.create({
       data: {
         studentNumber: sNum,
         firstName: fn,
         lastName: `${ln} ${i}`,
-        email: `student${i}@sims.edu`,
+        email: sEmail,
         dateOfBirth: new Date(2002 + (yLevel % 3), (i % 12), (i % 28) + 1),
         gender: i % 2 === 0 ? 'Female' : 'Male',
         address: `${100 + i} University Belt, Metro Manila`,
@@ -316,6 +346,7 @@ async function main() {
         yearLevel: yLevel,
         status,
         programId: prog.id,
+        userId: sUser.id,
       },
     });
     createdStudents.push(s);
@@ -386,7 +417,7 @@ async function main() {
   }
 
   console.log('Seed completed successfully on PostgreSQL!');
-  console.log(`- Users: 5 (admin, registrar, 2 instructors, 1 student)`);
+  console.log(`- Users: 104 (admin, registrar, 2 instructors, 100 students)`);
   console.log(`- Programs: ${createdPrograms.length} across 5 College Departments`);
   console.log(`- Students: ${createdStudents.length}`);
   console.log(`- Courses: ${createdCourses.length}`);

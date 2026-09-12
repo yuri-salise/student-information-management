@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../database/prisma.service.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
 import { StudentQueryDto } from './dto/student-query.dto.js';
+import { ProvisionAccountDto } from '../users/dto/provision-account.dto.js';
 import { PaginatedResult } from '../common/dto/paginated-result.dto.js';
 
 @Injectable()
@@ -69,6 +71,14 @@ export class StudentsService {
               code: true,
               name: true,
               department: true,
+            },
+          },
+          user: {
+            select: {
+              id: true,
+              email: true,
+              role: true,
+              isActive: true,
             },
           },
           _count: {
@@ -146,6 +156,32 @@ export class StudentsService {
       throw new ConflictException(`Student with email "${dto.email}" already exists.`);
     }
 
+    let finalUserId = dto.userId;
+    if (dto.createPortalAccount) {
+      const normalizedEmail = dto.email.trim().toLowerCase();
+      const existingUser = await this.prisma.user.findUnique({
+        where: { email: normalizedEmail },
+      });
+      if (existingUser) {
+        throw new ConflictException(
+          `A user account with email "${dto.email}" already exists.`,
+        );
+      }
+      const rawPassword = dto.portalPassword || 'ChangeMe123!';
+      const passwordHash = await bcrypt.hash(rawPassword, 10);
+      const user = await this.prisma.user.create({
+        data: {
+          email: normalizedEmail,
+          passwordHash,
+          firstName: dto.firstName.trim(),
+          lastName: dto.lastName.trim(),
+          role: 'STUDENT',
+          isActive: true,
+        },
+      });
+      finalUserId = user.id;
+    }
+
     const created = await this.prisma.student.create({
       data: {
         studentNumber: dto.studentNumber.trim(),
@@ -159,17 +195,25 @@ export class StudentsService {
         yearLevel: dto.yearLevel,
         status: dto.status ?? 'ACTIVE',
         programId: dto.programId,
-        userId: dto.userId,
+        userId: finalUserId,
       },
       include: {
         program: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            isActive: true,
+          },
+        },
       },
     });
 
-    if (dto.userId && this.prisma.user) {
+    if (finalUserId && this.prisma.user) {
       await this.prisma.user
         .update({
-          where: { id: dto.userId },
+          where: { id: finalUserId },
           data: {
             firstName: dto.firstName.trim(),
             lastName: dto.lastName.trim(),
@@ -180,6 +224,49 @@ export class StudentsService {
     }
 
     return created;
+  }
+
+  async provisionAccount(id: string, dto: ProvisionAccountDto) {
+    const student = await this.prisma.student.findUnique({ where: { id } });
+    if (!student) {
+      throw new NotFoundException(`Student with ID "${id}" was not found.`);
+    }
+
+    if (student.userId) {
+      const existing = await this.prisma.user.findUnique({ where: { id: student.userId } });
+      if (existing) {
+        throw new ConflictException(
+          `Student already has an active linked login account (${existing.email}).`,
+        );
+      }
+    }
+
+    const email = (dto.email || student.email).toLowerCase().trim();
+    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw new ConflictException(
+        `Email "${email}" is already registered to an existing user account.`,
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const user = await this.prisma.user.create({
+      data: {
+        email,
+        passwordHash,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        role: 'STUDENT',
+        isActive: true,
+      },
+    });
+
+    await this.prisma.student.update({
+      where: { id: student.id },
+      data: { userId: user.id },
+    });
+
+    return this.findById(student.id);
   }
 
   async update(id: string, dto: UpdateStudentDto) {

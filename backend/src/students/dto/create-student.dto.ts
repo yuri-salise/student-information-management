@@ -9,6 +9,8 @@ import {
   IsIn,
   IsDateString,
   IsUUID,
+  IsBoolean,
+  MinLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -83,4 +85,21 @@ export class CreateStudentDto {
   @IsOptional()
   @IsUUID('4', { message: 'User ID must be a valid UUID' })
   userId?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Whether to automatically provision a portal login user account for the student',
+  })
+  @IsOptional()
+  @IsBoolean({ message: 'createPortalAccount must be a boolean' })
+  createPortalAccount?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'StudentPass123!',
+    description: 'Initial portal login password if createPortalAccount is true (min 6 chars)',
+  })
+  @IsOptional()
+  @IsString({ message: 'portalPassword must be a string' })
+  @MinLength(6, { message: 'portalPassword must be at least 6 characters long' })
+  portalPassword?: string;
 }

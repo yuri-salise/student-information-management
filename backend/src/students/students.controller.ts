@@ -22,6 +22,7 @@ import { StudentsService } from './students.service.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
 import { StudentQueryDto } from './dto/student-query.dto.js';
+import { ProvisionAccountDto } from '../users/dto/provision-account.dto.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { StudentIsolationGuard } from '../common/guards/student-isolation.guard.js';
 
@@ -74,6 +75,17 @@ export class StudentsController {
   @ApiResponse({ status: 422, description: 'Validation failed.' })
   update(@Param('id') id: string, @Body() dto: UpdateStudentDto) {
     return this.studentsService.update(id, dto);
+  }
+
+  @Post(':id/account')
+  @Roles('ADMIN', 'REGISTRAR')
+  @ApiOperation({ summary: 'Provision a student portal user login account (Admin / Registrar)' })
+  @ApiParam({ name: 'id', description: 'Student UUID' })
+  @ApiResponse({ status: 201, description: 'Student portal account provisioned successfully.' })
+  @ApiResponse({ status: 404, description: 'Student not found.' })
+  @ApiResponse({ status: 409, description: 'Student already has user account or email conflict.' })
+  provisionAccount(@Param('id') id: string, @Body() dto: ProvisionAccountDto) {
+    return this.studentsService.provisionAccount(id, dto);
   }
 
   @Delete(':id')

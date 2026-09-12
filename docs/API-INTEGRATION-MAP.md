@@ -96,7 +96,20 @@ Every non-2xx response is intercepted and normalized by `AllExceptionsFilter`:
 
 ---
 
-### 3.2 Degree Programs (`/api/v1/programs`)
+### 3.2 User Accounts & Faculty Management (`/api/v1/users`)
+
+| Endpoint | Method | Required Roles | Description | Target Frontend Screen / Component |
+|---|---|---|---|---|
+| `/users` | `GET` | `ADMIN`, `REGISTRAR` | Paginated user accounts catalog with `role`, `isActive`, `search`, and pagination | `UsersPage.tsx`, Faculty selection |
+| `/users/:id` | `GET` | `ADMIN`, `REGISTRAR` | Get user profile details by UUID | User details modal |
+| `/users` | `POST` | `ADMIN`, `REGISTRAR` | Create user account (`INSTRUCTOR`, `STUDENT`, `REGISTRAR`, `ADMIN`) | `UserFormModal.tsx` |
+| `/users/:id` | `PATCH` | `ADMIN`, `REGISTRAR` | Update user name, email, role, or password | Edit User Modal |
+| `/users/:id/status` | `PATCH` | `ADMIN`, `REGISTRAR` | Toggle active status (activate/deactivate) | Toggle button / Confirm Dialog |
+| `/users/students/:studentId/provision` | `POST` | `ADMIN`, `REGISTRAR` | Provision login user account for a student | `ProvisionAccountModal.tsx` |
+
+---
+
+### 3.3 Degree Programs (`/api/v1/programs`)
 
 | Endpoint | Method | Required Roles | Description | Target Frontend Screen |
 |---|---|---|---|---|
@@ -141,6 +154,7 @@ Every non-2xx response is intercepted and normalized by `AllExceptionsFilter`:
 | `/students/:id` | `GET` | `ADMIN`, `REGISTRAR`, `INSTRUCTOR`, `STUDENT` | Single student detail. **Guarded by `StudentIsolationGuard`** | `StudentDetailPage.tsx`, Student Profile |
 | `/students` | `POST` | `ADMIN`, `REGISTRAR` | Register new student | `StudentCreateModal.tsx` |
 | `/students/:id` | `PATCH` | `ADMIN`, `REGISTRAR` | Update student profile | `StudentEditModal.tsx` |
+| `/students/:id/account` | `POST` | `ADMIN`, `REGISTRAR` | Provision student portal login account | `ProvisionAccountModal.tsx` |
 | `/students/:id` | `DELETE` | `ADMIN`, `REGISTRAR` | Deactivates if student has enrollments (`status: 'INACTIVE'`); hard-deletes if 0 enrollments | `StudentsPage.tsx` Deactivate Action |
 
 #### `GET /students` Query Parameters:
