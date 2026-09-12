@@ -16,6 +16,7 @@ import {
   GraduationCap,
   X,
 } from 'lucide-react';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 export interface NavItem {
   name: string;
@@ -151,8 +152,8 @@ export const Sidebar: FC<SidebarProps> = ({ onCloseMobile }) => {
       </div>
 
       {/* Sidebar Footer User Info */}
-      <div className="p-3 border-t border-maroon/60 shrink-0 bg-canvas-surface/80">
-        <div className="flex items-center gap-3 px-2 py-1.5">
+      <div className="p-3 border-t border-maroon/60 shrink-0 bg-canvas-surface/80 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="w-8 h-8 rounded-full bg-garnet text-champagne-light border border-flame/30 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
             {user?.role === 'STUDENT' && user?.student?.firstName
               ? user.student.firstName[0]
@@ -172,6 +173,7 @@ export const Sidebar: FC<SidebarProps> = ({ onCloseMobile }) => {
             </div>
           </div>
         </div>
+        <ThemeToggle size="sm" className="shrink-0" />
       </div>
     </aside>
   );

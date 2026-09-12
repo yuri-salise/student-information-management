@@ -5,6 +5,7 @@ import { DemoAccounts } from './DemoAccounts';
 import type { UserRole } from '../../types/auth';
 import { AppError } from '../../api/errors';
 import { GraduationCap, AlertCircle, Loader2 } from 'lucide-react';
+import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 export const LoginPage: FC = () => {
   const { isAuthenticated, login, switchDemoAccount } = useAuth();
@@ -62,6 +63,11 @@ export const LoginPage: FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-canvas-root p-4 relative overflow-hidden text-champagne">
+      {/* Top right theme mode switcher */}
+      <div className="absolute top-5 right-5 z-20">
+        <ThemeToggle showLabel size="md" />
+      </div>
+
       {/* Background ambient lighting */}
       <div
         className="absolute -top-32 -left-32 w-96 h-96 bg-maroon rounded-full blur-3xl opacity-40 pointer-events-none"

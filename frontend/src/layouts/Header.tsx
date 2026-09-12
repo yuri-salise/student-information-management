@@ -13,6 +13,7 @@ import {
   Loader2,
   ChevronDown,
 } from 'lucide-react';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 export interface HeaderProps {
   onMenuToggle?: () => void;
@@ -178,6 +179,9 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
             </div>
           )}
         </div>
+
+        {/* Theme Mode Toggle */}
+        <ThemeToggle size="md" />
 
         {/* Current User Badge */}
         <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-maroon/60">
