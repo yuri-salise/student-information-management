@@ -5,10 +5,13 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { AppError } from '../../api/errors';
-import { useCourses } from '../courses/useCourses';
 import { useTerms } from '../terms/useTerms';
 import { useCreateOffering, useUpdateOffering, useOfferings } from './useOfferings';
-import type { CourseOffering } from '../../types';
+import { CourseSearchSelect } from '../courses/CourseSearchSelect';
+import { SectionCombobox } from './components/SectionCombobox';
+import { RoomFacilityPicker } from './components/RoomFacilityPicker';
+import { ScheduleBuilder } from './components/ScheduleBuilder';
+import type { CourseOffering, Course } from '../../types';
 
 export interface OfferingFormModalProps {
   isOpen: boolean;
@@ -48,17 +51,28 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
   const updateMutation = useUpdateOffering();
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
-  const { data: coursesData, isLoading: isLoadingCourses } = useCourses({ limit: 100 });
   const { data: termsData, isLoading: isLoadingTerms } = useTerms();
   const { data: offeringsData } = useOfferings({ limit: 100 });
 
   const [formData, setFormData] = useState<FormDataState>(initialFormData);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
 
   const prevOpenRef = useRef(false);
   const prevOfferingIdRef = useRef<string | undefined>(undefined);
+
+  // Extract distinct active sections from catalog
+  const existingSections = useMemo(() => {
+    const set = new Set<string>();
+    offeringsData?.data?.forEach((item) => {
+      if (item.section && item.section.trim()) {
+        set.add(item.section.trim());
+      }
+    });
+    return Array.from(set).sort();
+  }, [offeringsData]);
 
   // Collect known instructors from offerings catalog
   const instructors = useMemo(() => {
@@ -95,6 +109,7 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
           schedule: offering.schedule || '',
           room: offering.room || '',
         });
+        setSelectedCourse(offering.course || null);
       } else {
         // Auto-select current term if available
         const currentTerm = termsData?.find((t) => t.isCurrent);
@@ -102,6 +117,7 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
           ...initialFormData,
           termId: currentTerm ? currentTerm.id : '',
         });
+        setSelectedCourse(null);
       }
       setFieldErrors({});
       setConflictError(null);
@@ -111,6 +127,21 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
     prevOpenRef.current = isOpen;
     prevOfferingIdRef.current = offering?.id;
   }, [isOpen, offering, termsData]);
+
+  const handleCourseChange = (courseId: string, course: Course | null) => {
+    setSelectedCourse(course);
+    setFormData((prev) => ({
+      ...prev,
+      courseId,
+    }));
+    if (fieldErrors['courseId']) {
+      setFieldErrors((prev) => {
+        const updated = { ...prev };
+        delete updated['courseId'];
+        return updated;
+      });
+    }
+  };
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -281,27 +312,20 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
           </div>
         )}
 
-        {/* Course & Term Select */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Select
-            id="courseId"
-            name="courseId"
-            label="Course"
-            required
-            value={formData.courseId}
-            onChange={handleChange}
-            error={fieldErrors['courseId']}
-            disabled={isSubmitting || isLoadingCourses}
-            helperText="Curricular subject"
-          >
-            <option value="">-- Select Course --</option>
-            {coursesData?.data?.map((course) => (
-              <option key={course.id} value={course.id}>
-                {course.code} - {course.title} ({course.credits} units)
-              </option>
-            ))}
-          </Select>
+        {/* 1. Curricular Course Search Combobox */}
+        <CourseSearchSelect
+          id="courseId"
+          label="Curricular Course Subject"
+          required
+          value={formData.courseId}
+          onChange={handleCourseChange}
+          error={fieldErrors['courseId']}
+          disabled={isSubmitting}
+          helperText="Type to search course code or title across the entire catalog"
+        />
 
+        {/* 2. Academic Term & Assigned Instructor */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Select
             id="termId"
             name="termId"
@@ -320,21 +344,47 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
               </option>
             ))}
           </Select>
+
+          <Select
+            id="instructorId"
+            name="instructorId"
+            label="Assigned Instructor (Optional)"
+            value={formData.instructorId}
+            onChange={handleChange}
+            error={fieldErrors['instructorId']}
+            disabled={isSubmitting}
+            helperText="Faculty assigned to teach this section"
+          >
+            <option value="">-- Unassigned (No Instructor) --</option>
+            {instructors.map((inst) => (
+              <option key={inst.id} value={inst.id}>
+                {inst.name}
+              </option>
+            ))}
+          </Select>
         </div>
 
-        {/* Section & Capacity */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
+        {/* 3. Section Identifier & Student Capacity */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          <SectionCombobox
             id="section"
-            name="section"
-            label="Section Identifier"
-            placeholder="e.g. CS-1A"
-            required
             value={formData.section}
-            onChange={handleChange}
+            onChange={(section) => {
+              setFormData((prev) => ({ ...prev, section }));
+              if (fieldErrors['section']) {
+                setFieldErrors((prev) => {
+                  const updated = { ...prev };
+                  delete updated['section'];
+                  return updated;
+                });
+              }
+            }}
+            courseCode={selectedCourse?.code || offering?.course?.code}
+            existingSections={existingSections}
             error={fieldErrors['section']}
-            helperText="e.g. CS-1A, IT-2B, GE-1"
+            required
             disabled={isSubmitting}
+            helperText="Cohort section identifier"
           />
 
           <Input
@@ -355,53 +405,41 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
           />
         </div>
 
-        {/* Instructor Select */}
-        <div>
-          <Select
-            id="instructorId"
-            name="instructorId"
-            label="Assigned Instructor (Optional)"
-            value={formData.instructorId}
-            onChange={handleChange}
-            error={fieldErrors['instructorId']}
-            disabled={isSubmitting}
-            helperText="Faculty assigned to teach this section"
-          >
-            <option value="">-- Unassigned (No Instructor) --</option>
-            {instructors.map((inst) => (
-              <option key={inst.id} value={inst.id}>
-                {inst.name}
-              </option>
-            ))}
-          </Select>
-        </div>
+        {/* 4. Classroom / Laboratory Facility Picker */}
+        <RoomFacilityPicker
+          id="room"
+          value={formData.room}
+          onChange={(room) => {
+            setFormData((prev) => ({ ...prev, room }));
+            if (fieldErrors['room']) {
+              setFieldErrors((prev) => {
+                const updated = { ...prev };
+                delete updated['room'];
+                return updated;
+              });
+            }
+          }}
+          error={fieldErrors['room']}
+          disabled={isSubmitting}
+        />
 
-        {/* Schedule & Room */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input
-            id="schedule"
-            name="schedule"
-            label="Class Schedule"
-            placeholder="e.g. MWF 08:00 - 09:30"
-            value={formData.schedule}
-            onChange={handleChange}
-            error={fieldErrors['schedule']}
-            helperText="Days and meeting times"
-            disabled={isSubmitting}
-          />
-
-          <Input
-            id="room"
-            name="room"
-            label="Classroom / Laboratory"
-            placeholder="e.g. Lab 1, ICT Bldg"
-            value={formData.room}
-            onChange={handleChange}
-            error={fieldErrors['room']}
-            helperText="Assigned physical room"
-            disabled={isSubmitting}
-          />
-        </div>
+        {/* 5. Class Meeting Schedule Builder */}
+        <ScheduleBuilder
+          id="schedule"
+          value={formData.schedule}
+          onChange={(schedule) => {
+            setFormData((prev) => ({ ...prev, schedule }));
+            if (fieldErrors['schedule']) {
+              setFieldErrors((prev) => {
+                const updated = { ...prev };
+                delete updated['schedule'];
+                return updated;
+              });
+            }
+          }}
+          error={fieldErrors['schedule']}
+          disabled={isSubmitting}
+        />
       </form>
     </Modal>
   );

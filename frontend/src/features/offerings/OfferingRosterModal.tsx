@@ -18,12 +18,14 @@ export interface OfferingRosterModalProps {
   isOpen: boolean;
   onClose: () => void;
   offeringId?: string | null;
+  onEnrollStudents?: (offeringId: string) => void;
 }
 
 export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
   isOpen,
   onClose,
   offeringId,
+  onEnrollStudents,
 }) => {
   const {
     data: offering,
@@ -60,9 +62,24 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
       }
       description="Official student class list and enrollment status for this section."
       footer={
-        <Button variant="outline" size="md" onClick={onClose}>
-          Close Roster
-        </Button>
+        <div className="flex items-center justify-between w-full">
+          {onEnrollStudents && offering && !isFull && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                onClose();
+                onEnrollStudents(offering.id);
+              }}
+              leftIcon={<Users className="w-4 h-4" />}
+            >
+              Bulk Enroll Students into Section {offering.section}
+            </Button>
+          )}
+          <Button variant="outline" size="md" onClick={onClose} className="ml-auto">
+            Close Roster
+          </Button>
+        </div>
       }
     >
       {isLoading ? (

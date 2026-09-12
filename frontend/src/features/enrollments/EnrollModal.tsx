@@ -31,6 +31,7 @@ export interface EnrollModalProps {
   onClose: () => void;
   onSuccess?: () => void;
   preselectedStudentId?: string | null;
+  preselectedOfferingId?: string | null;
 }
 
 export const EnrollModal: FC<EnrollModalProps> = ({
@@ -38,6 +39,7 @@ export const EnrollModal: FC<EnrollModalProps> = ({
   onClose,
   onSuccess,
   preselectedStudentId,
+  preselectedOfferingId,
 }) => {
   const { user } = useAuth();
   const isStudent = user?.role === 'STUDENT';
@@ -89,10 +91,16 @@ export const EnrollModal: FC<EnrollModalProps> = ({
       setGeneralError(null);
       setSelectedOfferingIds([]);
       setOfferingSearch('');
-      setSelectedSectionOfferingId('');
       setSelectedStudentIds([]);
       setSectionStudentSearch('');
-      setEnrollMode('by-student');
+
+      if (preselectedOfferingId) {
+        setEnrollMode('by-section');
+        setSelectedSectionOfferingId(preselectedOfferingId);
+      } else {
+        setEnrollMode('by-student');
+        setSelectedSectionOfferingId('');
+      }
 
       // Set default student ID
       if (effectiveStudentId) {
@@ -111,7 +119,7 @@ export const EnrollModal: FC<EnrollModalProps> = ({
     }
 
     prevOpenRef.current = isOpen;
-  }, [isOpen, effectiveStudentId, termsData]);
+  }, [isOpen, effectiveStudentId, preselectedOfferingId, termsData]);
 
   // Filter offerings by search input (course code, title, section)
   const filteredOfferings = useMemo(() => {

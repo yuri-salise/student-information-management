@@ -25,6 +25,7 @@ import { useTerms } from '../terms/useTerms';
 import { useOfferings, useDeleteOffering } from './useOfferings';
 import { OfferingFormModal } from './OfferingFormModal';
 import { OfferingRosterModal } from './OfferingRosterModal';
+import { EnrollModal } from '../enrollments/EnrollModal';
 import type { CourseOffering, CourseOfferingQuery } from '../../types';
 
 interface CapacityBarProps {
@@ -96,6 +97,7 @@ export const OfferingsPage: FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingOffering, setEditingOffering] = useState<CourseOffering | null>(null);
   const [rosterOfferingId, setRosterOfferingId] = useState<string | null>(null);
+  const [enrollOfferingId, setEnrollOfferingId] = useState<string | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [offeringToDelete, setOfferingToDelete] = useState<CourseOffering | null>(null);
 
@@ -334,7 +336,7 @@ export const OfferingsPage: FC = () => {
         id: 'actions',
         header: 'Actions',
         align: 'right',
-        width: '210px',
+        width: '270px',
         cell: (item) => (
           <div
             className="flex items-center justify-end gap-1.5"
@@ -350,6 +352,19 @@ export const OfferingsPage: FC = () => {
               <Users className="w-3.5 h-3.5 mr-1 text-flame" />
               <span>Roster</span>
             </Button>
+
+            {canManage && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setEnrollOfferingId(item.id)}
+                title="Bulk enroll students into this section"
+                className="px-2.5 py-1 text-xs font-medium text-flame border-flame/40 hover:bg-flame/15 hover:border-flame"
+              >
+                <UserCheck className="w-3.5 h-3.5 mr-1 text-flame" />
+                <span>Enroll</span>
+              </Button>
+            )}
 
             {canManage && (
               <Button
@@ -631,9 +646,20 @@ export const OfferingsPage: FC = () => {
         isOpen={!!rosterOfferingId}
         onClose={() => setRosterOfferingId(null)}
         offeringId={rosterOfferingId}
+        onEnrollStudents={(id) => setEnrollOfferingId(id)}
       />
 
-      {/* 8. Delete Confirmation Dialog */}
+      {/* 8. Bulk Enroll Modal */}
+      <EnrollModal
+        isOpen={!!enrollOfferingId}
+        onClose={() => setEnrollOfferingId(null)}
+        preselectedOfferingId={enrollOfferingId}
+        onSuccess={() => {
+          setSuccessMessage('Students enrolled into section successfully.');
+        }}
+      />
+
+      {/* 9. Delete Confirmation Dialog */}
       <ConfirmDialog
         isOpen={isDeleteOpen}
         onClose={() => {
