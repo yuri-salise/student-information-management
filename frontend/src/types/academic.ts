@@ -50,3 +50,47 @@ export interface CourseOffering {
   availableSeats: number;
   isFull: boolean;
 }
+
+export interface CreateProgramDto {
+  code: string;
+  name: string;
+  department: string;
+  description?: string;
+}
+
+export type UpdateProgramDto = Partial<CreateProgramDto>;
+
+export interface ProgramQuery {
+  search?: string;
+}
+
+export interface CreateCourseDto {
+  code: string;
+  title: string;
+  credits: number;
+  department: string;
+  description?: string;
+}
+
+export type UpdateCourseDto = Partial<CreateCourseDto>;
+
+export interface CourseQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  department?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface CreateAcademicTermDto {
+  code: string;
+  name: string;
+  academicYear: string;
+  semester: string;
+  startDate: string;
+  endDate: string;
+  isCurrent?: boolean;
+}
+
+export type UpdateAcademicTermDto = Partial<CreateAcademicTermDto>;

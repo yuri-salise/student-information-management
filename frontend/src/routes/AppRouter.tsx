@@ -6,12 +6,12 @@ import { AppShell } from '../layouts/AppShell';
 import { LoginPage } from '../features/auth/LoginPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { StudentsPage } from '../features/students/StudentsPage';
+import { ProgramsPage } from '../features/programs/ProgramsPage';
+import { CoursesPage } from '../features/courses/CoursesPage';
+import { TermsPage } from '../features/terms/TermsPage';
 import { PlaceholderPage } from './PlaceholderPage';
 import { NotFoundPage } from './NotFoundPage';
 import {
-  BookMarked,
-  BookOpen,
-  Calendar,
   Layers,
   ClipboardList,
   Award,
@@ -46,41 +46,11 @@ export const AppRouter: FC = () => {
             }
           />
 
-          <Route
-            path="/programs"
-            element={
-              <PlaceholderPage
-                title="Academic Programs"
-                subtitle="Degree programs, curricula, and department structures"
-                icon={BookMarked}
-                taskReference="Task 8"
-              />
-            }
-          />
+          <Route path="/programs" element={<ProgramsPage />} />
 
-          <Route
-            path="/courses"
-            element={
-              <PlaceholderPage
-                title="Course Catalog"
-                subtitle="Curricular subjects, prerequisites, and credit allocations"
-                icon={BookOpen}
-                taskReference="Task 8"
-              />
-            }
-          />
+          <Route path="/courses" element={<CoursesPage />} />
 
-          <Route
-            path="/terms"
-            element={
-              <PlaceholderPage
-                title="Academic Terms"
-                subtitle="Academic years, semesters, and active term designation"
-                icon={Calendar}
-                taskReference="Task 8"
-              />
-            }
-          />
+          <Route path="/terms" element={<TermsPage />} />
 
           <Route
             path="/offerings"
