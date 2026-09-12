@@ -475,7 +475,11 @@ export const DashboardPage: FC = () => {
               title="Course Offerings"
               value={offeringsData?.meta?.total}
               icon={Layers}
-              footnote="Term course sections"
+              footnote={
+                currentTerm
+                  ? `${currentTerm._count?.offerings ?? 0} in active term • ${offeringsData?.meta?.total ?? 0} all terms`
+                  : 'Term course sections'
+              }
               isLoading={isOfferingsLoading}
               variant="sky"
               onClick={() => navigate('/offerings')}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, type FC, type ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, type FC, type ChangeEvent } from 'react';
 import {
   Layers,
   Plus,
@@ -114,6 +114,25 @@ export const OfferingsPage: FC = () => {
 
   const { data: termsData } = useTerms();
 
+  const currentActiveTerm = useMemo(() => termsData?.find((t) => t.isCurrent), [termsData]);
+  const totalAllOfferings = useMemo(
+    () => termsData?.reduce((sum, t) => sum + (t._count?.offerings ?? 0), 0) ?? 0,
+    [termsData],
+  );
+
+  const initialTermSetRef = useRef(false);
+
+  // Default to currently active term on initial load
+  useEffect(() => {
+    if (!initialTermSetRef.current && termsData && termsData.length > 0) {
+      const active = termsData.find((t) => t.isCurrent);
+      if (active) {
+        setSelectedTermId(active.id);
+        initialTermSetRef.current = true;
+      }
+    }
+  }, [termsData]);
+
   const queryParams: CourseOfferingQuery = useMemo(
     () => ({
       page,
@@ -149,11 +168,13 @@ export const OfferingsPage: FC = () => {
   const handleResetFilters = () => {
     setSearchInput('');
     setDebouncedSearch('');
-    setSelectedTermId('');
+    setSelectedTermId(currentActiveTerm?.id || '');
     setPage(1);
   };
 
-  const hasActiveFilters = Boolean(searchInput || selectedTermId);
+  const hasActiveFilters = Boolean(
+    searchInput || (selectedTermId && selectedTermId !== currentActiveTerm?.id),
+  );
 
   const handleCreateOffering = () => {
     setEditingOffering(null);
@@ -480,17 +501,17 @@ export const OfferingsPage: FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="w-64">
+            <div className="w-72">
               <Select
                 aria-label="Filter by Academic Term"
                 value={selectedTermId}
                 onChange={handleTermChange}
                 className="text-xs py-1.5"
               >
-                <option value="">All Academic Terms</option>
+                <option value="">All Academic Terms ({totalAllOfferings} Total)</option>
                 {termsData?.map((term) => (
                   <option key={term.id} value={term.id}>
-                    {term.code} - {term.name} {term.isCurrent ? '(Current)' : ''}
+                    {term.code} - {term.name} {term.isCurrent ? '(Current)' : ''} ({term._count?.offerings ?? 0} Offerings)
                   </option>
                 ))}
               </Select>
@@ -514,20 +535,26 @@ export const OfferingsPage: FC = () => {
           <div className="flex items-center gap-1.5">
             <Filter className="w-3.5 h-3.5 text-champagne-muted" />
             <span>
-              {hasActiveFilters ? (
+              {selectedTermId ? (
                 <>
-                  Filtered results:{' '}
+                  Showing offerings for{' '}
                   <strong className="text-champagne font-bold">
-                    {offeringsData?.meta?.total ?? 0}
+                    {termsData?.find((t) => t.id === selectedTermId)?.name || 'Selected Term'}
                   </strong>{' '}
-                  matching offering(s)
+                  ({offeringsData?.meta?.total ?? 0} offerings)
+                  {selectedTermId === currentActiveTerm?.id && (
+                    <span className="ml-1.5 text-champagne-muted">
+                      &bull; {totalAllOfferings} total across all terms
+                    </span>
+                  )}
                 </>
               ) : (
                 <>
-                  Total active offerings:{' '}
+                  Total catalog offerings across all terms:{' '}
                   <strong className="text-champagne font-bold">
                     {offeringsData?.meta?.total ?? 0}
-                  </strong>
+                  </strong>{' '}
+                  ({currentActiveTerm?._count?.offerings ?? 0} in active term)
                 </>
               )}
             </span>
