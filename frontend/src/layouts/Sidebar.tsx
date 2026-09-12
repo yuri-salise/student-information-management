@@ -70,7 +70,7 @@ export const NAV_ITEMS: NavItem[] = [
     name: 'Academic Record',
     href: '/academic-record',
     icon: FileText,
-    allowedRoles: ['STUDENT', 'ADMIN', 'REGISTRAR'],
+    allowedRoles: ['STUDENT', 'ADMIN', 'REGISTRAR', 'INSTRUCTOR'],
   },
 ];
 

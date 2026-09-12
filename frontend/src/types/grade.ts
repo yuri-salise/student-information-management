@@ -8,12 +8,22 @@ export interface Grade {
   remarks: string | null;
   submittedAt: string;
   enrollment?: Enrollment;
+  submittedBy?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role?: string;
+  };
 }
 
 export interface GradeQuery {
   studentId?: string;
   courseOfferingId?: string;
   termId?: string;
+  search?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
   page?: number;
   limit?: number;
 }

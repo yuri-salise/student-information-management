@@ -11,12 +11,9 @@ import { CoursesPage } from '../features/courses/CoursesPage';
 import { TermsPage } from '../features/terms/TermsPage';
 import { OfferingsPage } from '../features/offerings/OfferingsPage';
 import { EnrollmentsPage } from '../features/enrollments/EnrollmentsPage';
-import { PlaceholderPage } from './PlaceholderPage';
+import { GradesPage } from '../features/grades/GradesPage';
+import { AcademicRecordPage } from '../features/academic-record/AcademicRecordPage';
 import { NotFoundPage } from './NotFoundPage';
-import {
-  Award,
-  FileText,
-} from 'lucide-react';
 
 export const AppRouter: FC = () => {
   return (
@@ -56,32 +53,16 @@ export const AppRouter: FC = () => {
 
           <Route path="/enrollments" element={<EnrollmentsPage />} />
 
-          <Route
-            path="/grades"
-            element={
-              <PlaceholderPage
-                title="Grades"
-                subtitle="Course grade submissions, status tracking, and evaluations"
-                icon={Award}
-                taskReference="Task 10"
-              />
-            }
-          />
-
-          <Route
-            path="/academic-record"
-            element={
-              <RoleGuard allowedRoles={['STUDENT', 'ADMIN', 'REGISTRAR']}>
-                <PlaceholderPage
-                  title="Academic Record"
-                  subtitle="Official transcripts, earned credits, and GPA calculation"
-                  icon={FileText}
-                  taskReference="Task 10"
-                  allowedRoles={['STUDENT', 'ADMIN', 'REGISTRAR']}
-                />
-              </RoleGuard>
-            }
-          />
+          <Route path="/grades" element={<GradesPage />} />
+ 
+           <Route
+             path="/academic-record"
+             element={
+               <RoleGuard allowedRoles={['STUDENT', 'ADMIN', 'REGISTRAR', 'INSTRUCTOR']}>
+                 <AcademicRecordPage />
+               </RoleGuard>
+             }
+           />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
