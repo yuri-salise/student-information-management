@@ -159,19 +159,16 @@ export class CourseOfferingsService {
       }
     }
 
-    const existingSection = await this.prisma.courseOffering.findUnique({
+    const existingOffering = await this.prisma.courseOffering.findFirst({
       where: {
-        courseId_termId_section: {
-          courseId: dto.courseId,
-          termId: dto.termId,
-          section: dto.section.trim().toUpperCase(),
-        },
+        courseId: dto.courseId,
+        termId: dto.termId,
       },
     });
 
-    if (existingSection) {
+    if (existingOffering) {
       throw new ConflictException(
-        `Course offering for course "${course.code}", term "${term.code}", and section "${dto.section}" already exists.`,
+        `Course "${course.code}" is already offered in academic term "${term.code}" (Section: ${existingOffering.section}). A course cannot have multiple offerings in the same academic term.`,
       );
     }
 
@@ -208,7 +205,20 @@ export class CourseOfferingsService {
     const targetTermId = dto.termId ?? offering.termId;
     const targetSection = dto.section ? dto.section.trim().toUpperCase() : offering.section;
 
-    if (dto.courseId || dto.termId || dto.section) {
+    if (dto.courseId || dto.termId) {
+      const existing = await this.prisma.courseOffering.findFirst({
+        where: {
+          courseId: targetCourseId,
+          termId: targetTermId,
+          NOT: { id },
+        },
+      });
+      if (existing) {
+        throw new ConflictException(
+          `Course is already offered in this academic term (Section: ${existing.section}). A course cannot have multiple offerings in the same academic term.`,
+        );
+      }
+    } else if (dto.section) {
       const existing = await this.prisma.courseOffering.findUnique({
         where: {
           courseId_termId_section: {
