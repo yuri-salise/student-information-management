@@ -1,4 +1,5 @@
 import { useState, type FC, type FormEvent } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { DemoAccounts } from './DemoAccounts';
 import type { UserRole } from '../../types/auth';
@@ -6,13 +7,19 @@ import { AppError } from '../../api/errors';
 import { GraduationCap, AlertCircle, Loader2 } from 'lucide-react';
 
 export const LoginPage: FC = () => {
-  const { login, switchDemoAccount } = useAuth();
+  const { isAuthenticated, login, switchDemoAccount } = useAuth();
+  const location = useLocation();
+  const from = (location.state as { from?: { pathname: string } } | null)?.from?.pathname || '/dashboard';
   const [email, setEmail] = useState('admin@sims.edu');
   const [password, setPassword] = useState('Password123!');
   const [loading, setLoading] = useState(false);
   const [activeDemoRole, setActiveDemoRole] = useState<UserRole | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  if (isAuthenticated) {
+    return <Navigate to={from} replace />;
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
