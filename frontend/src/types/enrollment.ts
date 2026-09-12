@@ -26,6 +26,8 @@ export interface EnrollmentQuery {
   status?: EnrollmentStatus;
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface CreateEnrollmentDto {

@@ -94,3 +94,53 @@ export interface CreateAcademicTermDto {
 }
 
 export type UpdateAcademicTermDto = Partial<CreateAcademicTermDto>;
+
+export interface OfferingRosterItem {
+  id: string;
+  studentId: string;
+  courseOfferingId: string;
+  status: 'ENROLLED' | 'DROPPED' | 'COMPLETED';
+  enrolledAt: string;
+  student: {
+    id: string;
+    studentNumber: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    yearLevel?: number;
+    status?: string;
+  };
+  grade?: {
+    id: string;
+    numericGrade: number;
+    letterGrade: string | null;
+    remarks: string | null;
+  } | null;
+}
+
+export interface CourseOfferingDetail extends CourseOffering {
+  enrollments?: OfferingRosterItem[];
+}
+
+export interface CreateCourseOfferingDto {
+  courseId: string;
+  termId: string;
+  section: string;
+  instructorId?: string;
+  capacity: number;
+  schedule?: string;
+  room?: string;
+}
+
+export type UpdateCourseOfferingDto = Partial<CreateCourseOfferingDto>;
+
+export interface CourseOfferingQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  termId?: string;
+  courseId?: string;
+  instructorId?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}

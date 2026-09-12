@@ -9,11 +9,11 @@ import { StudentsPage } from '../features/students/StudentsPage';
 import { ProgramsPage } from '../features/programs/ProgramsPage';
 import { CoursesPage } from '../features/courses/CoursesPage';
 import { TermsPage } from '../features/terms/TermsPage';
+import { OfferingsPage } from '../features/offerings/OfferingsPage';
+import { EnrollmentsPage } from '../features/enrollments/EnrollmentsPage';
 import { PlaceholderPage } from './PlaceholderPage';
 import { NotFoundPage } from './NotFoundPage';
 import {
-  Layers,
-  ClipboardList,
   Award,
   FileText,
 } from 'lucide-react';
@@ -52,29 +52,9 @@ export const AppRouter: FC = () => {
 
           <Route path="/terms" element={<TermsPage />} />
 
-          <Route
-            path="/offerings"
-            element={
-              <PlaceholderPage
-                title="Course Offerings"
-                subtitle="Term course sections, instructors, schedules, and capacity"
-                icon={Layers}
-                taskReference="Task 9"
-              />
-            }
-          />
+          <Route path="/offerings" element={<OfferingsPage />} />
 
-          <Route
-            path="/enrollments"
-            element={
-              <PlaceholderPage
-                title="Enrollments"
-                subtitle="Student registrations and class rosters"
-                icon={ClipboardList}
-                taskReference="Task 9"
-              />
-            }
-          />
+          <Route path="/enrollments" element={<EnrollmentsPage />} />
 
           <Route
             path="/grades"

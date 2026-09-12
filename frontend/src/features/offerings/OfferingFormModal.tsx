@@ -1,0 +1,408 @@
+import { useState, useEffect, useRef, useMemo, type FC, type FormEvent, type ChangeEvent } from 'react';
+import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { Modal } from '../../components/ui/Modal';
+import { Input } from '../../components/ui/Input';
+import { Select } from '../../components/ui/Select';
+import { Button } from '../../components/ui/Button';
+import { AppError } from '../../api/errors';
+import { useCourses } from '../courses/useCourses';
+import { useTerms } from '../terms/useTerms';
+import { useCreateOffering, useUpdateOffering, useOfferings } from './useOfferings';
+import type { CourseOffering } from '../../types';
+
+export interface OfferingFormModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  offering?: CourseOffering | null;
+  onSuccess?: (offering: CourseOffering) => void;
+}
+
+interface FormDataState {
+  courseId: string;
+  termId: string;
+  section: string;
+  instructorId: string;
+  capacity: number;
+  schedule: string;
+  room: string;
+}
+
+const initialFormData: FormDataState = {
+  courseId: '',
+  termId: '',
+  section: '',
+  instructorId: '',
+  capacity: 40,
+  schedule: '',
+  room: '',
+};
+
+export const OfferingFormModal: FC<OfferingFormModalProps> = ({
+  isOpen,
+  onClose,
+  offering,
+  onSuccess,
+}) => {
+  const isEditMode = !!offering;
+  const createMutation = useCreateOffering();
+  const updateMutation = useUpdateOffering();
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+
+  const { data: coursesData, isLoading: isLoadingCourses } = useCourses({ limit: 100 });
+  const { data: termsData, isLoading: isLoadingTerms } = useTerms();
+  const { data: offeringsData } = useOfferings({ limit: 100 });
+
+  const [formData, setFormData] = useState<FormDataState>(initialFormData);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [conflictError, setConflictError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<string | null>(null);
+
+  const prevOpenRef = useRef(false);
+  const prevOfferingIdRef = useRef<string | undefined>(undefined);
+
+  // Collect known instructors from offerings catalog
+  const instructors = useMemo(() => {
+    const map = new Map<string, { id: string; name: string }>();
+    offeringsData?.data?.forEach((item) => {
+      if (item.instructor) {
+        map.set(item.instructor.id, {
+          id: item.instructor.id,
+          name: `${item.instructor.firstName} ${item.instructor.lastName}`.trim(),
+        });
+      }
+    });
+    if (offering?.instructor) {
+      map.set(offering.instructor.id, {
+        id: offering.instructor.id,
+        name: `${offering.instructor.firstName} ${offering.instructor.lastName}`.trim(),
+      });
+    }
+    return Array.from(map.values());
+  }, [offeringsData, offering]);
+
+  useEffect(() => {
+    const isTransitioningToOpen = isOpen && !prevOpenRef.current;
+    const isOfferingChanging = isOpen && offering?.id !== prevOfferingIdRef.current;
+
+    if (isTransitioningToOpen || isOfferingChanging) {
+      if (offering) {
+        setFormData({
+          courseId: offering.courseId || '',
+          termId: offering.termId || '',
+          section: offering.section || '',
+          instructorId: offering.instructorId || '',
+          capacity: offering.capacity ?? 40,
+          schedule: offering.schedule || '',
+          room: offering.room || '',
+        });
+      } else {
+        // Auto-select current term if available
+        const currentTerm = termsData?.find((t) => t.isCurrent);
+        setFormData({
+          ...initialFormData,
+          termId: currentTerm ? currentTerm.id : '',
+        });
+      }
+      setFieldErrors({});
+      setConflictError(null);
+      setGeneralError(null);
+    }
+
+    prevOpenRef.current = isOpen;
+    prevOfferingIdRef.current = offering?.id;
+  }, [isOpen, offering, termsData]);
+
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: name === 'capacity' ? (value === '' ? '' : Number(value)) : value,
+    }));
+
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[name];
+        return updated;
+      });
+    }
+    if (conflictError) {
+      setConflictError(null);
+    }
+    if (generalError) {
+      setGeneralError(null);
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFieldErrors({});
+    setConflictError(null);
+    setGeneralError(null);
+
+    const errors: Record<string, string> = {};
+    if (!formData.courseId) {
+      errors.courseId = 'Please select a course';
+    }
+    if (!formData.termId) {
+      errors.termId = 'Please select an academic term';
+    }
+    if (!formData.section.trim()) {
+      errors.section = 'Section identifier is required (e.g. CS-1A)';
+    }
+    if (
+      formData.capacity === undefined ||
+      formData.capacity === null ||
+      isNaN(Number(formData.capacity))
+    ) {
+      errors.capacity = 'Capacity is required';
+    } else if (Number(formData.capacity) < 1 || Number(formData.capacity) > 200) {
+      errors.capacity = 'Capacity must be between 1 and 200';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    const payload = {
+      courseId: formData.courseId,
+      termId: formData.termId,
+      section: formData.section.trim().toUpperCase(),
+      instructorId: formData.instructorId ? formData.instructorId : undefined,
+      capacity: Number(formData.capacity),
+      schedule: formData.schedule.trim() || undefined,
+      room: formData.room.trim() || undefined,
+    };
+
+    try {
+      if (isEditMode && offering) {
+        const updated = await updateMutation.mutateAsync({
+          id: offering.id,
+          data: payload,
+        });
+        onSuccess?.(updated);
+        onClose();
+      } else {
+        const created = await createMutation.mutateAsync(payload);
+        onSuccess?.(created);
+        onClose();
+      }
+    } catch (err: unknown) {
+      if (err instanceof AppError) {
+        if (err.statusCode === 422) {
+          if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
+            setFieldErrors(err.fieldErrors);
+            if (err.fieldErrors['_general']) {
+              setGeneralError(err.fieldErrors['_general']);
+            }
+          } else {
+            setGeneralError(err.message || 'Validation failed. Please check form fields.');
+          }
+        } else if (err.statusCode === 409) {
+          setConflictError(
+            err.message ||
+              'A course offering with this Course, Academic Term, and Section already exists.',
+          );
+        } else {
+          setGeneralError(err.message || 'Failed to save course offering.');
+        }
+      } else if (err instanceof Error) {
+        setGeneralError(err.message);
+      } else {
+        setGeneralError('An unexpected server error occurred.');
+      }
+    }
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="lg"
+      title={isEditMode ? 'Edit Course Offering' : 'Create New Course Offering'}
+      description={
+        isEditMode
+          ? `Modify scheduled section and room details for ${offering.course?.code} - ${offering.section}.`
+          : 'Define a scheduled course section with assigned instructor, schedule, room, and seat capacity.'
+      }
+      closeOnClickOutside={!isSubmitting}
+      closeOnEsc={!isSubmitting}
+      showCloseButton={!isSubmitting}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="offering-form"
+            variant="primary"
+            size="md"
+            isLoading={isSubmitting}
+          >
+            {isEditMode ? 'Save Changes' : 'Create Offering'}
+          </Button>
+        </>
+      }
+    >
+      <form id="offering-form" onSubmit={handleSubmit} className="space-y-4">
+        {conflictError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3"
+          >
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-xs">
+              <span className="font-bold block">Duplicate Section Conflict (409)</span>
+              <span>{conflictError}</span>
+            </div>
+          </div>
+        )}
+
+        {generalError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3"
+          >
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-xs">
+              <span className="font-bold block">Action Failed</span>
+              <span>{generalError}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Course & Term Select */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Select
+            id="courseId"
+            name="courseId"
+            label="Course"
+            required
+            value={formData.courseId}
+            onChange={handleChange}
+            error={fieldErrors['courseId']}
+            disabled={isSubmitting || isLoadingCourses}
+            helperText="Curricular subject"
+          >
+            <option value="">-- Select Course --</option>
+            {coursesData?.data?.map((course) => (
+              <option key={course.id} value={course.id}>
+                {course.code} - {course.title} ({course.credits} units)
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            id="termId"
+            name="termId"
+            label="Academic Term"
+            required
+            value={formData.termId}
+            onChange={handleChange}
+            error={fieldErrors['termId']}
+            disabled={isSubmitting || isLoadingTerms}
+            helperText="Scheduled academic term"
+          >
+            <option value="">-- Select Term --</option>
+            {termsData?.map((term) => (
+              <option key={term.id} value={term.id}>
+                {term.code} - {term.name} {term.isCurrent ? '(Current)' : ''}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        {/* Section & Capacity */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            id="section"
+            name="section"
+            label="Section Identifier"
+            placeholder="e.g. CS-1A"
+            required
+            value={formData.section}
+            onChange={handleChange}
+            error={fieldErrors['section']}
+            helperText="e.g. CS-1A, IT-2B, GE-1"
+            disabled={isSubmitting}
+          />
+
+          <Input
+            id="capacity"
+            name="capacity"
+            type="number"
+            min={1}
+            max={200}
+            step={1}
+            label="Max Student Capacity"
+            placeholder="40"
+            required
+            value={formData.capacity}
+            onChange={handleChange}
+            error={fieldErrors['capacity']}
+            helperText="Seat limit (1 to 200 students)"
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Instructor Select */}
+        <div>
+          <Select
+            id="instructorId"
+            name="instructorId"
+            label="Assigned Instructor (Optional)"
+            value={formData.instructorId}
+            onChange={handleChange}
+            error={fieldErrors['instructorId']}
+            disabled={isSubmitting}
+            helperText="Faculty assigned to teach this section"
+          >
+            <option value="">-- Unassigned (No Instructor) --</option>
+            {instructors.map((inst) => (
+              <option key={inst.id} value={inst.id}>
+                {inst.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        {/* Schedule & Room */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            id="schedule"
+            name="schedule"
+            label="Class Schedule"
+            placeholder="e.g. MWF 08:00 - 09:30"
+            value={formData.schedule}
+            onChange={handleChange}
+            error={fieldErrors['schedule']}
+            helperText="Days and meeting times"
+            disabled={isSubmitting}
+          />
+
+          <Input
+            id="room"
+            name="room"
+            label="Classroom / Laboratory"
+            placeholder="e.g. Lab 1, ICT Bldg"
+            value={formData.room}
+            onChange={handleChange}
+            error={fieldErrors['room']}
+            helperText="Assigned physical room"
+            disabled={isSubmitting}
+          />
+        </div>
+      </form>
+    </Modal>
+  );
+};
