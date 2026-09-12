@@ -224,14 +224,14 @@ export const EnrollmentsPage: FC = () => {
         width: '200px',
         cell: (item) => (
           <div className="flex flex-col min-w-0">
-            <span className="font-mono font-bold text-slate-900 text-xs">
+            <span className="font-mono font-bold text-champagne text-xs">
               {item.student?.studentNumber || 'N/A'}
             </span>
-            <span className="font-semibold text-slate-800 text-xs mt-0.5 truncate">
+            <span className="font-semibold text-champagne-light text-xs mt-0.5 truncate">
               {item.student?.lastName}, {item.student?.firstName}
             </span>
             {item.student?.yearLevel && (
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-champagne-muted">
                 Year {item.student.yearLevel}
               </span>
             )}
@@ -249,14 +249,14 @@ export const EnrollmentsPage: FC = () => {
         cell: (item) => (
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-slate-900 text-xs bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+              <span className="font-mono font-bold text-champagne text-xs bg-canvas-surface px-2 py-0.5 rounded border border-garnet/40">
                 {item.courseOffering?.course?.code} - {item.courseOffering?.section}
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-garnet/30 text-champagne border border-flame/40">
                 {item.courseOffering?.course?.credits} Units
               </span>
             </div>
-            <span className="text-xs font-semibold text-slate-800 mt-1 line-clamp-1">
+            <span className="text-xs font-semibold text-champagne mt-1 line-clamp-1">
               {item.courseOffering?.course?.title}
             </span>
           </div>
@@ -268,8 +268,8 @@ export const EnrollmentsPage: FC = () => {
         sortable: false,
         width: '160px',
         cell: (item) => (
-          <div className="flex items-center gap-1.5 text-xs text-slate-700">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs text-champagne-muted">
+            <Calendar className="w-3.5 h-3.5 text-flame shrink-0" />
             <span className="truncate">{item.courseOffering?.term?.code}</span>
           </div>
         ),
@@ -280,21 +280,21 @@ export const EnrollmentsPage: FC = () => {
         sortable: false,
         width: '180px',
         cell: (item) => (
-          <div className="space-y-0.5 text-xs text-slate-600">
+          <div className="space-y-0.5 text-xs text-champagne-muted">
             {item.courseOffering?.schedule && (
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-flame shrink-0" />
                 <span className="truncate">{item.courseOffering.schedule}</span>
               </div>
             )}
             {item.courseOffering?.room && (
               <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-flame shrink-0" />
                 <span className="truncate">{item.courseOffering.room}</span>
               </div>
             )}
             {!item.courseOffering?.schedule && !item.courseOffering?.room && (
-              <span className="text-slate-400 italic">TBD</span>
+              <span className="text-champagne-muted/60 italic">TBD</span>
             )}
           </div>
         ),
@@ -305,8 +305,8 @@ export const EnrollmentsPage: FC = () => {
         sortable: false,
         width: '150px',
         cell: (item) => (
-          <div className="flex items-center gap-1.5 text-xs text-slate-700">
-            <UserCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs text-champagne">
+            <UserCheck className="w-3.5 h-3.5 text-flame shrink-0" />
             <span className="truncate">
               {item.courseOffering?.instructor
                 ? `${item.courseOffering.instructor.firstName} ${item.courseOffering.instructor.lastName}`
@@ -334,12 +334,12 @@ export const EnrollmentsPage: FC = () => {
         cell: (item) => (
           <div>
             {item.grade ? (
-              <span className="inline-flex items-center gap-1 font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-xs border border-emerald-200/80">
+              <span className="inline-flex items-center gap-1 font-mono text-emerald-300 font-bold bg-emerald-950/40 px-2 py-0.5 rounded text-xs border border-emerald-500/40">
                 {item.grade.numericGrade.toFixed(2)}{' '}
                 {item.grade.letterGrade ? `(${item.grade.letterGrade})` : ''}
               </span>
             ) : (
-              <span className="text-slate-400 text-xs italic">Pending</span>
+              <span className="text-champagne-muted/60 text-xs italic">Pending</span>
             )}
           </div>
         ),
@@ -360,7 +360,7 @@ export const EnrollmentsPage: FC = () => {
                 size="sm"
                 onClick={() => handlePromptDrop(item)}
                 title="Drop course registration"
-                className="px-2.5 py-1 text-xs font-medium text-amber-600 hover:text-amber-700 hover:border-amber-300"
+                className="px-2.5 py-1 text-xs font-medium text-amber-400 hover:text-champagne hover:border-amber-400"
               >
                 <UserMinus className="w-3.5 h-3.5 mr-1" />
                 <span>Drop</span>
@@ -373,7 +373,7 @@ export const EnrollmentsPage: FC = () => {
                 size="sm"
                 onClick={() => handlePromptDelete(item)}
                 title="Delete enrollment record"
-                className="px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                className="px-2 py-1 text-xs font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-300"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
@@ -392,14 +392,14 @@ export const EnrollmentsPage: FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-garnet to-maroon border border-flame/30 flex items-center justify-center text-champagne shadow-md shadow-black/20">
               <ClipboardList className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-bold tracking-tight text-champagne-light">
                 {isStudent ? 'My Enrolled Courses' : 'Enrollment Management'}
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-champagne-muted mt-0.5">
                 {isStudent
                   ? 'Manage your academic registrations, class schedules, and self-service course enrollments.'
                   : 'Institutional student course registrations, section rosters, and status evaluations.'}
@@ -423,42 +423,42 @@ export const EnrollmentsPage: FC = () => {
       {/* 2. Student Self-Service Summary Cards */}
       {isStudent && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <GraduationCap className="w-4 h-4 text-indigo-600" />
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center gap-2 text-champagne-muted text-xs font-medium">
+              <GraduationCap className="w-4 h-4 text-flame" />
               <span>Student ID</span>
             </div>
-            <div className="font-mono text-base font-bold text-slate-900 mt-1">
+            <div className="font-mono text-base font-bold text-champagne-light mt-1">
               {user?.student?.studentNumber || 'N/A'}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <BookOpen className="w-4 h-4 text-sky-600" />
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center gap-2 text-champagne-muted text-xs font-medium">
+              <BookOpen className="w-4 h-4 text-flame" />
               <span>Active Classes</span>
             </div>
-            <div className="text-base font-bold text-slate-900 mt-1">
+            <div className="text-base font-bold text-champagne-light mt-1">
               {studentMetrics.activeCount} Sections
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <Award className="w-4 h-4 text-emerald-600" />
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center gap-2 text-champagne-muted text-xs font-medium">
+              <Award className="w-4 h-4 text-flame" />
               <span>Total Units</span>
             </div>
-            <div className="text-base font-bold text-slate-900 mt-1">
+            <div className="text-base font-bold text-champagne-light mt-1">
               {studentMetrics.totalUnits} Units
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <UserMinus className="w-4 h-4 text-amber-600" />
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center gap-2 text-champagne-muted text-xs font-medium">
+              <UserMinus className="w-4 h-4 text-flame" />
               <span>Dropped / Completed</span>
             </div>
-            <div className="text-base font-bold text-slate-900 mt-1">
+            <div className="text-base font-bold text-champagne-light mt-1">
               {studentMetrics.droppedCount} / {studentMetrics.completedCount}
             </div>
           </div>
@@ -469,19 +469,19 @@ export const EnrollmentsPage: FC = () => {
       {successMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start justify-between gap-3 shadow-xs"
+          className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block">Operation Successful</span>
+              <span className="font-bold block text-emerald-300">Operation Successful</span>
               <span>{successMessage}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-emerald-500 hover:text-emerald-700 p-1"
+            className="text-emerald-400 hover:text-emerald-200 p-1 rounded-lg transition-colors"
             aria-label="Dismiss alert"
           >
             <X className="w-4 h-4" />
@@ -493,12 +493,12 @@ export const EnrollmentsPage: FC = () => {
       {(errorMessage || isError) && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start justify-between gap-3 shadow-xs"
+          className="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block">Action Failed</span>
+              <span className="font-bold block text-rose-300">Action Failed</span>
               <span>
                 {errorMessage ||
                   (fetchError instanceof Error
@@ -508,13 +508,13 @@ export const EnrollmentsPage: FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => refetch()}>
+            <Button variant="outline" size="sm" onClick={() => refetch()} className="border-rose-500/40 text-rose-200 hover:bg-rose-900/40">
               Retry
             </Button>
             <button
               type="button"
               onClick={() => setErrorMessage(null)}
-              className="text-rose-500 hover:text-rose-700 p-1"
+              className="text-rose-400 hover:text-rose-200 p-1 rounded-lg transition-colors"
               aria-label="Dismiss alert"
             >
               <X className="w-4 h-4" />
@@ -524,7 +524,7 @@ export const EnrollmentsPage: FC = () => {
       )}
 
       {/* 5. Filter Toolbar */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+      <div className="bg-canvas-surface rounded-xl border border-garnet/30 p-4 shadow-md shadow-black/20 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="w-56">
@@ -599,18 +599,18 @@ export const EnrollmentsPage: FC = () => {
                 size="sm"
                 onClick={handleResetFilters}
                 leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                className="text-xs text-slate-600 hover:text-slate-900"
+                className="text-xs text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50"
               >
                 Reset Filters
               </Button>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 text-xs text-champagne-muted">
+            <Filter className="w-3.5 h-3.5 text-flame" />
             <span>
               Total records:{' '}
-              <strong className="text-slate-800">
+              <strong className="text-champagne-light">
                 {enrollmentsData?.meta?.total ?? 0}
               </strong>
             </span>
@@ -698,17 +698,17 @@ export const EnrollmentsPage: FC = () => {
         isLoading={updateEnrollmentMutation.isPending}
         message={
           <div>
-            <p>
+            <p className="text-champagne/90">
               Are you sure you want to drop course{' '}
-              <strong className="text-slate-900 font-bold">
+              <strong className="text-champagne-light font-bold">
                 {enrollmentToDrop?.courseOffering?.course?.code} - Section{' '}
                 {enrollmentToDrop?.courseOffering?.section}
               </strong>{' '}
               ({enrollmentToDrop?.courseOffering?.course?.title})?
             </p>
-            <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+            <p className="mt-2 text-xs text-champagne-muted leading-relaxed">
               Dropping will update your status to{' '}
-              <strong className="text-slate-700 font-semibold">DROPPED</strong> and release your
+              <strong className="text-champagne font-semibold">DROPPED</strong> and release your
               reserved seat back to open registration.
             </p>
           </div>
@@ -729,18 +729,18 @@ export const EnrollmentsPage: FC = () => {
         isLoading={deleteEnrollmentMutation.isPending}
         message={
           <div>
-            <p>
+            <p className="text-champagne/90">
               Are you sure you want to permanently delete this enrollment record for{' '}
-              <strong className="text-slate-900 font-bold">
+              <strong className="text-champagne-light font-bold">
                 {enrollmentToDelete?.student?.lastName}, {enrollmentToDelete?.student?.firstName}
               </strong>{' '}
               in{' '}
-              <strong className="text-slate-900 font-bold">
+              <strong className="text-champagne-light font-bold">
                 {enrollmentToDelete?.courseOffering?.course?.code}
               </strong>
               ?
             </p>
-            <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+            <p className="mt-2 text-xs text-champagne-muted leading-relaxed">
               This action permanently purges the registration. Records with submitted academic
               grades cannot be deleted.
             </p>

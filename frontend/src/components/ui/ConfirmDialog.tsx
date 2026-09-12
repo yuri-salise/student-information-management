@@ -31,21 +31,21 @@ const typeIconConfig: Record<
 > = {
   destructive: {
     icon: AlertTriangle,
-    bgClass: 'bg-rose-100',
-    textClass: 'text-rose-600',
-    borderClass: 'border-rose-200',
+    bgClass: 'bg-red-950/80',
+    textClass: 'text-red-300',
+    borderClass: 'border-red-800/60',
   },
   warning: {
     icon: AlertCircle,
-    bgClass: 'bg-amber-100',
-    textClass: 'text-amber-600',
-    borderClass: 'border-amber-200',
+    bgClass: 'bg-amber-950/80',
+    textClass: 'text-amber-300',
+    borderClass: 'border-amber-800/60',
   },
   info: {
     icon: Info,
-    bgClass: 'bg-indigo-100',
-    textClass: 'text-indigo-600',
-    borderClass: 'border-indigo-200',
+    bgClass: 'bg-flame/20',
+    textClass: 'text-flame-light',
+    borderClass: 'border-flame/40',
   },
 };
 
@@ -104,14 +104,18 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
     >
       <div className="flex items-start gap-4">
         <div
-          className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center border ${config.bgClass} ${config.textClass} ${config.borderClass}`}
+          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border ${config.bgClass} ${config.textClass} ${config.borderClass}`}
+          aria-hidden="true"
         >
-          <IconComponent className="w-5 h-5" aria-hidden="true" />
+          <IconComponent className="w-5 h-5" />
         </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="text-base font-bold text-slate-900 leading-snug">{title}</h3>
+
+        <div className="space-y-2 flex-1">
+          <h3 className="text-base font-bold text-champagne-light leading-snug">
+            {title}
+          </h3>
           {content && (
-            <div className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            <div className="text-xs text-champagne-muted leading-relaxed">
               {content}
             </div>
           )}

@@ -107,11 +107,11 @@ export function DataTable<T>({
 
   return (
     <div
-      className={`w-full bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden ${className}`}
+      className={`w-full bg-maroon-dark/95 rounded-xl border border-garnet/40 shadow-lg overflow-hidden text-champagne ${className}`}
     >
       {/* Optional Toolbar Slot */}
       {toolbar && (
-        <div className="p-4 border-b border-slate-200 bg-white">{toolbar}</div>
+        <div className="p-4 border-b border-maroon/60 bg-canvas-surface/80">{toolbar}</div>
       )}
 
       {/* Table Container */}
@@ -119,7 +119,7 @@ export function DataTable<T>({
         <table className="w-full text-left border-collapse">
           {/* Table Header */}
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-600 select-none">
+            <tr className="border-b border-maroon/60 bg-canvas-surface text-xs font-semibold uppercase tracking-wider text-champagne select-none">
               {columns.map((col, idx) => {
                 const align = col.align || 'left';
                 const sortKey = getSortKey(col);
@@ -149,7 +149,7 @@ export function DataTable<T>({
                       <button
                         type="button"
                         onClick={() => handleHeaderClick(col)}
-                        className={`inline-flex items-center gap-1.5 hover:text-indigo-600 transition-colors cursor-pointer group focus:outline-none focus:text-indigo-600 ${
+                        className={`inline-flex items-center gap-1.5 hover:text-flame transition-colors cursor-pointer group focus:outline-none focus:text-flame ${
                           align === 'center'
                             ? 'mx-auto'
                             : align === 'right'
@@ -157,23 +157,23 @@ export function DataTable<T>({
                             : ''
                         }`}
                       >
-                        <span>{headerContent}</span>
+                        <span className="font-semibold">{headerContent}</span>
                         <span className="shrink-0">
                           {isCurrentSort ? (
                             sortOrder === 'asc' ? (
                               <ArrowUp
-                                className="w-3.5 h-3.5 text-indigo-600"
+                                className="w-3.5 h-3.5 text-flame"
                                 aria-hidden="true"
                               />
                             ) : (
                               <ArrowDown
-                                className="w-3.5 h-3.5 text-indigo-600"
+                                className="w-3.5 h-3.5 text-flame"
                                 aria-hidden="true"
                               />
                             )
                           ) : (
                             <ArrowUpDown
-                              className="w-3.5 h-3.5 text-slate-400 opacity-60 group-hover:opacity-100 transition-opacity"
+                              className="w-3.5 h-3.5 text-champagne-dark opacity-60 group-hover:opacity-100 transition-opacity"
                               aria-hidden="true"
                             />
                           )}
@@ -189,7 +189,7 @@ export function DataTable<T>({
           </thead>
 
           {/* Table Body */}
-          <tbody className="divide-y divide-slate-100 bg-white text-sm text-slate-700">
+          <tbody className="divide-y divide-maroon/40 bg-canvas-surface/40 text-sm text-champagne">
             {isLoading ? (
               // Loading Skeleton Rows
               Array.from({ length: loadingRowCount }).map((_, rowIdx) => (
@@ -199,7 +199,7 @@ export function DataTable<T>({
                       key={`skeleton-cell-${rowIdx}-${colIdx}`}
                       className={`px-4 py-3.5 ${alignClasses[col.align || 'left']}`}
                     >
-                      <div className="h-4 bg-slate-200 rounded-md w-3/4" />
+                      <div className="h-4 bg-maroon/70 rounded-md w-3/4" />
                     </td>
                   ))}
                 </tr>
@@ -212,15 +212,15 @@ export function DataTable<T>({
                     {emptyIcon ? (
                       <div className="mb-3">{emptyIcon}</div>
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-slate-400">
+                      <div className="w-12 h-12 rounded-full bg-maroon/60 border border-garnet/40 flex items-center justify-center mb-3 text-champagne-muted">
                         <Inbox className="w-6 h-6" aria-hidden="true" />
                       </div>
                     )}
-                    <h4 className="text-sm font-semibold text-slate-800 tracking-tight">
+                    <h4 className="text-sm font-semibold text-champagne-light tracking-tight">
                       {emptyMessage}
                     </h4>
                     {emptyDescription && (
-                      <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                      <p className="text-xs text-champagne-muted mt-1 leading-relaxed">
                         {emptyDescription}
                       </p>
                     )}
@@ -240,8 +240,8 @@ export function DataTable<T>({
                     onClick={() => isClickable && onRowClick(row)}
                     className={`transition-colors ${
                       isClickable
-                        ? 'cursor-pointer hover:bg-indigo-50/40 active:bg-indigo-50/70'
-                        : 'hover:bg-slate-50/80'
+                        ? 'cursor-pointer hover:bg-garnet/30 active:bg-garnet/50'
+                        : 'hover:bg-maroon/40'
                     }`}
                   >
                     {columns.map((col, colIdx) => {

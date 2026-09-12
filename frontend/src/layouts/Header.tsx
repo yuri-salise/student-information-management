@@ -19,10 +19,10 @@ export interface HeaderProps {
 }
 
 const roleBadgeStyles: Record<UserRole, string> = {
-  ADMIN: 'bg-purple-50 text-purple-700 border-purple-200',
-  REGISTRAR: 'bg-sky-50 text-sky-700 border-sky-200',
-  INSTRUCTOR: 'bg-amber-50 text-amber-700 border-amber-200',
-  STUDENT: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  ADMIN: 'bg-garnet/60 text-champagne-light border-flame/50',
+  REGISTRAR: 'bg-flame/20 text-flame-light border-flame/40',
+  INSTRUCTOR: 'bg-amber-950/70 text-amber-300 border-amber-700/50',
+  STUDENT: 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50',
 };
 
 const ALL_ROLES: UserRole[] = ['ADMIN', 'REGISTRAR', 'INSTRUCTOR', 'STUDENT'];
@@ -74,13 +74,13 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
   };
 
   return (
-    <header className="sticky top-0 z-20 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between">
+    <header className="sticky top-0 z-20 h-16 bg-maroon-dark/95 backdrop-blur-xs border-b border-maroon/60 px-4 sm:px-6 flex items-center justify-between text-champagne">
       {/* Left section: Hamburger button & Active Term Badge */}
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onMenuToggle}
-          className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg lg:hidden transition cursor-pointer"
+          className="p-2 text-champagne-muted hover:text-champagne-light hover:bg-maroon rounded-lg lg:hidden transition cursor-pointer"
           aria-label="Open sidebar"
         >
           <Menu className="w-5 h-5" />
@@ -88,19 +88,19 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
 
         {/* Active Term Pill */}
         {isTermLoading ? (
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200 animate-pulse">
-            <span className="w-2 h-2 rounded-full bg-slate-400" />
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-maroon/40 text-champagne-muted border border-maroon/60 animate-pulse">
+            <span className="w-2 h-2 rounded-full bg-champagne-dark" />
             <span className="hidden sm:inline">Loading term...</span>
           </div>
         ) : currentTerm ? (
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200/80 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-semibold hidden sm:inline">Active Term:</span>
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-flame/15 text-champagne-light border border-flame/40 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-flame animate-pulse" />
+            <span className="font-semibold text-flame-light hidden sm:inline">Active Term:</span>
             <span className="truncate max-w-[140px] sm:max-w-none">{currentTerm.name}</span>
           </div>
         ) : (
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-maroon/40 text-champagne-muted border border-maroon/60">
+            <Calendar className="w-3.5 h-3.5 text-champagne-dark" />
             <span>No Active Term</span>
           </div>
         )}
@@ -113,20 +113,20 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
           <button
             type="button"
             onClick={() => setRoleSwitcherOpen((prev) => !prev)}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200/80 rounded-lg transition cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-champagne bg-maroon hover:bg-maroon-light border border-garnet/60 rounded-lg transition cursor-pointer shadow-xs"
             title="Switch demo account"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="hidden md:inline">Demo Role:</span>
-            <span className="capitalize">{user?.role?.toLowerCase()}</span>
-            <ChevronDown className={`w-3.5 h-3.5 text-indigo-500 transition-transform ${roleSwitcherOpen ? 'rotate-180' : ''}`} />
+            <Sparkles className="w-3.5 h-3.5 text-flame" />
+            <span className="hidden md:inline text-champagne-muted">Demo Role:</span>
+            <span className="capitalize font-bold text-champagne-light">{user?.role?.toLowerCase()}</span>
+            <ChevronDown className={`w-3.5 h-3.5 text-champagne-muted transition-transform ${roleSwitcherOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {roleSwitcherOpen && (
-            <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-              <div className="px-3 py-2 border-b border-slate-100">
-                <p className="text-xs font-bold text-slate-900">Switch Demo Account</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+            <div className="absolute right-0 mt-2 w-72 bg-maroon-dark rounded-xl shadow-2xl border border-garnet/60 py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="px-3 py-2 border-b border-maroon/60">
+                <p className="text-xs font-bold text-champagne-light">Switch Demo Account</p>
+                <p className="text-[11px] text-champagne-muted mt-0.5">
                   Simulate different system roles instantly
                 </p>
               </div>
@@ -144,13 +144,13 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
                       onClick={() => handleRoleSelect(role)}
                       className={`w-full flex items-center justify-between px-3 py-2 text-left rounded-lg text-xs transition cursor-pointer disabled:opacity-50 ${
                         isCurrent
-                          ? 'bg-indigo-50/70 text-indigo-900 font-semibold'
-                          : 'hover:bg-slate-50 text-slate-700'
+                          ? 'bg-garnet/70 text-champagne-light font-semibold border-l-2 border-flame'
+                          : 'hover:bg-maroon/50 text-champagne'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span>{creds.label}</span>
+                          <span className="font-medium text-champagne-light">{creds.label}</span>
                           <span
                             className={`px-1.5 py-0.5 text-[10px] font-bold rounded-md border ${
                               roleBadgeStyles[role]
@@ -159,16 +159,16 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
                             {role}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <div className="text-[11px] text-champagne-muted truncate mt-0.5">
                           {creds.email}
                         </div>
                       </div>
 
                       <div className="shrink-0 ml-2">
                         {isLoadingThis ? (
-                          <Loader2 className="w-4 h-4 text-indigo-600 animate-spin" />
+                          <Loader2 className="w-4 h-4 text-flame animate-spin" />
                         ) : isCurrent ? (
-                          <Check className="w-4 h-4 text-indigo-600" />
+                          <Check className="w-4 h-4 text-flame" />
                         ) : null}
                       </div>
                     </button>
@@ -180,14 +180,16 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
         </div>
 
         {/* Current User Badge */}
-        <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200">
+        <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-maroon/60">
           <div className="text-right">
-            <div className="text-xs font-semibold text-slate-800 leading-tight">
-              {user?.firstName} {user?.lastName}
+            <div className="text-xs font-semibold text-champagne-light leading-tight">
+              {user?.role === 'STUDENT' && user?.student?.firstName
+                ? `${user.student.firstName} ${user.student.lastName || ''}`.trim()
+                : `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'User'}
             </div>
             <span
               className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded-full border leading-none mt-0.5 ${
-                user?.role ? roleBadgeStyles[user.role] : 'bg-slate-100 text-slate-600'
+                user?.role ? roleBadgeStyles[user.role] : 'bg-maroon text-champagne-muted border-maroon-dark'
               }`}
             >
               {user?.role}
@@ -199,10 +201,10 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
         <button
           type="button"
           onClick={logout}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-champagne-muted hover:text-champagne-light hover:bg-garnet/40 rounded-lg border border-garnet/50 transition cursor-pointer"
           title="Sign out of your session"
         >
-          <LogOut className="w-3.5 h-3.5" />
+          <LogOut className="w-3.5 h-3.5 text-flame" />
           <span className="hidden sm:inline">Sign Out</span>
         </button>
       </div>

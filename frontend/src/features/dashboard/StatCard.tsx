@@ -17,39 +17,39 @@ export interface StatCardProps {
 
 const variantStyles: Record<StatCardVariant, { iconBg: string; iconColor: string; accentBorder: string }> = {
   indigo: {
-    iconBg: 'bg-indigo-50 text-indigo-600',
-    iconColor: 'text-indigo-600',
-    accentBorder: 'hover:border-indigo-300 hover:shadow-indigo-500/5',
+    iconBg: 'bg-garnet/40 border border-flame/30',
+    iconColor: 'text-flame',
+    accentBorder: 'hover:border-flame/60 hover:shadow-maroon/50',
   },
   emerald: {
-    iconBg: 'bg-emerald-50 text-emerald-600',
-    iconColor: 'text-emerald-600',
-    accentBorder: 'hover:border-emerald-300 hover:shadow-emerald-500/5',
+    iconBg: 'bg-emerald-950/70 border border-emerald-700/50',
+    iconColor: 'text-emerald-400',
+    accentBorder: 'hover:border-emerald-500/60 hover:shadow-emerald-950/40',
   },
   amber: {
-    iconBg: 'bg-amber-50 text-amber-600',
-    iconColor: 'text-amber-600',
-    accentBorder: 'hover:border-amber-300 hover:shadow-amber-500/5',
+    iconBg: 'bg-amber-950/70 border border-amber-700/50',
+    iconColor: 'text-amber-400',
+    accentBorder: 'hover:border-amber-500/60 hover:shadow-amber-950/40',
   },
   sky: {
-    iconBg: 'bg-sky-50 text-sky-600',
-    iconColor: 'text-sky-600',
-    accentBorder: 'hover:border-sky-300 hover:shadow-sky-500/5',
+    iconBg: 'bg-flame/20 border border-flame/40',
+    iconColor: 'text-flame-light',
+    accentBorder: 'hover:border-flame/60 hover:shadow-maroon/50',
   },
   purple: {
-    iconBg: 'bg-purple-50 text-purple-600',
-    iconColor: 'text-purple-600',
-    accentBorder: 'hover:border-purple-300 hover:shadow-purple-500/5',
+    iconBg: 'bg-garnet/60 border border-flame/40',
+    iconColor: 'text-champagne-light',
+    accentBorder: 'hover:border-flame/60 hover:shadow-maroon/50',
   },
   rose: {
-    iconBg: 'bg-rose-50 text-rose-600',
-    iconColor: 'text-rose-600',
-    accentBorder: 'hover:border-rose-300 hover:shadow-rose-500/5',
+    iconBg: 'bg-red-950/70 border border-red-700/50',
+    iconColor: 'text-red-400',
+    accentBorder: 'hover:border-red-500/60 hover:shadow-red-950/40',
   },
   default: {
-    iconBg: 'bg-slate-100 text-slate-700',
-    iconColor: 'text-slate-600',
-    accentBorder: 'hover:border-slate-300 hover:shadow-slate-500/5',
+    iconBg: 'bg-maroon/60 border border-garnet/50',
+    iconColor: 'text-champagne',
+    accentBorder: 'hover:border-flame/50 hover:shadow-maroon/50',
   },
 };
 
@@ -69,20 +69,20 @@ export const StatCard: FC<StatCardProps> = ({
   if (isLoading) {
     return (
       <div
-        className={`bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs transition ${className}`}
+        className={`bg-maroon-dark rounded-xl border border-garnet/40 p-5 shadow-sm transition ${className}`}
         aria-busy="true"
         aria-label={`Loading ${title}`}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2 flex-1">
-            <div className="h-3.5 w-24 bg-slate-200 rounded animate-pulse" />
-            <div className="h-8 w-20 bg-slate-200 rounded animate-pulse" />
+            <div className="h-3.5 w-24 bg-maroon/70 rounded animate-pulse" />
+            <div className="h-8 w-20 bg-maroon/70 rounded animate-pulse" />
           </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-100 animate-pulse shrink-0" />
+          <div className="w-12 h-12 rounded-xl bg-maroon/60 animate-pulse shrink-0" />
         </div>
         {footnote && (
-          <div className="mt-4 pt-3 border-t border-slate-100">
-            <div className="h-3 w-36 bg-slate-100 rounded animate-pulse" />
+          <div className="mt-4 pt-3 border-t border-maroon/50">
+            <div className="h-3 w-36 bg-maroon/50 rounded animate-pulse" />
           </div>
         )}
       </div>
@@ -98,9 +98,9 @@ export const StatCard: FC<StatCardProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs transition-all duration-200 ${
+      className={`bg-gradient-to-br from-maroon via-maroon to-maroon-dark rounded-xl border border-garnet/40 p-5 shadow-lg transition-all duration-200 text-champagne ${
         onClick
-          ? `cursor-pointer hover:shadow-md ${config.accentBorder} focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500`
+          ? `cursor-pointer hover:shadow-xl ${config.accentBorder} focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-flame`
           : ''
       } ${className}`}
       onClick={onClick}
@@ -110,24 +110,24 @@ export const StatCard: FC<StatCardProps> = ({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">
+          <p className="text-xs font-semibold uppercase tracking-wider text-champagne-muted truncate">
             {title}
           </p>
           <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <span className="text-2xl sm:text-3xl font-bold text-champagne-light tracking-tight">
               {value !== undefined && value !== null ? value : '—'}
             </span>
             {badge && <span className="shrink-0">{badge}</span>}
           </div>
         </div>
 
-        <div className={`p-3 rounded-xl shrink-0 ${config.iconBg}`} aria-hidden="true">
+        <div className={`p-3 rounded-xl shrink-0 ${config.iconBg} ${config.iconColor}`} aria-hidden="true">
           <IconComponent className="w-6 h-6" />
         </div>
       </div>
 
       {footnote && (
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="mt-4 pt-3 border-t border-maroon/50 flex items-center justify-between text-xs text-champagne-muted">
           <span className="truncate">{footnote}</span>
         </div>
       )}

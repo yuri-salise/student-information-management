@@ -1,8 +1,43 @@
 @import "tailwindcss";
 
+@theme {
+  --color-canvas-root: #140002;
+  --color-canvas-surface: #240003;
+  --color-maroon-dark: #380004;
+  --color-maroon: #5E0006;
+  --color-maroon-light: #730008;
+  --color-garnet: #9B0F06;
+  --color-garnet-light: #B8190E;
+  --color-flame: #D53E0F;
+  --color-flame-light: #E85020;
+  --color-champagne: #EED9B9;
+  --color-champagne-light: #FAF3E7;
+  --color-champagne-muted: #BFA88F;
+  --color-champagne-dark: #8F7860;
+}
+
 @layer base {
   body {
+    background-color: var(--color-canvas-root);
+    color: var(--color-champagne);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Custom scrollbar for deep dark theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #140002;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #5E0006;
+    border-radius: 4px;
+    border: 1px solid rgba(238, 217, 185, 0.1);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #9B0F06;
   }
 }
 
@@ -12,4 +47,3 @@
     color: #000000 !important;
   }
 }
-

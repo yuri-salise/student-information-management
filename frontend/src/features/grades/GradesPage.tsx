@@ -29,6 +29,7 @@ import { useOfferings, useOffering } from '../offerings/useOfferings';
 import { useTerms } from '../terms/useTerms';
 import { useStudents } from '../students/useStudents';
 import type { Grade, GradeQuery } from '../../types';
+import { resolveGradeStatus } from '../../types';
 
 export const GradesPage: FC = () => {
   const navigate = useNavigate();
@@ -172,7 +173,9 @@ export const GradesPage: FC = () => {
       (sum, g) => sum + (g.enrollment?.courseOffering?.course?.credits || 0),
       0,
     );
-    const passedCount = list.filter((g) => g.remarks === 'Passed').length;
+    const passedCount = list.filter(
+      (g) => resolveGradeStatus(g.remarks, g.numericGrade) === 'PASSED',
+    ).length;
     const gradeSum = list.reduce(
       (sum, g) =>
         sum + g.numericGrade * (g.enrollment?.courseOffering?.course?.credits || 1),
@@ -226,14 +229,14 @@ export const GradesPage: FC = () => {
           const student = item.enrollment?.student;
           return (
             <div className="flex flex-col min-w-0">
-              <span className="font-mono font-bold text-slate-900 text-xs">
+              <span className="font-mono font-bold text-champagne-light text-xs">
                 {student?.studentNumber || 'N/A'}
               </span>
-              <span className="font-semibold text-slate-800 text-xs mt-0.5 truncate">
+              <span className="font-semibold text-champagne text-xs mt-0.5 truncate">
                 {student ? `${student.lastName}, ${student.firstName}` : 'Unknown Student'}
               </span>
               {student?.email && (
-                <span className="text-[11px] text-slate-500 truncate">{student.email}</span>
+                <span className="text-[11px] text-champagne-muted truncate">{student.email}</span>
               )}
             </div>
           );
@@ -253,16 +256,16 @@ export const GradesPage: FC = () => {
           return (
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono font-bold text-slate-900 text-xs bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                <span className="font-mono font-bold text-champagne-light text-xs bg-canvas-root px-2 py-0.5 rounded border border-garnet/40">
                   {course?.code} - {offering?.section}
                 </span>
                 {course?.credits && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-garnet/30 text-champagne border border-garnet/50">
                     {course.credits} Units
                   </span>
                 )}
               </div>
-              <span className="text-xs font-semibold text-slate-800 mt-1 line-clamp-1">
+              <span className="text-xs font-semibold text-champagne-muted mt-1 line-clamp-1">
                 {course?.title}
               </span>
             </div>
@@ -275,8 +278,8 @@ export const GradesPage: FC = () => {
         sortable: false,
         width: '160px',
         cell: (item) => (
-          <div className="flex items-center gap-1.5 text-xs text-slate-700">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs text-champagne/90">
+            <Calendar className="w-3.5 h-3.5 text-flame shrink-0" />
             <span className="truncate">
               {item.enrollment?.courseOffering?.term?.code || 'N/A'}
             </span>
@@ -293,8 +296,8 @@ export const GradesPage: FC = () => {
         sortable: false,
         width: '180px',
         cell: (item) => (
-          <div className="flex items-center gap-1.5 text-xs text-slate-700">
-            <UserCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs text-champagne/90">
+            <UserCheck className="w-3.5 h-3.5 text-flame shrink-0" />
             <span className="truncate">
               {item.submittedBy
                 ? `${item.submittedBy.firstName} ${item.submittedBy.lastName}`
@@ -318,7 +321,7 @@ export const GradesPage: FC = () => {
         align: 'center',
         width: '130px',
         cell: (item) => (
-          <span className="inline-flex items-center gap-1 font-mono font-bold text-sm px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <span className="inline-flex items-center gap-1 font-mono font-bold text-sm px-2.5 py-0.5 rounded-md bg-emerald-950/60 text-emerald-300 border border-emerald-500/40">
             {item.numericGrade.toFixed(2)}
           </span>
         ),
@@ -331,17 +334,11 @@ export const GradesPage: FC = () => {
         width: '150px',
         cell: (item) => (
           <div className="flex flex-col items-center gap-1">
-            <span className="font-mono font-bold text-xs text-slate-800">
+            <span className="font-mono font-bold text-xs text-champagne-light">
               {item.letterGrade || '—'}
             </span>
             <StatusBadge
-              status={
-                item.remarks === 'Passed'
-                  ? 'PASSED'
-                  : item.remarks === 'Failed'
-                  ? 'FAILED'
-                  : 'INCOMPLETE'
-              }
+              status={resolveGradeStatus(item.remarks, item.numericGrade)}
               size="sm"
             />
           </div>
@@ -355,7 +352,7 @@ export const GradesPage: FC = () => {
         sortKey: 'submittedAt',
         width: '130px',
         cell: (item) => (
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-champagne-muted">
             {new Date(item.submittedAt).toLocaleDateString(undefined, {
               year: 'numeric',
               month: 'short',
@@ -380,7 +377,7 @@ export const GradesPage: FC = () => {
               size="sm"
               onClick={() => handleOpenGradeForEdit(item)}
               title="Edit submitted grade"
-              className="text-xs px-2.5 py-1 text-indigo-700 hover:text-indigo-800 hover:border-indigo-300"
+              className="text-xs px-2.5 py-1 text-champagne-light border-garnet/50 hover:bg-garnet/30"
             >
               <Edit className="w-3.5 h-3.5 mr-1" />
               <span>Edit</span>
@@ -399,18 +396,18 @@ export const GradesPage: FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-garnet/30 border border-flame/30 flex items-center justify-center text-flame shadow-md shadow-black/20">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-bold tracking-tight text-champagne-light">
                 {isStudent
                   ? 'My Academic Grades'
                   : isInstructor
                   ? 'Faculty Grading Portal'
                   : 'Grades & Academic Evaluations'}
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-champagne-muted mt-0.5">
                 {isStudent
                   ? 'Official course completion records, numeric grades, and earned academic credits.'
                   : isInstructor
@@ -427,8 +424,9 @@ export const GradesPage: FC = () => {
             <Button
               variant="outline"
               size="md"
-              leftIcon={<FileText className="w-4 h-4 text-indigo-600" />}
+              leftIcon={<FileText className="w-4 h-4 text-flame" />}
               onClick={() => navigate('/academic-record')}
+              className="border-garnet/50 text-champagne hover:bg-garnet/30"
             >
               Official Transcript
             </Button>
@@ -440,19 +438,19 @@ export const GradesPage: FC = () => {
       {successMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start justify-between gap-3 shadow-xs"
+          className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block">Operation Successful</span>
+              <span className="font-bold block text-emerald-300">Operation Successful</span>
               <span>{successMessage}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-emerald-500 hover:text-emerald-700 p-1 cursor-pointer"
+            className="text-emerald-400 hover:text-emerald-200 p-1 cursor-pointer rounded-lg transition-colors"
             aria-label="Dismiss alert"
           >
             <X className="w-4 h-4" />
@@ -464,12 +462,12 @@ export const GradesPage: FC = () => {
       {(errorMessage || isGradesError) && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start justify-between gap-3 shadow-xs"
+          className="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block">Action Failed</span>
+              <span className="font-bold block text-rose-300">Action Failed</span>
               <span>
                 {errorMessage ||
                   (gradesError instanceof Error ? gradesError.message : 'Failed to load grade records.')}
@@ -477,13 +475,13 @@ export const GradesPage: FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => refetchGrades()}>
+            <Button variant="outline" size="sm" onClick={() => refetchGrades()} className="border-rose-500/40 text-rose-200 hover:bg-rose-900/40">
               Retry
             </Button>
             <button
               type="button"
               onClick={() => setErrorMessage(null)}
-              className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
+              className="text-rose-400 hover:text-rose-200 p-1 cursor-pointer rounded-lg transition-colors"
               aria-label="Dismiss alert"
             >
               <X className="w-4 h-4" />
@@ -495,45 +493,45 @@ export const GradesPage: FC = () => {
       {/* 4. Student View Summary Cards */}
       {isStudent && studentMetrics && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <GraduationCap className="w-4 h-4 text-indigo-600" />
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center gap-2 text-champagne-muted text-xs font-medium">
+              <GraduationCap className="w-4 h-4 text-flame" />
               <span>Student ID</span>
             </div>
-            <div className="font-mono text-base font-bold text-slate-900 mt-1">
+            <div className="font-mono text-base font-bold text-champagne-light mt-1">
               {user?.student?.studentNumber || 'N/A'}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center justify-between text-champagne-muted text-xs font-medium">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-500" />
+                <Sparkles className="w-4 h-4 text-amber-400" />
                 <span>Overall Grade Average</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-normal">All Grades</span>
+              <span className="text-[10px] text-champagne-muted/70 font-normal">All Grades</span>
             </div>
-            <div className="font-mono text-base font-bold text-slate-900 mt-1">
+            <div className="font-mono text-base font-bold text-champagne-light mt-1">
               {studentMetrics.averageGrade}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <BookOpen className="w-4 h-4 text-sky-600" />
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center gap-2 text-champagne-muted text-xs font-medium">
+              <BookOpen className="w-4 h-4 text-sky-400" />
               <span>Total Units Earned</span>
             </div>
-            <div className="text-base font-bold text-slate-900 mt-1">
+            <div className="text-base font-bold text-champagne-light mt-1">
               {studentMetrics.totalUnits} Units
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-3.5 shadow-md shadow-black/20">
+            <div className="flex items-center gap-2 text-champagne-muted text-xs font-medium">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>Passed Subjects</span>
             </div>
-            <div className="text-base font-bold text-slate-900 mt-1">
+            <div className="text-base font-bold text-champagne-light mt-1">
               {studentMetrics.passedCount} of {studentMetrics.totalGrades}
             </div>
           </div>
@@ -542,14 +540,14 @@ export const GradesPage: FC = () => {
 
       {/* 5. View Switcher Tabs for Faculty & Admin */}
       {!isStudent && (
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+        <div className="flex items-center gap-2 border-b border-garnet/30 pb-2">
           <button
             type="button"
             onClick={() => setActiveTab('roster')}
             className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === 'roster'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-garnet text-champagne-light shadow-md shadow-black/20 border border-flame/30'
+                : 'text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -561,8 +559,8 @@ export const GradesPage: FC = () => {
             onClick={() => setActiveTab('directory')}
             className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === 'directory'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-garnet text-champagne-light shadow-md shadow-black/20 border border-flame/30'
+                : 'text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50'
             }`}
           >
             <Award className="w-4 h-4" />
@@ -577,16 +575,16 @@ export const GradesPage: FC = () => {
       {!isStudent && activeTab === 'roster' && (
         <div className="space-y-5">
           {/* Offering Selector Card */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs space-y-4">
+          <div className="bg-canvas-surface rounded-xl border border-garnet/30 p-4 shadow-md shadow-black/20 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex-1 max-w-xl">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-champagne-muted mb-1.5">
                   Select Course Offering Section to Grade
                 </label>
                 {isLoadingOfferings ? (
-                  <div className="text-xs text-slate-400 py-1">Loading assigned course offerings...</div>
+                  <div className="text-xs text-champagne-muted/70 py-1">Loading assigned course offerings...</div>
                 ) : !offeringsData?.data || offeringsData.data.length === 0 ? (
-                  <div className="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+                  <div className="text-xs text-amber-300 bg-amber-950/40 p-2.5 rounded-lg border border-amber-500/40">
                     {isInstructor
                       ? 'No course offerings are currently assigned to your instructor account.'
                       : 'No course offerings found in the system.'}
@@ -612,40 +610,40 @@ export const GradesPage: FC = () => {
 
               {/* Roster Summary Metrics */}
               {rosterMetrics && (
-                <div className="flex items-center gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                  <div className="text-center px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="flex items-center gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-garnet/20">
+                  <div className="text-center px-3 py-1.5 rounded-lg bg-maroon-dark/60 border border-garnet/40">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-champagne-muted">
                       Enrolled
                     </div>
-                    <div className="text-sm font-bold text-slate-900">
+                    <div className="text-sm font-bold text-champagne-light">
                       {rosterMetrics.totalEnrolled}
                     </div>
                   </div>
 
-                  <div className="text-center px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                  <div className="text-center px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                       Graded
                     </div>
-                    <div className="text-sm font-bold text-emerald-800">
+                    <div className="text-sm font-bold text-emerald-200">
                       {rosterMetrics.gradedCount}
                     </div>
                   </div>
 
-                  <div className="text-center px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200/80">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                  <div className="text-center px-3 py-1.5 rounded-lg bg-amber-950/40 border border-amber-500/40">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                       Pending
                     </div>
-                    <div className="text-sm font-bold text-amber-800">
+                    <div className="text-sm font-bold text-amber-200">
                       {rosterMetrics.pendingCount}
                     </div>
                   </div>
 
                   {rosterMetrics.classAverage && (
-                    <div className="text-center px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200/80">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                    <div className="text-center px-3 py-1.5 rounded-lg bg-garnet/30 border border-flame/40">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-flame">
                         Class Avg
                       </div>
-                      <div className="text-sm font-bold text-indigo-800 font-mono">
+                      <div className="text-sm font-bold text-champagne-light font-mono">
                         {rosterMetrics.classAverage}
                       </div>
                     </div>
@@ -656,24 +654,24 @@ export const GradesPage: FC = () => {
 
             {/* Selected Offering Metadata Preview */}
             {selectedOfferingDetail && (
-              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
+              <div className="pt-3 border-t border-garnet/20 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-champagne-muted">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-slate-800">Subject:</span>
+                  <span className="font-bold text-champagne-light">Subject:</span>
                   <span>{selectedOfferingDetail.course?.title}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-slate-800">Credits:</span>
+                  <span className="font-bold text-champagne-light">Credits:</span>
                   <span>{selectedOfferingDetail.course?.credits} Units</span>
                 </div>
                 {selectedOfferingDetail.schedule && (
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <Clock className="w-3.5 h-3.5 text-flame" />
                     <span>{selectedOfferingDetail.schedule}</span>
                   </div>
                 )}
                 {selectedOfferingDetail.term && (
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    <Calendar className="w-3.5 h-3.5 text-flame" />
                     <span>{selectedOfferingDetail.term.name || selectedOfferingDetail.term.code}</span>
                   </div>
                 )}
@@ -683,35 +681,35 @@ export const GradesPage: FC = () => {
 
           {/* Section Student Roster Grading Table */}
           {isLoadingOfferingDetail ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-xs text-slate-500 animate-pulse">
+            <div className="bg-canvas-surface rounded-xl border border-garnet/30 p-12 text-center text-xs text-champagne-muted animate-pulse">
               Loading class section roster and grade statuses...
             </div>
           ) : !selectedOfferingDetail ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+            <div className="bg-canvas-surface rounded-xl border border-garnet/30 p-8 text-center text-xs text-champagne-muted">
               Please select a course offering above to view its student roster.
             </div>
           ) : !selectedOfferingDetail.enrollments || selectedOfferingDetail.enrollments.length === 0 ? (
-            <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center">
-              <GraduationCap className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-700">No students enrolled</p>
-              <p className="text-xs text-slate-500 mt-1">
+            <div className="bg-canvas-surface rounded-xl border border-dashed border-garnet/40 p-10 text-center">
+              <GraduationCap className="w-8 h-8 text-flame/70 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-champagne-light">No students enrolled</p>
+              <p className="text-xs text-champagne-muted mt-1">
                 There are no students registered for section {selectedOfferingDetail.section}.
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-              <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <div className="bg-canvas-surface rounded-xl border border-garnet/30 shadow-md shadow-black/20 overflow-hidden">
+              <div className="px-4 py-3 bg-maroon-dark/80 border-b border-garnet/30 flex items-center justify-between">
+                <span className="text-xs font-bold text-champagne-light uppercase tracking-wider">
                   Enrolled Students ({selectedOfferingDetail.enrollments.length})
                 </span>
-                <span className="text-xs text-slate-500">
-                  Click <strong>Enter Grade</strong> to submit, or <strong>Edit</strong> to modify.
+                <span className="text-xs text-champagne-muted">
+                  Click <strong className="text-champagne-light">Enter Grade</strong> to submit, or <strong className="text-champagne-light">Edit</strong> to modify.
                 </span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100/75 border-b border-slate-200 font-semibold text-slate-600 uppercase tracking-wider">
+                  <thead className="bg-maroon-dark/60 border-b border-garnet/30 font-semibold text-champagne-muted uppercase tracking-wider">
                     <tr>
                       <th className="px-4 py-3">#</th>
                       <th className="px-4 py-3">Student ID</th>
@@ -724,7 +722,7 @@ export const GradesPage: FC = () => {
                       <th className="px-4 py-3 text-right">Grading Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
+                  <tbody className="divide-y divide-garnet/20 bg-transparent">
                     {selectedOfferingDetail.enrollments.map((enr, idx) => {
                       const student = enr.student;
                       const hasGrade = Boolean(enr.grade);
@@ -733,23 +731,23 @@ export const GradesPage: FC = () => {
                       return (
                         <tr
                           key={enr.id}
-                          className={`hover:bg-slate-50/70 transition-colors ${
-                            isDropped ? 'bg-slate-50/50 opacity-60' : ''
+                          className={`hover:bg-maroon-dark/40 transition-colors ${
+                            isDropped ? 'bg-canvas-root/40 opacity-60' : ''
                           }`}
                         >
-                          <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">
+                          <td className="px-4 py-3 text-champagne-muted/60 font-mono text-[11px]">
                             {idx + 1}
                           </td>
-                          <td className="px-4 py-3 font-mono font-bold text-slate-900">
+                          <td className="px-4 py-3 font-mono font-bold text-champagne-light">
                             {student?.studentNumber || 'N/A'}
                           </td>
-                          <td className="px-4 py-3 font-semibold text-slate-800">
+                          <td className="px-4 py-3 font-semibold text-champagne">
                             {student ? `${student.lastName}, ${student.firstName}` : 'Unknown'}
                           </td>
-                          <td className="px-4 py-3 text-slate-500">{student?.email}</td>
+                          <td className="px-4 py-3 text-champagne-muted">{student?.email}</td>
                           <td className="px-4 py-3 text-center">
                             {student?.yearLevel ? (
-                              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">
+                              <span className="px-2 py-0.5 rounded-full bg-canvas-root text-champagne-light text-[11px] font-medium border border-garnet/30">
                                 Year {student.yearLevel}
                               </span>
                             ) : (
@@ -761,33 +759,27 @@ export const GradesPage: FC = () => {
                           </td>
                           <td className="px-4 py-3 text-center">
                             {hasGrade ? (
-                              <span className="inline-flex items-center gap-1 font-mono font-bold text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-md">
+                              <span className="inline-flex items-center gap-1 font-mono font-bold text-xs bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-md">
                                 {enr.grade?.numericGrade.toFixed(2)}{' '}
                                 {enr.grade?.letterGrade ? `(${enr.grade.letterGrade})` : ''}
                               </span>
                             ) : (
-                              <span className="text-slate-400 italic">Not Graded</span>
+                              <span className="text-champagne-muted/50 italic">Not Graded</span>
                             )}
                           </td>
                           <td className="px-4 py-3 text-center">
                             {hasGrade && enr.grade?.remarks ? (
                               <StatusBadge
-                                status={
-                                  enr.grade.remarks === 'Passed'
-                                    ? 'PASSED'
-                                    : enr.grade.remarks === 'Failed'
-                                    ? 'FAILED'
-                                    : 'INCOMPLETE'
-                                }
+                                status={resolveGradeStatus(enr.grade.remarks, enr.grade.numericGrade)}
                                 size="sm"
                               />
                             ) : (
-                              <span className="text-slate-400">—</span>
+                              <span className="text-champagne-muted/50">—</span>
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
                             {isDropped ? (
-                              <span className="text-[11px] text-slate-400 italic">Dropped</span>
+                              <span className="text-[11px] text-champagne-muted/50 italic">Dropped</span>
                             ) : hasGrade ? (
                               <Button
                                 variant="outline"
@@ -799,7 +791,7 @@ export const GradesPage: FC = () => {
                                     courseOffering: selectedOfferingDetail,
                                   });
                                 }}
-                                className="text-xs px-2.5 py-1 text-indigo-700 hover:text-indigo-800 hover:border-indigo-300"
+                                className="text-xs px-2.5 py-1 text-champagne-light border-garnet/50 hover:bg-garnet/30"
                               >
                                 <Edit className="w-3.5 h-3.5 mr-1" />
                                 <span>Edit</span>
@@ -838,7 +830,7 @@ export const GradesPage: FC = () => {
       {(isStudent || activeTab === 'directory') && (
         <div className="space-y-4">
           {/* Filters Toolbar */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+          <div className="bg-canvas-surface rounded-xl border border-garnet/30 p-4 shadow-md shadow-black/20 space-y-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 {/* Term Filter */}
@@ -911,18 +903,18 @@ export const GradesPage: FC = () => {
                     size="sm"
                     onClick={handleResetFilters}
                     leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                    className="text-xs text-slate-600 hover:text-slate-900"
+                    className="text-xs text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50"
                   >
                     Reset Filters
                   </Button>
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <div className="flex items-center gap-1.5 text-xs text-champagne-muted">
+                <Filter className="w-3.5 h-3.5 text-flame" />
                 <span>
                   Total records:{' '}
-                  <strong className="text-slate-800">
+                  <strong className="text-champagne-light">
                     {gradesData?.meta?.total ?? 0}
                   </strong>
                 </span>

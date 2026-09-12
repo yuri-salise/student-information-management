@@ -22,6 +22,9 @@ describe('StudentsService', () => {
       enrollment: {
         count: vi.fn(),
       },
+      user: {
+        update: vi.fn(),
+      },
     };
     service = new StudentsService(mockPrisma);
   });
@@ -127,6 +130,73 @@ describe('StudentsService', () => {
           programId: 'non-existent',
         }),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('update', () => {
+    it('should update student and sync linked user when userId is present', async () => {
+      mockPrisma.student.findUnique
+        .mockResolvedValueOnce({
+          id: 's1',
+          studentNumber: '2024-00001',
+          firstName: 'Juan',
+          lastName: 'Dela Cruz',
+          email: 'student.demo@sims.edu',
+          userId: 'u1',
+        });
+
+      mockPrisma.student.update.mockResolvedValue({
+        id: 's1',
+        studentNumber: '2024-00001',
+        firstName: 'Yuri',
+        lastName: 'Salise',
+        email: 'student.demo@sims.edu',
+        userId: 'u1',
+      });
+      mockPrisma.user.update.mockResolvedValue({ id: 'u1' });
+
+      const result = await service.update('s1', {
+        firstName: 'Yuri',
+        lastName: 'Salise',
+      });
+
+      expect(result.firstName).toBe('Yuri');
+      expect(mockPrisma.student.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 's1' },
+          data: expect.objectContaining({ firstName: 'Yuri', lastName: 'Salise' }),
+        }),
+      );
+      expect(mockPrisma.user.update).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+        data: expect.objectContaining({ firstName: 'Yuri', lastName: 'Salise' }),
+      });
+    });
+
+    it('should update student without user update when student has no userId', async () => {
+      mockPrisma.student.findUnique
+        .mockResolvedValueOnce({
+          id: 's2',
+          studentNumber: '2024-00002',
+          firstName: 'Maria',
+          lastName: 'Santos',
+          userId: null,
+        });
+
+      mockPrisma.student.update.mockResolvedValue({
+        id: 's2',
+        studentNumber: '2024-00002',
+        firstName: 'Maria Clara',
+        lastName: 'Santos',
+        userId: null,
+      });
+
+      const result = await service.update('s2', {
+        firstName: 'Maria Clara',
+      });
+
+      expect(result.firstName).toBe('Maria Clara');
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
     });
   });
 

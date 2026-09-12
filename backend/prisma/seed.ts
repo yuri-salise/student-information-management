@@ -284,13 +284,13 @@ async function main() {
 
   console.log('Seeding grades (100)...');
   const gradeScale = [
-    { num: 1.0, letter: 'A+', remark: 'Excellent' },
-    { num: 1.25, letter: 'A', remark: 'Superior' },
-    { num: 1.5, letter: 'A-', remark: 'Very Good' },
-    { num: 1.75, letter: 'B+', remark: 'Good' },
-    { num: 2.0, letter: 'B', remark: 'Good' },
-    { num: 2.25, letter: 'B-', remark: 'Satisfactory' },
-    { num: 2.5, letter: 'C+', remark: 'Fair' },
+    { num: 1.0, letter: 'A+', remark: 'Passed' },
+    { num: 1.25, letter: 'A', remark: 'Passed' },
+    { num: 1.5, letter: 'A-', remark: 'Passed' },
+    { num: 1.75, letter: 'B+', remark: 'Passed' },
+    { num: 2.0, letter: 'B', remark: 'Passed' },
+    { num: 2.25, letter: 'B-', remark: 'Passed' },
+    { num: 2.5, letter: 'C+', remark: 'Passed' },
     { num: 3.0, letter: 'C', remark: 'Passed' },
     { num: 5.0, letter: 'F', remark: 'Failed' },
   ];

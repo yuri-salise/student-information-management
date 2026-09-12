@@ -111,7 +111,7 @@ export const ProgramsPage: FC = () => {
         sortable: false,
         width: '140px',
         cell: (prog) => (
-          <span className="font-mono font-bold text-slate-900 bg-slate-100/90 px-2.5 py-1 rounded-md border border-slate-200">
+          <span className="font-mono font-bold text-champagne bg-canvas-surface px-2.5 py-1 rounded-md border border-garnet/40">
             {prog.code}
           </span>
         ),
@@ -122,9 +122,9 @@ export const ProgramsPage: FC = () => {
         sortable: false,
         cell: (prog) => (
           <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-slate-900">{prog.name}</span>
+            <span className="font-semibold text-champagne">{prog.name}</span>
             {prog.description && (
-              <span className="text-xs text-slate-500 mt-0.5 line-clamp-1 max-w-lg">
+              <span className="text-xs text-champagne-muted mt-0.5 line-clamp-1 max-w-lg">
                 {prog.description}
               </span>
             )}
@@ -137,7 +137,7 @@ export const ProgramsPage: FC = () => {
         sortable: false,
         width: '240px',
         cell: (prog) => (
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-maroon-dark/60 text-champagne border border-garnet/40">
             {prog.department || 'Unassigned'}
           </span>
         ),
@@ -149,8 +149,8 @@ export const ProgramsPage: FC = () => {
         align: 'center',
         width: '160px',
         cell: (prog) => (
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-            <Users className="w-3.5 h-3.5 text-indigo-500" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-garnet/30 text-champagne border border-flame/40">
+            <Users className="w-3.5 h-3.5 text-flame" />
             <span>{prog._count?.students ?? 0} Students</span>
           </div>
         ),
@@ -174,7 +174,7 @@ export const ProgramsPage: FC = () => {
                   size="sm"
                   onClick={() => handleEditProgram(prog)}
                   title="Edit program"
-                  className="px-2.5 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:border-indigo-300"
+                  className="px-2.5 py-1 text-xs font-medium text-flame hover:text-champagne hover:border-flame"
                 >
                   <Edit2 className="w-3.5 h-3.5 mr-1" />
                   <span>Edit</span>
@@ -187,7 +187,7 @@ export const ProgramsPage: FC = () => {
                   size="sm"
                   onClick={() => handlePromptDelete(prog)}
                   title="Delete program"
-                  className="px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                  className="px-2.5 py-1 text-xs font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-300"
                 >
                   <Trash2 className="w-3.5 h-3.5 mr-1" />
                   <span>Delete</span>
@@ -207,14 +207,14 @@ export const ProgramsPage: FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-garnet to-maroon border border-flame/30 flex items-center justify-center text-champagne shadow-md shadow-black/20">
               <BookMarked className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-bold tracking-tight text-champagne-light">
                 Academic Programs
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-champagne-muted mt-0.5">
                 Degree curricula, academic departments, and student enrollment counts.
               </p>
             </div>
@@ -239,19 +239,19 @@ export const ProgramsPage: FC = () => {
       {successMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start justify-between gap-3 shadow-xs"
+          className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-600/40 text-emerald-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block">Operation Successful</span>
+              <span className="font-bold block text-emerald-300">Operation Successful</span>
               <span>{successMessage}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-emerald-500 hover:text-emerald-700 p-1"
+            className="text-emerald-400 hover:text-emerald-200 p-1"
             aria-label="Dismiss alert"
           >
             <X className="w-4 h-4" />
@@ -263,12 +263,12 @@ export const ProgramsPage: FC = () => {
       {(errorMessage || isError) && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start justify-between gap-3 shadow-xs"
+          className="p-4 rounded-xl bg-rose-950/40 border border-rose-600/40 text-rose-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block">Action Failed</span>
+              <span className="font-bold block text-rose-300">Action Failed</span>
               <span>
                 {errorMessage ||
                   (fetchError instanceof Error ? fetchError.message : 'Failed to load degree programs.')}
@@ -282,7 +282,7 @@ export const ProgramsPage: FC = () => {
             <button
               type="button"
               onClick={() => setErrorMessage(null)}
-              className="text-rose-500 hover:text-rose-700 p-1"
+              className="text-rose-400 hover:text-rose-200 p-1"
               aria-label="Dismiss alert"
             >
               <X className="w-4 h-4" />
@@ -292,10 +292,10 @@ export const ProgramsPage: FC = () => {
       )}
 
       {/* 4. Search Filter Bar */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+      <div className="bg-maroon-dark/70 rounded-xl border border-garnet/30 p-4 shadow-md shadow-black/20 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-champagne-muted">
               <Search className="w-4 h-4" />
             </div>
             <input
@@ -303,13 +303,13 @@ export const ProgramsPage: FC = () => {
               placeholder="Search programs by code, name, or department..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 bg-white placeholder-slate-400"
+              className="w-full pl-9 pr-8 py-2 rounded-lg border border-garnet/50 text-sm focus:outline-none focus:border-flame focus:ring-2 focus:ring-flame/20 bg-canvas-surface text-champagne placeholder-champagne-muted/60"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
-                className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600"
+                className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-champagne-muted hover:text-champagne"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -323,16 +323,16 @@ export const ProgramsPage: FC = () => {
               size="sm"
               onClick={() => setSearchInput('')}
               leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-              className="text-xs text-slate-600 hover:text-slate-900"
+              className="text-xs text-champagne-muted hover:text-champagne"
             >
               Reset Search
             </Button>
           )}
         </div>
 
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between text-xs text-champagne-muted pt-2 border-t border-garnet/20">
           <span>
-            Total programs: <strong className="text-slate-800">{programs.length}</strong>
+            Total programs: <strong className="text-champagne font-bold">{programs.length}</strong>
           </span>
           {debouncedSearch && (
             <span className="italic">
@@ -400,12 +400,12 @@ export const ProgramsPage: FC = () => {
           <div>
             <p>
               Are you sure you want to delete program{' '}
-              <strong className="text-slate-900 font-bold">
+              <strong className="text-champagne font-bold">
                 {programToDelete?.code}
               </strong>{' '}
               ({programToDelete?.name})?
             </p>
-            <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+            <p className="mt-2 text-xs text-champagne-muted leading-relaxed">
               Institutional referential integrity policy prevents deleting programs with currently
               enrolled students.
             </p>

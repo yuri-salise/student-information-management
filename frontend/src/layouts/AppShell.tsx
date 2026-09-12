@@ -7,11 +7,11 @@ export const AppShell: FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-canvas-root text-champagne flex">
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden transition-opacity"
+          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 lg:hidden transition-opacity"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -44,7 +44,7 @@ export const AppShell: FC = () => {
         </main>
 
         {/* Global Footer */}
-        <footer className="border-t border-slate-200/80 bg-white py-3 px-6 text-center text-xs text-slate-400 print:hidden">
+        <footer className="border-t border-maroon/50 bg-canvas-surface/80 py-3 px-6 text-center text-xs text-champagne-muted print:hidden">
           Student Information Management System (SIMS) &bull; Academic Year 2024–2025
         </footer>
       </div>

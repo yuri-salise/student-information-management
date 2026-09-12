@@ -61,18 +61,18 @@ export const Pagination: FC<PaginationProps> = ({
     <nav
       role="navigation"
       aria-label="Pagination Navigation"
-      className={`flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 bg-white border-t border-slate-200 text-xs text-slate-700 ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 bg-canvas-surface/90 border-t border-maroon/60 text-xs text-champagne ${className}`}
     >
       {/* Left side: Results Count & Limit Selector */}
       <div className="flex flex-wrap items-center gap-4">
-        <p className="text-slate-600">
-          Showing <span className="font-semibold text-slate-900">{startRecord}</span> to{' '}
-          <span className="font-semibold text-slate-900">{endRecord}</span> of{' '}
-          <span className="font-semibold text-slate-900">{total}</span> entries
+        <p className="text-champagne-muted">
+          Showing <span className="font-semibold text-champagne-light">{startRecord}</span> to{' '}
+          <span className="font-semibold text-champagne-light">{endRecord}</span> of{' '}
+          <span className="font-semibold text-champagne-light">{total}</span> entries
         </p>
 
         {showLimitSelector && onLimitChange && (
-          <div className="flex items-center gap-2 text-slate-600">
+          <div className="flex items-center gap-2 text-champagne-muted">
             <label htmlFor="pagination-limit-select" className="sr-only">
               Rows per page
             </label>
@@ -81,10 +81,10 @@ export const Pagination: FC<PaginationProps> = ({
               id="pagination-limit-select"
               value={limit}
               onChange={handleLimitChange}
-              className="px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer"
+              className="px-2 py-1 bg-maroon-dark border border-garnet/50 rounded-md text-xs font-medium text-champagne-light focus:outline-none focus:ring-2 focus:ring-flame/30 focus:border-flame cursor-pointer"
             >
               {limitOptions.map((opt) => (
-                <option key={opt} value={opt}>
+                <option key={opt} value={opt} className="bg-canvas-surface text-champagne-light">
                   {opt}
                 </option>
               ))}
@@ -101,7 +101,7 @@ export const Pagination: FC<PaginationProps> = ({
           onClick={() => onPageChange(1)}
           disabled={!canGoPrev}
           aria-label="Go to first page"
-          className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-md text-champagne-muted hover:text-champagne-light hover:bg-maroon disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronsLeft className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -112,7 +112,7 @@ export const Pagination: FC<PaginationProps> = ({
           onClick={() => onPageChange(page - 1)}
           disabled={!canGoPrev}
           aria-label="Go to previous page"
-          className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-md text-champagne-muted hover:text-champagne-light hover:bg-maroon disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -124,7 +124,7 @@ export const Pagination: FC<PaginationProps> = ({
               return (
                 <span
                   key={`ellipsis-${idx}`}
-                  className="px-2 py-1 text-slate-400 select-none"
+                  className="px-2 py-1 text-champagne-dark select-none"
                   aria-hidden="true"
                 >
                   …
@@ -140,10 +140,10 @@ export const Pagination: FC<PaginationProps> = ({
                 onClick={() => onPageChange(item)}
                 aria-current={isCurrent ? 'page' : undefined}
                 aria-label={`Page ${item}`}
-                className={`min-w-8 h-8 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer flex items-center justify-center ${
+                className={`min-w-8 h-8 px-2.5 rounded-md text-xs font-medium transition-all cursor-pointer flex items-center justify-center ${
                   isCurrent
-                    ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-garnet text-champagne-light font-bold shadow-xs border border-flame/50'
+                    : 'text-champagne-muted hover:bg-maroon/60 hover:text-champagne-light'
                 }`}
               >
                 {item}
@@ -158,7 +158,7 @@ export const Pagination: FC<PaginationProps> = ({
           onClick={() => onPageChange(page + 1)}
           disabled={!canGoNext}
           aria-label="Go to next page"
-          className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-md text-champagne-muted hover:text-champagne-light hover:bg-maroon disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -169,7 +169,7 @@ export const Pagination: FC<PaginationProps> = ({
           onClick={() => onPageChange(totalPages)}
           disabled={!canGoNext}
           aria-label="Go to last page"
-          className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1.5 rounded-md text-champagne-muted hover:text-champagne-light hover:bg-maroon disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronsRight className="w-4 h-4" aria-hidden="true" />
         </button>

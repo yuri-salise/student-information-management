@@ -13,6 +13,8 @@ export interface User {
     programId: string;
     yearLevel?: number;
     status?: string;
+    firstName?: string;
+    lastName?: string;
   } | null;
 }
 

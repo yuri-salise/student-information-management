@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import axios, { AxiosError } from 'axios';
 import { normalizeApiError, AppError } from '../src/api/errors';
 import { apiClient } from '../src/api/client';
+import { resolveGradeStatus, normalizeRemarks } from '../src/types/grade';
 
 describe('API Error Normalization (normalizeApiError)', () => {
   it('should parse 422 validation errors with field colon format into fieldErrors map', () => {
@@ -209,3 +210,45 @@ describe('API Client 401 Interceptor and Unauthorized Event Dispatch', () => {
     expect(dispatchedEvents[0].type).toBe('sims:unauthorized');
   });
 });
+
+describe('Grade Remarks Resolution and Normalization', () => {
+  it('should correctly resolve standard and qualitative passing remarks', () => {
+    // Standard remarks
+    expect(resolveGradeStatus('Passed', 1.0)).toBe('PASSED');
+    expect(normalizeRemarks('Passed', 1.0)).toBe('Passed');
+
+    // Qualitative passing remarks must not be treated as INCOMPLETE
+    expect(resolveGradeStatus('Excellent', 1.0)).toBe('PASSED');
+    expect(normalizeRemarks('Excellent', 1.0)).toBe('Passed');
+
+    expect(resolveGradeStatus('Superior', 1.25)).toBe('PASSED');
+    expect(normalizeRemarks('Superior', 1.25)).toBe('Passed');
+
+    expect(resolveGradeStatus('Very Good', 1.5)).toBe('PASSED');
+    expect(normalizeRemarks('Very Good', 1.5)).toBe('Passed');
+
+    expect(resolveGradeStatus('Good', 1.75)).toBe('PASSED');
+    expect(normalizeRemarks('Good', 1.75)).toBe('Passed');
+
+    expect(resolveGradeStatus('Satisfactory', 2.25)).toBe('PASSED');
+    expect(normalizeRemarks('Satisfactory', 2.25)).toBe('Passed');
+
+    expect(resolveGradeStatus('Fair', 2.5)).toBe('PASSED');
+    expect(normalizeRemarks('Fair', 2.5)).toBe('Passed');
+  });
+
+  it('should correctly identify Failed remarks', () => {
+    expect(resolveGradeStatus('Failed', 5.0)).toBe('FAILED');
+    expect(normalizeRemarks('Failed', 5.0)).toBe('Failed');
+    expect(resolveGradeStatus(null, 5.0)).toBe('FAILED');
+  });
+
+  it('should correctly identify Incomplete / INC remarks', () => {
+    expect(resolveGradeStatus('Incomplete', null)).toBe('INCOMPLETE');
+    expect(normalizeRemarks('Incomplete', null)).toBe('Incomplete');
+
+    expect(resolveGradeStatus('INC', null)).toBe('INCOMPLETE');
+    expect(normalizeRemarks('INC', null)).toBe('Incomplete');
+  });
+});
+

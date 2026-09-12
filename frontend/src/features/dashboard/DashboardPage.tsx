@@ -210,6 +210,12 @@ export const DashboardPage: FC = () => {
       : '—';
   const academicStanding = academicRecord?.summary?.academicStanding || 'Good Standing';
 
+  const studentFirstName =
+    user?.student?.firstName ||
+    (academicRecord?.fullName ? academicRecord.fullName.trim().split(/\s+/)[0] : '') ||
+    user?.firstName ||
+    'Student';
+
   const refetchAll = () => {
     refetchTerm();
     if (isAdminOrRegistrar) {
@@ -232,16 +238,16 @@ export const DashboardPage: FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-champagne-light">
               {isAdminOrRegistrar && `Welcome, ${user?.firstName || 'User'}!`}
               {isInstructor && `Welcome, Prof. ${user?.lastName || 'Instructor'}!`}
-              {isStudent && `Welcome back, ${user?.firstName || 'Student'}!`}
+              {isStudent && `Welcome back, ${studentFirstName}!`}
             </h1>
             <span className="hidden sm:inline-block">
-              <Sparkles className="w-5 h-5 text-indigo-500 animate-pulse" />
+              <Sparkles className="w-5 h-5 text-flame animate-pulse" />
             </span>
           </div>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-champagne-muted mt-1">
             {isAdminOrRegistrar &&
               'System analytics, enrollment activity, and institutional controls.'}
             {isInstructor &&
@@ -267,22 +273,22 @@ export const DashboardPage: FC = () => {
 
       {/* 2. Active Academic Term Banner */}
       {isTermLoading ? (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs animate-pulse">
+        <div className="bg-maroon-dark rounded-2xl border border-garnet/40 p-6 shadow-sm animate-pulse">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2">
-              <div className="h-4 w-32 bg-slate-200 rounded" />
-              <div className="h-6 w-64 bg-slate-200 rounded" />
-              <div className="h-4 w-48 bg-slate-100 rounded" />
+              <div className="h-4 w-32 bg-maroon/70 rounded" />
+              <div className="h-6 w-64 bg-maroon/70 rounded" />
+              <div className="h-4 w-48 bg-maroon/50 rounded" />
             </div>
-            <div className="h-10 w-36 bg-slate-200 rounded-lg" />
+            <div className="h-10 w-36 bg-maroon/70 rounded-lg" />
           </div>
         </div>
       ) : isTermError ? (
-        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex items-start gap-4">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+        <div className="bg-red-950/80 border border-red-800/80 rounded-2xl p-5 flex items-start gap-4 text-red-200">
+          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-semibold text-rose-900">Failed to load academic term</h3>
-            <p className="text-xs text-rose-700 mt-0.5">
+            <h3 className="text-sm font-semibold text-red-100">Failed to load academic term</h3>
+            <p className="text-xs text-red-300 mt-0.5">
               Could not retrieve active semester data from the server. Please verify network connectivity.
             </p>
           </div>
@@ -291,46 +297,46 @@ export const DashboardPage: FC = () => {
           </Button>
         </div>
       ) : currentTerm ? (
-        <div className="relative overflow-hidden bg-gradient-to-r from-indigo-900 via-indigo-850 to-slate-900 rounded-2xl p-6 text-white shadow-md">
+        <div className="relative overflow-hidden bg-gradient-to-r from-maroon via-maroon to-maroon-dark rounded-2xl p-6 text-champagne border border-garnet/50 shadow-xl">
           {/* Background decorative glow */}
           <div
-            className="absolute -right-12 -bottom-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"
+            className="absolute -right-12 -bottom-12 w-64 h-64 bg-flame/15 rounded-full blur-3xl pointer-events-none"
             aria-hidden="true"
           />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-700/60">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                   Active Academic Term
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-indigo-100 border border-white/10">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-surface/80 text-champagne-light border border-champagne/20">
                   Code: {currentTerm.code}
                 </span>
                 {currentTerm.academicYear && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-indigo-100 border border-white/10">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-surface/80 text-champagne-light border border-champagne/20">
                     A.Y. {currentTerm.academicYear}
                   </span>
                 )}
                 {currentTerm.semester && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-indigo-100 border border-white/10">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas-surface/80 text-champagne-light border border-champagne/20">
                     {currentTerm.semester} Semester
                   </span>
                 )}
               </div>
 
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-champagne-light">
                   {currentTerm.name}
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs text-indigo-200 mt-2">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs text-champagne-muted mt-2">
                   <div className="flex items-center gap-1.5">
-                    <CalendarDays className="w-4 h-4 text-indigo-300" />
+                    <CalendarDays className="w-4 h-4 text-flame" />
                     <span>{formatDateRange(currentTerm.startDate, currentTerm.endDate)}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-indigo-300" />
+                    <Layers className="w-4 h-4 text-flame" />
                     <span>{currentTerm._count?.offerings ?? 0} Course Offerings</span>
                   </div>
                 </div>
@@ -344,7 +350,6 @@ export const DashboardPage: FC = () => {
                   size="md"
                   onClick={() => navigate('/terms')}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="bg-white/95 text-slate-900 hover:bg-white shadow-xs font-semibold"
                 >
                   Manage Terms
                 </Button>
@@ -354,7 +359,6 @@ export const DashboardPage: FC = () => {
                   size="md"
                   onClick={() => navigate('/offerings')}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="bg-white/95 text-slate-900 hover:bg-white shadow-xs font-semibold"
                 >
                   Browse Offerings
                 </Button>
@@ -363,12 +367,12 @@ export const DashboardPage: FC = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-amber-50 border border-amber-200/90 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-amber-950/80 border border-amber-800/70 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-amber-200">
           <div className="flex items-start gap-3">
-            <Calendar className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <Calendar className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-amber-900">No Active Term Designated</h3>
-              <p className="text-xs text-amber-700 mt-0.5">
+              <h3 className="text-sm font-semibold text-amber-100">No Active Term Designated</h3>
+              <p className="text-xs text-amber-300 mt-0.5">
                 There is currently no active academic term designated in the system.
               </p>
             </div>
@@ -390,12 +394,12 @@ export const DashboardPage: FC = () => {
       {isAdminOrRegistrar && (
         <div className="space-y-6">
           {/* Quick Actions Bar */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="bg-maroon-dark/95 rounded-xl border border-garnet/40 p-4 shadow-md text-champagne">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-maroon/60">
+              <span className="text-xs font-bold uppercase tracking-wider text-champagne-muted">
                 Administrative Quick Actions
               </span>
-              <span className="text-xs text-slate-400">Institutional management shortcuts</span>
+              <span className="text-xs text-champagne-dark">Institutional management shortcuts</span>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <Button
@@ -482,11 +486,11 @@ export const DashboardPage: FC = () => {
           </div>
 
           {/* Section: Recent Offerings Preview */}
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-maroon-dark/95 rounded-xl border border-garnet/40 shadow-lg overflow-hidden text-champagne">
+            <div className="p-5 border-b border-maroon/60 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Recent Course Offerings</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h3 className="text-base font-bold text-champagne-light">Recent Course Offerings</h3>
+                <p className="text-xs text-champagne-muted mt-0.5">
                   Latest sections scheduled for student enrollment
                 </p>
               </div>
@@ -503,14 +507,14 @@ export const DashboardPage: FC = () => {
             {isOfferingsLoading ? (
               <div className="p-6 space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 bg-slate-100 rounded-lg animate-pulse" />
+                  <div key={i} className="h-12 bg-maroon/60 rounded-lg animate-pulse" />
                 ))}
               </div>
             ) : offeringsData?.data && offeringsData.data.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/75 text-xs font-semibold uppercase text-slate-500 tracking-wider">
+                    <tr className="border-b border-maroon/60 bg-canvas-surface text-xs font-semibold uppercase text-champagne-muted tracking-wider">
                       <th className="py-3 px-4">Course</th>
                       <th className="py-3 px-4">Section</th>
                       <th className="py-3 px-4">Term</th>
@@ -519,51 +523,51 @@ export const DashboardPage: FC = () => {
                       <th className="py-3 px-4 text-right">Capacity</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-maroon/40 text-champagne">
                     {offeringsData.data.map((offering) => (
                       <tr
                         key={offering.id}
-                        className="hover:bg-slate-50/75 transition-colors cursor-pointer"
+                        className="hover:bg-maroon/40 transition-colors cursor-pointer"
                         onClick={() => navigate('/offerings')}
                       >
-                        <td className="py-3.5 px-4 font-semibold text-slate-900">
+                        <td className="py-3.5 px-4 font-semibold text-champagne-light">
                           {offering.course?.code}{' '}
-                          <span className="font-normal text-slate-500 text-xs block sm:inline">
+                          <span className="font-normal text-champagne-muted text-xs block sm:inline">
                             &bull; {offering.course?.title}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-maroon/70 text-champagne border border-garnet/50">
                             {offering.section}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-600">
+                        <td className="py-3.5 px-4 text-xs text-champagne-muted">
                           {offering.term?.code}
                         </td>
                         <td className="py-3.5 px-4 text-xs">
                           {offering.instructor ? (
-                            <span className="text-slate-800 font-medium">
+                            <span className="text-champagne-light font-medium">
                               Prof. {offering.instructor.firstName} {offering.instructor.lastName}
                             </span>
                           ) : (
-                            <span className="text-slate-400 italic">Unassigned</span>
+                            <span className="text-champagne-dark italic">Unassigned</span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-600">
+                        <td className="py-3.5 px-4 text-xs text-champagne-muted">
                           <div>{offering.schedule || 'TBA'}</div>
-                          <div className="text-[11px] text-slate-400">{offering.room || 'TBA'}</div>
+                          <div className="text-[11px] text-champagne-dark">{offering.room || 'TBA'}</div>
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <div className="inline-flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-slate-900">
+                            <span className="text-xs font-bold text-champagne-light">
                               {offering.enrolledCount} / {offering.capacity}
                             </span>
                             {offering.isFull ? (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-950/80 text-red-300 border border-red-800/60">
                                 FULL
                               </span>
                             ) : (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-950/70 text-emerald-300 border border-emerald-700/60">
                                 {offering.availableSeats} open
                               </span>
                             )}
@@ -575,10 +579,10 @@ export const DashboardPage: FC = () => {
                 </table>
               </div>
             ) : (
-              <div className="p-8 text-center text-slate-500">
-                <Layers className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm font-medium">No course offerings created yet.</p>
-                <p className="text-xs text-slate-400 mt-1">
+              <div className="p-8 text-center text-champagne-muted">
+                <Layers className="w-8 h-8 text-champagne-dark mx-auto mb-2" />
+                <p className="text-sm font-medium text-champagne-light">No course offerings created yet.</p>
+                <p className="text-xs text-champagne-muted mt-1">
                   Create offering sections for students to enroll.
                 </p>
                 <Button
@@ -600,12 +604,12 @@ export const DashboardPage: FC = () => {
       {isInstructor && (
         <div className="space-y-6">
           {/* Quick Actions Bar */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-maroon-dark/95 rounded-xl border border-garnet/40 p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-champagne">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-champagne-muted block">
                 Instructor Shortcuts
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-champagne-dark">
                 Direct links to grading sheets and assigned roster
               </span>
             </div>
@@ -669,11 +673,11 @@ export const DashboardPage: FC = () => {
           </div>
 
           {/* Instructor's Assigned Offerings List */}
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-maroon-dark/95 rounded-xl border border-garnet/40 shadow-lg overflow-hidden text-champagne">
+            <div className="p-5 border-b border-maroon/60 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">My Assigned Sections</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h3 className="text-base font-bold text-champagne-light">My Assigned Sections</h3>
+                <p className="text-xs text-champagne-muted mt-0.5">
                   Course sections currently assigned under your faculty profile
                 </p>
               </div>
@@ -690,14 +694,14 @@ export const DashboardPage: FC = () => {
             {isInstructorOfferingsLoading ? (
               <div className="p-6 space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 bg-slate-100 rounded-lg animate-pulse" />
+                  <div key={i} className="h-12 bg-maroon/60 rounded-lg animate-pulse" />
                 ))}
               </div>
             ) : instructorOfferings?.data && instructorOfferings.data.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/75 text-xs font-semibold uppercase text-slate-500 tracking-wider">
+                    <tr className="border-b border-maroon/60 bg-canvas-surface text-xs font-semibold uppercase text-champagne-muted tracking-wider">
                       <th className="py-3 px-4">Course</th>
                       <th className="py-3 px-4">Section</th>
                       <th className="py-3 px-4">Term</th>
@@ -707,32 +711,32 @@ export const DashboardPage: FC = () => {
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-maroon/40 text-champagne">
                     {instructorOfferings.data.map((offering) => (
-                      <tr key={offering.id} className="hover:bg-slate-50/75 transition-colors">
-                        <td className="py-3.5 px-4 font-semibold text-slate-900">
+                      <tr key={offering.id} className="hover:bg-maroon/40 transition-colors">
+                        <td className="py-3.5 px-4 font-semibold text-champagne-light">
                           {offering.course?.code}
-                          <span className="font-normal text-slate-500 text-xs block">
+                          <span className="font-normal text-champagne-muted text-xs block">
                             {offering.course?.title}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          <span className="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-maroon/70 text-champagne border border-garnet/50">
                             {offering.section}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-600">
+                        <td className="py-3.5 px-4 text-xs text-champagne-muted">
                           {offering.term?.code}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-700 font-medium">
+                        <td className="py-3.5 px-4 text-xs text-champagne font-medium">
                           {offering.schedule || 'TBA'}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-600">
+                        <td className="py-3.5 px-4 text-xs text-champagne-muted">
                           {offering.room || 'TBA'}
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800">
-                            <Users className="w-3.5 h-3.5 text-slate-400" />
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-champagne-light">
+                            <Users className="w-3.5 h-3.5 text-champagne-dark" />
                             {offering.enrolledCount} / {offering.capacity}
                           </span>
                         </td>
@@ -752,10 +756,10 @@ export const DashboardPage: FC = () => {
                 </table>
               </div>
             ) : (
-              <div className="p-8 text-center text-slate-500">
-                <Layers className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm font-medium">No course offerings currently assigned.</p>
-                <p className="text-xs text-slate-400 mt-1">
+              <div className="p-8 text-center text-champagne-muted">
+                <Layers className="w-8 h-8 text-champagne-dark mx-auto mb-2" />
+                <p className="text-sm font-medium text-champagne-light">No course offerings currently assigned.</p>
+                <p className="text-xs text-champagne-muted mt-1">
                   Contact the Academic Registrar to assign course offerings to your account.
                 </p>
               </div>
@@ -768,12 +772,12 @@ export const DashboardPage: FC = () => {
       {isStudent && (
         <div className="space-y-6">
           {/* Quick Actions Bar */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-maroon-dark/95 rounded-xl border border-garnet/40 p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-champagne">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-champagne-muted block">
                 Student Academic Center
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-champagne-dark">
                 Direct shortcuts for enrollment registration and transcripts
               </span>
             </div>
@@ -864,11 +868,11 @@ export const DashboardPage: FC = () => {
           </div>
 
           {/* Student's Current Enrolled Courses */}
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-maroon-dark/95 rounded-xl border border-garnet/40 shadow-lg overflow-hidden text-champagne">
+            <div className="p-5 border-b border-maroon/60 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Current Semester Classes</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h3 className="text-base font-bold text-champagne-light">Current Semester Classes</h3>
+                <p className="text-xs text-champagne-muted mt-0.5">
                   Your registered courses, lecture schedules, and grade progress
                 </p>
               </div>
@@ -885,14 +889,14 @@ export const DashboardPage: FC = () => {
             {isStudentEnrollmentsLoading ? (
               <div className="p-6 space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 bg-slate-100 rounded-lg animate-pulse" />
+                  <div key={i} className="h-12 bg-maroon/60 rounded-lg animate-pulse" />
                 ))}
               </div>
             ) : studentEnrollments?.data && studentEnrollments.data.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/75 text-xs font-semibold uppercase text-slate-500 tracking-wider">
+                    <tr className="border-b border-maroon/60 bg-canvas-surface text-xs font-semibold uppercase text-champagne-muted tracking-wider">
                       <th className="py-3 px-4">Course</th>
                       <th className="py-3 px-4">Section</th>
                       <th className="py-3 px-4">Credits</th>
@@ -902,44 +906,44 @@ export const DashboardPage: FC = () => {
                       <th className="py-3 px-4 text-right">Grade</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-maroon/40 text-champagne">
                     {studentEnrollments.data.map((enrollment) => {
                       const offering = enrollment.courseOffering;
                       const course = offering?.course;
                       const grade = enrollment.grade;
 
                       return (
-                        <tr key={enrollment.id} className="hover:bg-slate-50/75 transition-colors">
-                          <td className="py-3.5 px-4 font-semibold text-slate-900">
+                        <tr key={enrollment.id} className="hover:bg-maroon/40 transition-colors">
+                          <td className="py-3.5 px-4 font-semibold text-champagne-light">
                             {course?.code}
-                            <span className="font-normal text-slate-500 text-xs block">
+                            <span className="font-normal text-champagne-muted text-xs block">
                               {course?.title}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
-                            <span className="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                            <span className="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-maroon/70 text-champagne border border-garnet/50">
                               {offering?.section}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-xs font-semibold text-slate-800">
+                          <td className="py-3.5 px-4 text-xs font-semibold text-champagne-light">
                             {course?.credits} units
                           </td>
-                          <td className="py-3.5 px-4 text-xs text-slate-700">
+                          <td className="py-3.5 px-4 text-xs text-champagne-muted">
                             {offering?.instructor ? (
-                              <span className="font-medium text-slate-800">
+                              <span className="font-medium text-champagne-light">
                                 Prof. {offering.instructor.firstName} {offering.instructor.lastName}
                               </span>
                             ) : (
-                              <span className="text-slate-400 italic">TBA</span>
+                              <span className="text-champagne-dark italic">TBA</span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-xs text-slate-600">
-                            <div className="flex items-center gap-1 font-medium text-slate-700">
-                              <Clock className="w-3 h-3 text-slate-400" />
+                          <td className="py-3.5 px-4 text-xs text-champagne-muted">
+                            <div className="flex items-center gap-1 font-medium text-champagne">
+                              <Clock className="w-3 h-3 text-champagne-dark" />
                               <span>{offering?.schedule || 'TBA'}</span>
                             </div>
-                            <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
-                              <MapPin className="w-3 h-3 text-slate-400" />
+                            <div className="flex items-center gap-1 text-[11px] text-champagne-dark mt-0.5">
+                              <MapPin className="w-3 h-3 text-champagne-dark" />
                               <span>{offering?.room || 'TBA'}</span>
                             </div>
                           </td>
@@ -949,17 +953,17 @@ export const DashboardPage: FC = () => {
                           <td className="py-3.5 px-4 text-right">
                             {grade ? (
                               <div className="inline-flex flex-col items-end">
-                                <span className="font-bold text-slate-900 text-xs">
+                                <span className="font-bold text-champagne-light text-xs">
                                   {grade.numericGrade.toFixed(2)} ({grade.letterGrade})
                                 </span>
                                 {grade.remarks && (
-                                  <span className="text-[10px] text-emerald-600 font-semibold">
+                                  <span className="text-[10px] text-emerald-400 font-semibold">
                                     {grade.remarks}
                                   </span>
                                 )}
                               </div>
                             ) : (
-                              <span className="text-xs text-slate-400 italic">In Progress</span>
+                              <span className="text-xs text-champagne-dark italic">In Progress</span>
                             )}
                           </td>
                         </tr>
@@ -969,10 +973,10 @@ export const DashboardPage: FC = () => {
                 </table>
               </div>
             ) : (
-              <div className="p-8 text-center text-slate-500">
-                <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm font-medium">You are not enrolled in any courses yet.</p>
-                <p className="text-xs text-slate-400 mt-1">
+              <div className="p-8 text-center text-champagne-muted">
+                <BookOpen className="w-8 h-8 text-champagne-dark mx-auto mb-2" />
+                <p className="text-sm font-medium text-champagne-light">You are not enrolled in any courses yet.</p>
+                <p className="text-xs text-champagne-muted mt-1">
                   Browse the active course offerings to register for classes.
                 </p>
                 <Button

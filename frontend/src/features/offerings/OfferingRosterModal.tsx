@@ -45,13 +45,13 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
       size="full"
       title={
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-garnet to-maroon border border-flame/30 flex items-center justify-center text-champagne shadow-xs">
             <Users className="w-4 h-4" />
           </div>
           <div>
-            <span>Class Roster</span>
+            <span className="text-champagne-light">Class Roster</span>
             {offering && (
-              <span className="text-slate-400 font-normal ml-2">
+              <span className="text-champagne-muted font-normal ml-2">
                 — {offering.course?.code} ({offering.section})
               </span>
             )}
@@ -66,44 +66,44 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
       }
     >
       {isLoading ? (
-        <div className="py-16 flex flex-col items-center justify-center text-slate-500 gap-3">
-          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+        <div className="py-16 flex flex-col items-center justify-center text-champagne-muted gap-3">
+          <Loader2 className="w-8 h-8 text-flame animate-spin" />
           <p className="text-xs font-medium">Loading section roster...</p>
         </div>
       ) : isError ? (
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-600/40 text-rose-200 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
           <div className="text-xs">
-            <span className="font-bold block">Failed to load class roster</span>
+            <span className="font-bold block text-rose-300">Failed to load class roster</span>
             <span>{error instanceof Error ? error.message : 'Unknown error.'}</span>
           </div>
         </div>
       ) : !offering ? null : (
         <div className="space-y-5">
           {/* Offering Summary Card */}
-          <div className="bg-slate-50 rounded-xl border border-slate-200/80 p-4">
+          <div className="bg-maroon-dark/80 rounded-xl border border-garnet/30 p-4 shadow-md shadow-black/20">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-sm bg-white px-2.5 py-0.5 rounded border border-slate-200 text-slate-900">
+                  <span className="font-mono font-bold text-sm bg-canvas-surface px-2.5 py-0.5 rounded border border-garnet/40 text-champagne">
                     {offering.course?.code} - {offering.section}
                   </span>
-                  <span className="text-xs font-semibold text-slate-900">
+                  <span className="text-xs font-semibold text-champagne-light">
                     {offering.course?.title}
                   </span>
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-garnet/30 text-champagne border border-flame/40">
                     {offering.course?.credits} Units
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 mt-2.5">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-champagne-muted mt-2.5">
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    <Calendar className="w-3.5 h-3.5 text-flame" />
                     <span>{offering.term?.name || offering.term?.code}</span>
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                    <UserCheck className="w-3.5 h-3.5 text-flame" />
                     <span>
                       {offering.instructor
                         ? `${offering.instructor.firstName} ${offering.instructor.lastName}`
@@ -113,14 +113,14 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
 
                   {offering.schedule && (
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <Clock className="w-3.5 h-3.5 text-flame" />
                       <span>{offering.schedule}</span>
                     </div>
                   )}
 
                   {offering.room && (
                     <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                      <MapPin className="w-3.5 h-3.5 text-flame" />
                       <span>{offering.room}</span>
                     </div>
                   )}
@@ -128,18 +128,18 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
               </div>
 
               {/* Seat Capacity Badge */}
-              <div className="shrink-0 sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200">
-                <div className="text-xs text-slate-500 font-medium">Seat Capacity</div>
+              <div className="shrink-0 sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-garnet/20">
+                <div className="text-xs text-champagne-muted font-medium">Seat Capacity</div>
                 <div className="flex items-center gap-2 sm:justify-end mt-1">
-                  <span className="text-base font-bold text-slate-900">
+                  <span className="text-base font-bold text-champagne-light">
                     {enrolledCount} / {capacity}
                   </span>
                   {isFull ? (
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-rose-100 text-rose-700 border border-rose-200">
+                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-rose-950/60 text-rose-300 border border-rose-500/40">
                       FULL
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-100 text-emerald-700 border border-emerald-200">
+                    <span className="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-950/60 text-emerald-300 border border-emerald-500/40">
                       {Math.max(0, capacity - enrolledCount)} seats available
                     </span>
                   )}
@@ -150,28 +150,28 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
 
           {/* Enrolled Students Table */}
           {(!offering.enrollments || offering.enrollments.length === 0) ? (
-            <div className="py-12 text-center rounded-xl border border-dashed border-slate-300 p-6">
-              <Users className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-700">No students enrolled yet</p>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            <div className="py-12 text-center rounded-xl border border-dashed border-garnet/40 bg-canvas-surface/40 p-6">
+              <Users className="w-8 h-8 text-garnet mx-auto mb-2" />
+              <p className="text-sm font-semibold text-champagne">No students enrolled yet</p>
+              <p className="text-xs text-champagne-muted mt-1 max-w-sm mx-auto">
                 No students have registered for section {offering.section} in {offering.term?.code}.
               </p>
             </div>
           ) : (
-            <div className="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-              <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <div className="border border-garnet/30 rounded-xl overflow-hidden shadow-md bg-canvas-surface/40">
+              <div className="px-4 py-3 bg-maroon-dark border-b border-garnet/30 flex items-center justify-between">
+                <span className="text-xs font-bold text-champagne uppercase tracking-wider">
                   Enrolled Students ({offering.enrollments.length})
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-champagne-muted">
                   {activeEnrollments.length} Active •{' '}
                   {offering.enrollments.length - activeEnrollments.length} Dropped
                 </span>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-100/75 border-b border-slate-200 font-semibold text-slate-600">
+                <table className="w-full text-left text-xs text-champagne">
+                  <thead className="bg-maroon-dark/90 border-b border-garnet/30 font-semibold text-champagne-muted">
                     <tr>
                       <th className="px-4 py-2.5">#</th>
                       <th className="px-4 py-2.5">Student ID</th>
@@ -182,7 +182,7 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
                       <th className="px-4 py-2.5 text-right">Academic Grade</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
+                  <tbody className="divide-y divide-garnet/20 bg-canvas-surface/70">
                     {offering.enrollments.map((enr, idx) => {
                       const student = enr.student;
                       const isDropped = enr.status === 'DROPPED';
@@ -190,25 +190,25 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
                       return (
                         <tr
                           key={enr.id}
-                          className={`hover:bg-slate-50/70 transition-colors ${
-                            isDropped ? 'bg-slate-50/50 opacity-60' : ''
+                          className={`hover:bg-maroon-dark/50 transition-colors ${
+                            isDropped ? 'opacity-50' : ''
                           }`}
                         >
-                          <td className="px-4 py-2.5 text-slate-400 font-mono text-[11px]">
+                          <td className="px-4 py-2.5 text-champagne-muted font-mono text-[11px]">
                             {idx + 1}
                           </td>
-                          <td className="px-4 py-2.5 font-mono font-medium text-slate-900">
+                          <td className="px-4 py-2.5 font-mono font-medium text-champagne">
                             {student?.studentNumber || 'N/A'}
                           </td>
-                          <td className="px-4 py-2.5 font-medium text-slate-900">
+                          <td className="px-4 py-2.5 font-medium text-champagne">
                             {student?.lastName}, {student?.firstName}
                           </td>
-                          <td className="px-4 py-2.5 text-slate-500">
+                          <td className="px-4 py-2.5 text-champagne-muted">
                             {student?.email}
                           </td>
                           <td className="px-4 py-2.5 text-center">
                             {student?.yearLevel ? (
-                              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">
+                              <span className="px-2 py-0.5 rounded-full bg-maroon-dark/60 text-champagne text-[11px] font-medium border border-garnet/40">
                                 Year {student.yearLevel}
                               </span>
                             ) : (
@@ -220,13 +220,13 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
                           </td>
                           <td className="px-4 py-2.5 text-right font-medium">
                             {enr.grade ? (
-                              <span className="inline-flex items-center gap-1 font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/80">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              <span className="inline-flex items-center gap-1 font-mono text-emerald-300 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/40">
+                                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                                 {enr.grade.numericGrade.toFixed(2)}{' '}
                                 {enr.grade.letterGrade ? `(${enr.grade.letterGrade})` : ''}
                               </span>
                             ) : (
-                              <span className="text-slate-400 italic">Pending</span>
+                              <span className="text-champagne-muted/60 italic">Pending</span>
                             )}
                           </td>
                         </tr>

@@ -112,7 +112,7 @@ export const Modal: FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs transition-opacity"
       onClick={handleBackdropClick}
       aria-hidden="false"
     >
@@ -124,23 +124,23 @@ export const Modal: FC<ModalProps> = ({
         aria-labelledby={titleId}
         aria-describedby={descId}
         onKeyDown={handleContainerKeyDown}
-        className={`relative w-full bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col outline-none animate-in fade-in zoom-in-95 duration-150 ${sizeClasses[size]} ${className}`}
+        className={`relative w-full bg-maroon-dark rounded-2xl shadow-2xl border border-garnet/50 overflow-hidden flex flex-col outline-none animate-in fade-in zoom-in-95 duration-150 text-champagne ${sizeClasses[size]} ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between px-6 py-5 border-b border-slate-100">
+          <div className="flex items-start justify-between px-6 py-5 border-b border-maroon/60 bg-canvas-surface/60">
             <div>
               {title && (
                 <h2
                   id={titleId}
-                  className="text-lg font-bold text-slate-900 tracking-tight leading-6"
+                  className="text-lg font-bold text-champagne-light tracking-tight leading-6"
                 >
                   {title}
                 </h2>
               )}
               {description && (
-                <p id={descId} className="text-xs text-slate-500 mt-1">
+                <p id={descId} className="text-xs text-champagne-muted mt-1">
                   {description}
                 </p>
               )}
@@ -150,7 +150,7 @@ export const Modal: FC<ModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="rounded-lg p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer -mr-2"
+                className="rounded-lg p-1.5 text-champagne-muted hover:text-champagne-light hover:bg-maroon transition-colors cursor-pointer -mr-2"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -159,13 +159,13 @@ export const Modal: FC<ModalProps> = ({
         )}
 
         {/* Content Body */}
-        <div className="px-6 py-5 overflow-y-auto max-h-[calc(85vh-8rem)] text-sm text-slate-700">
+        <div className="px-6 py-5 overflow-y-auto max-h-[calc(85vh-8rem)] text-sm text-champagne">
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-3 rounded-b-2xl">
+          <div className="px-6 py-4 bg-canvas-surface/80 border-t border-maroon/60 flex items-center justify-end gap-3 rounded-b-2xl">
             {footer}
           </div>
         )}

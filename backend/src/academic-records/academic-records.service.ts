@@ -71,7 +71,12 @@ export class AcademicRecordsService {
           termAttempted += credits;
         }
 
-        const isPassed = e.grade?.remarks === 'Passed';
+        const isPassed =
+          Boolean(e.grade) &&
+          e.grade?.remarks !== 'Failed' &&
+          e.grade?.remarks !== 'Incomplete' &&
+          e.grade?.remarks !== 'INC' &&
+          (e.grade?.remarks === 'Passed' || (e.grade?.numericGrade !== undefined && e.grade?.numericGrade !== null && e.grade.numericGrade <= 3.0));
         if (isPassed) {
           termEarned += credits;
         }

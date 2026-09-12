@@ -79,3 +79,44 @@ export interface AcademicRecord {
   terms: AcademicRecordTerm[];
   summary: AcademicRecordSummary;
 }
+
+export function resolveGradeStatus(
+  remarks?: string | null,
+  numericGrade?: number | null,
+): 'PASSED' | 'FAILED' | 'INCOMPLETE' {
+  if (!remarks) {
+    if (numericGrade !== undefined && numericGrade !== null) {
+      return numericGrade <= 3.0 ? 'PASSED' : 'FAILED';
+    }
+    return 'INCOMPLETE';
+  }
+
+  const norm = remarks.trim().toLowerCase();
+  if (norm === 'incomplete' || norm === 'inc') {
+    return 'INCOMPLETE';
+  }
+  if (norm === 'failed' || norm === 'fail') {
+    return 'FAILED';
+  }
+  if (norm === 'passed' || norm === 'pass') {
+    return 'PASSED';
+  }
+
+  // Handle qualitative descriptors like Excellent, Superior, Good, etc.
+  if (numericGrade !== undefined && numericGrade !== null) {
+    return numericGrade <= 3.0 ? 'PASSED' : 'FAILED';
+  }
+
+  return 'PASSED';
+}
+
+export function normalizeRemarks(
+  remarks?: string | null,
+  numericGrade?: number | null,
+): 'Passed' | 'Failed' | 'Incomplete' {
+  const status = resolveGradeStatus(remarks, numericGrade);
+  if (status === 'PASSED') return 'Passed';
+  if (status === 'FAILED') return 'Failed';
+  return 'Incomplete';
+}
+

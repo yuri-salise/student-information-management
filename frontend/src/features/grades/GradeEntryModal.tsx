@@ -14,6 +14,7 @@ import type {
   CourseOfferingDetail,
   CourseOffering,
 } from '../../types';
+import { resolveGradeStatus, normalizeRemarks } from '../../types/grade';
 
 export const STANDARD_GRADE_OPTIONS = [
   { value: 1.0, label: '1.00 — Excellent (A+)', letter: 'A+', remarks: 'Passed' },
@@ -92,7 +93,7 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
         setNumericGradeStr(numVal.toFixed(2));
         const derived = deriveGradeDetails(numVal);
         setLetterGrade(initialGrade.letterGrade || derived.letter);
-        setRemarks(initialGrade.remarks || derived.remarks);
+        setRemarks(normalizeRemarks(initialGrade.remarks || derived.remarks, numVal));
 
         const isStandard = STANDARD_GRADE_OPTIONS.some(
           (opt) => Math.abs(opt.value - numVal) < 0.001,
@@ -200,11 +201,11 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
       size="lg"
       title={
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+          <div className="w-8 h-8 rounded-lg bg-garnet/30 border border-flame/30 flex items-center justify-center text-flame">
             <Award className="w-4 h-4" />
           </div>
           <div>
-            <span>{isEditing ? 'Update Academic Grade' : 'Submit Academic Grade'}</span>
+            <span className="text-champagne-light">{isEditing ? 'Update Academic Grade' : 'Submit Academic Grade'}</span>
           </div>
         </div>
       }
@@ -232,45 +233,45 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Student & Course Context Card */}
-        <div className="bg-slate-50 rounded-xl border border-slate-200/80 p-4 space-y-3">
+        <div className="bg-canvas-surface rounded-xl border border-garnet/30 p-4 space-y-3 shadow-md shadow-black/20">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             {/* Student Info */}
             <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <User className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-champagne-muted/70 flex items-center gap-1">
+                <User className="w-3.5 h-3.5 text-flame" />
                 Student Information
               </span>
-              <div className="font-semibold text-slate-900 text-sm">
+              <div className="font-semibold text-champagne-light text-sm">
                 {student ? `${student.lastName}, ${student.firstName}` : 'Unknown Student'}
               </div>
-              <div className="font-mono text-slate-600 text-xs">
+              <div className="font-mono text-champagne text-xs">
                 {student?.studentNumber || 'N/A'}
               </div>
-              {student?.email && <div className="text-slate-500 text-[11px]">{student.email}</div>}
+              {student?.email && <div className="text-champagne-muted text-[11px]">{student.email}</div>}
             </div>
 
             {/* Course Offering Info */}
             <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <BookOpen className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-champagne-muted/70 flex items-center gap-1">
+                <BookOpen className="w-3.5 h-3.5 text-flame" />
                 Course & Section
               </span>
               <div className="flex items-center gap-1.5">
-                <span className="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200 text-xs">
+                <span className="font-mono font-bold text-champagne-light bg-canvas-root px-2 py-0.5 rounded border border-garnet/40 text-xs">
                   {course?.code || 'N/A'} - {offering?.section || 'N/A'}
                 </span>
                 {course?.credits && (
-                  <span className="px-2 py-0.5 text-[10px] font-bold bg-indigo-50 text-indigo-700 rounded-full border border-indigo-100">
+                  <span className="px-2 py-0.5 text-[10px] font-bold bg-garnet/30 text-champagne rounded-full border border-garnet/50">
                     {course.credits} Units
                   </span>
                 )}
               </div>
-              <div className="text-slate-800 font-medium truncate" title={course?.title}>
+              <div className="text-champagne font-medium truncate" title={course?.title}>
                 {course?.title || 'Unknown Course'}
               </div>
               {offering?.term && (
-                <div className="text-slate-500 text-[11px] flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-slate-400" />
+                <div className="text-champagne-muted text-[11px] flex items-center gap-1">
+                  <Calendar className="w-3 h-3 text-flame" />
                   <span>{offering.term.code} ({offering.term.academicYear})</span>
                 </div>
               )}
@@ -282,11 +283,11 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
         {serverError && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-2.5 text-xs shadow-xs"
+            className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start gap-2.5 text-xs shadow-md shadow-black/20"
           >
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <span className="font-bold block">Grade submission error</span>
+              <span className="font-bold block text-rose-300">Grade submission error</span>
               <span>{serverError}</span>
             </div>
           </div>
@@ -295,7 +296,7 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
         {/* Grade Selection Form */}
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-champagne-muted mb-1.5">
               Standard Collegiate Grade Scale (1.00 - 5.00)
             </label>
 
@@ -324,8 +325,8 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
                         onClick={() => handleSelectStandardGrade(opt.value.toFixed(2))}
                         className={`px-2.5 py-1 text-xs font-mono font-medium rounded-lg border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+                            ? 'bg-garnet text-champagne-light border-flame shadow-md shadow-black/20'
+                            : 'bg-canvas-surface text-champagne border-garnet/30 hover:bg-maroon-dark/50 hover:border-garnet/60'
                         }`}
                       >
                         {opt.value.toFixed(2)}
@@ -366,7 +367,7 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
                     Standard Scale
                   </Button>
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-champagne-muted">
                   Philippine collegiate scale: 1.00 (highest) to 3.00 (passing), 5.00 (failed), or percentage 50–100.
                 </p>
               </div>
@@ -374,9 +375,9 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
           </div>
 
           {/* Derived Evaluation Preview */}
-          <div className="grid grid-cols-2 gap-3 p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
+          <div className="grid grid-cols-2 gap-3 p-3 bg-maroon-dark/80 rounded-xl border border-garnet/40 shadow-md shadow-black/20">
             <div>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">
+              <span className="block text-[11px] font-semibold text-champagne-muted mb-1">
                 Letter Grade Equivalent
               </span>
               <div className="flex items-center gap-2">
@@ -384,17 +385,17 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
                   value={letterGrade}
                   onChange={(e) => setLetterGrade(e.target.value)}
                   placeholder="e.g. A, B+"
-                  className="font-bold text-slate-900 uppercase font-mono text-xs py-1"
+                  className="font-bold text-champagne-light uppercase font-mono text-xs py-1"
                   error={fieldErrors['letterGrade']}
                 />
-                <span className="text-[11px] text-indigo-700 font-medium inline-flex items-center gap-1 shrink-0">
+                <span className="text-[11px] text-flame font-medium inline-flex items-center gap-1 shrink-0">
                   <Sparkles className="w-3 h-3" /> Auto
                 </span>
               </div>
             </div>
 
             <div>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">
+              <span className="block text-[11px] font-semibold text-champagne-muted mb-1">
                 Academic Remarks
               </span>
               <div className="flex items-center gap-2">
@@ -410,7 +411,7 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
                 </Select>
                 <div className="shrink-0">
                   <StatusBadge
-                    status={remarks === 'Passed' ? 'PASSED' : remarks === 'Failed' ? 'FAILED' : 'INCOMPLETE'}
+                    status={resolveGradeStatus(remarks, parseFloat(numericGradeStr))}
                     size="sm"
                   />
                 </div>
@@ -419,13 +420,13 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
           </div>
 
           {/* Submission Notice */}
-          <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3 text-xs text-slate-500 leading-relaxed">
-            <p className="flex items-center gap-1.5 font-semibold text-slate-700 mb-0.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="rounded-lg bg-canvas-surface border border-garnet/30 p-3 text-xs text-champagne-muted leading-relaxed">
+            <p className="flex items-center gap-1.5 font-semibold text-champagne-light mb-0.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-flame" />
               Enrollment Finalization
             </p>
             Upon submission, this enrollment will be permanently recorded with status{' '}
-            <strong className="text-slate-800 font-semibold">COMPLETED</strong> and included in the student's official GPA and academic transcript calculation.
+            <strong className="text-champagne-light font-semibold">COMPLETED</strong> and included in the student's official GPA and academic transcript calculation.
           </div>
         </div>
       </form>

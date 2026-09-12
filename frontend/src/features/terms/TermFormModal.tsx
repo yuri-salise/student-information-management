@@ -245,11 +245,11 @@ export const TermFormModal: FC<TermFormModalProps> = ({
         {conflictError && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3"
+            className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 flex items-start gap-3"
           >
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs">
-              <span className="font-bold block">Duplicate Term Code (409)</span>
+              <span className="font-bold block text-amber-300">Duplicate Term Code (409)</span>
               <span>{conflictError}</span>
             </div>
           </div>
@@ -258,11 +258,11 @@ export const TermFormModal: FC<TermFormModalProps> = ({
         {generalError && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3"
+            className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs">
-              <span className="font-bold block">Action Failed</span>
+              <span className="font-bold block text-rose-300">Action Failed</span>
               <span>{generalError}</span>
             </div>
           </div>
@@ -349,7 +349,7 @@ export const TermFormModal: FC<TermFormModalProps> = ({
         </div>
 
         {/* isCurrent Checkbox / Toggle */}
-        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+        <div className="p-3.5 bg-canvas-surface/80 rounded-xl border border-garnet/30">
           <label className="flex items-start gap-3 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -358,14 +358,14 @@ export const TermFormModal: FC<TermFormModalProps> = ({
               checked={formData.isCurrent}
               onChange={handleChange}
               disabled={isSubmitting}
-              className="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 cursor-pointer"
+              className="mt-0.5 w-4 h-4 text-flame rounded border-garnet/60 focus:ring-flame cursor-pointer bg-canvas-surface"
             />
             <div className="text-xs">
-              <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+              <span className="font-bold text-champagne flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-flame" />
                 Designate as Currently Active Term
               </span>
-              <p className="text-slate-500 mt-0.5 leading-relaxed">
+              <p className="text-champagne-muted mt-0.5 leading-relaxed">
                 Designating this term as active will automatically mark all other academic terms as
                 inactive.
               </p>

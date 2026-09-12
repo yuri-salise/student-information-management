@@ -42,11 +42,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
+            className="block text-xs font-semibold uppercase tracking-wider text-champagne mb-1.5"
           >
             {label}
             {required && (
-              <span className="text-rose-500 ml-1" aria-hidden="true">
+              <span className="text-flame ml-1" aria-hidden="true">
                 *
               </span>
             )}
@@ -55,7 +55,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-champagne-dark">
               {leftIcon}
             </div>
           )}
@@ -67,18 +67,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             aria-invalid={isInvalid}
             aria-describedby={describedBy}
-            className={`w-full px-3.5 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed ${
+            className={`w-full px-3.5 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 disabled:bg-maroon-dark disabled:text-champagne-dark disabled:cursor-not-allowed ${
               leftIcon ? 'pl-9' : ''
             } ${rightIcon ? 'pr-9' : ''} ${
               error
-                ? 'border-rose-300 text-rose-900 bg-rose-50/30 focus:border-rose-500 focus:ring-rose-500/20'
-                : 'border-slate-300 text-slate-900 bg-white focus:border-indigo-500 focus:ring-indigo-500/20 hover:border-slate-400'
+                ? 'border-red-500/80 text-red-200 bg-red-950/40 focus:border-red-500 focus:ring-red-500/30 placeholder:text-red-400/50'
+                : 'border-garnet/50 text-champagne-light bg-canvas-surface focus:border-flame focus:ring-flame/30 hover:border-garnet placeholder:text-champagne-dark'
             } ${className}`}
             {...props}
           />
 
           {rightIcon && (
-            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-champagne-dark">
               {rightIcon}
             </div>
           )}
@@ -88,13 +88,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <div
             id={errorId}
             role="alert"
-            className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 font-medium"
+            className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400 font-medium"
           >
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-400" aria-hidden="true" />
             <span>{error}</span>
           </div>
         ) : helperText ? (
-          <p id={helperId} className="mt-1.5 text-xs text-slate-500">
+          <p id={helperId} className="mt-1.5 text-xs text-champagne-muted">
             {helperText}
           </p>
         ) : null}

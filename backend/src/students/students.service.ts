@@ -146,7 +146,7 @@ export class StudentsService {
       throw new ConflictException(`Student with email "${dto.email}" already exists.`);
     }
 
-    return this.prisma.student.create({
+    const created = await this.prisma.student.create({
       data: {
         studentNumber: dto.studentNumber.trim(),
         firstName: dto.firstName.trim(),
@@ -165,10 +165,25 @@ export class StudentsService {
         program: true,
       },
     });
+
+    if (dto.userId && this.prisma.user) {
+      await this.prisma.user
+        .update({
+          where: { id: dto.userId },
+          data: {
+            firstName: dto.firstName.trim(),
+            lastName: dto.lastName.trim(),
+            email: dto.email.trim().toLowerCase(),
+          },
+        })
+        .catch(() => {});
+    }
+
+    return created;
   }
 
   async update(id: string, dto: UpdateStudentDto) {
-    await this.findById(id);
+    const student = await this.findById(id);
 
     if (dto.programId) {
       const program = await this.prisma.program.findUnique({
@@ -199,7 +214,7 @@ export class StudentsService {
       }
     }
 
-    return this.prisma.student.update({
+    const updated = await this.prisma.student.update({
       where: { id },
       data: {
         ...(dto.studentNumber && { studentNumber: dto.studentNumber.trim() }),
@@ -221,6 +236,22 @@ export class StudentsService {
         program: true,
       },
     });
+
+    const targetUserId = updated.userId || student.userId;
+    if (targetUserId && (dto.firstName || dto.lastName || dto.email) && this.prisma.user) {
+      await this.prisma.user
+        .update({
+          where: { id: targetUserId },
+          data: {
+            ...(dto.firstName && { firstName: dto.firstName.trim() }),
+            ...(dto.lastName && { lastName: dto.lastName.trim() }),
+            ...(dto.email && { email: dto.email.trim().toLowerCase() }),
+          },
+        })
+        .catch(() => {});
+    }
+
+    return updated;
   }
 
   async delete(id: string) {
