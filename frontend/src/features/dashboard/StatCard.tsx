@@ -98,9 +98,9 @@ export const StatCard: FC<StatCardProps> = ({
 
   return (
     <div
-      className={`bg-gradient-to-br from-maroon via-maroon to-maroon-dark rounded-xl border border-garnet/40 p-5 shadow-lg transition-all duration-200 text-champagne ${
+      className={`group bg-gradient-to-br from-maroon via-maroon to-maroon-dark rounded-xl border border-garnet/40 p-5 shadow-lg card-hover text-champagne ${
         onClick
-          ? `cursor-pointer hover:shadow-xl ${config.accentBorder} focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-flame`
+          ? `cursor-pointer hover:shadow-xl ${config.accentBorder} focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-flame active:scale-[0.99]`
           : ''
       } ${className}`}
       onClick={onClick}
@@ -110,18 +110,21 @@ export const StatCard: FC<StatCardProps> = ({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-champagne-muted truncate">
+          <p className="text-xs font-semibold uppercase tracking-wider text-champagne-muted truncate group-hover:text-champagne transition-colors">
             {title}
           </p>
           <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl sm:text-3xl font-bold text-champagne-light tracking-tight">
+            <span className="text-2xl sm:text-3xl font-bold text-champagne-light tracking-tight tabular-nums">
               {value !== undefined && value !== null ? value : '—'}
             </span>
             {badge && <span className="shrink-0">{badge}</span>}
           </div>
         </div>
 
-        <div className={`p-3 rounded-xl shrink-0 ${config.iconBg} ${config.iconColor}`} aria-hidden="true">
+        <div
+          className={`p-3 rounded-xl shrink-0 ${config.iconBg} ${config.iconColor} group-hover:scale-105 group-hover:shadow-md transition-all duration-200`}
+          aria-hidden="true"
+        >
           <IconComponent className="w-6 h-6" />
         </div>
       </div>

@@ -155,7 +155,7 @@ export const AcademicRecordPage: FC = () => {
   const StandingIcon = standingBadge.icon;
 
   return (
-    <div className="space-y-6 pb-16 print:p-0 print:m-0 print:space-y-4">
+    <div className="space-y-6 pb-16 print:p-0 print:m-0 print:space-y-4 animate-fade-in print:animate-none relative">
       {/* ========================================================================= */}
       {/* 1. Official Transcript Print Header (PRINT ONLY)                         */}
       {/* ========================================================================= */}
@@ -404,7 +404,7 @@ export const AcademicRecordPage: FC = () => {
             record.terms.map((term, tIdx) => (
               <div
                 key={term.termId || tIdx}
-                className="bg-canvas-surface rounded-xl border border-garnet/30 shadow-md shadow-black/20 overflow-hidden print:border-slate-400 print:shadow-none print:break-inside-avoid print:bg-white"
+                className="bg-canvas-surface rounded-xl border border-garnet/30 shadow-md shadow-black/20 overflow-hidden card-hover print:transform-none print:border-slate-400 print:shadow-none print:break-inside-avoid print:bg-white"
               >
                 {/* Term Header Banner */}
                 <div className="px-4 py-3 bg-maroon-dark/80 border-b border-garnet/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 print:bg-slate-100 print:border-slate-400">

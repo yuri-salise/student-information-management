@@ -374,6 +374,28 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
             )}
           </div>
 
+          {/* Live Philippine Grade Interpretation Banner */}
+          {(() => {
+            const parsedNum = parseFloat(numericGradeStr);
+            if (isNaN(parsedNum)) return null;
+            let interp = { text: 'Failing Mark (Academic Credit Not Earned)', color: 'text-rose-300 bg-rose-950/40 border-rose-500/40' };
+            if (parsedNum <= 1.25) interp = { text: 'Excellent Performance (Highest Academic Distinction)', color: 'text-emerald-300 bg-emerald-950/50 border-emerald-500/40' };
+            else if (parsedNum <= 1.75) interp = { text: 'Very Good Performance (Dean\'s List Quality)', color: 'text-emerald-300 bg-emerald-950/40 border-emerald-500/30' };
+            else if (parsedNum <= 2.25) interp = { text: 'Good Performance (Above Standard)', color: 'text-sky-300 bg-sky-950/40 border-sky-500/30' };
+            else if (parsedNum <= 2.75) interp = { text: 'Fair Performance (Average)', color: 'text-amber-300 bg-amber-950/40 border-amber-500/30' };
+            else if (parsedNum <= 3.00) interp = { text: 'Passing Mark (Satisfactory Completion)', color: 'text-amber-300 bg-amber-950/50 border-amber-500/40' };
+
+            return (
+              <div className={`p-2.5 rounded-lg border text-xs font-medium flex items-center justify-between transition-all duration-300 ${interp.color}`}>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>{interp.text}</span>
+                </div>
+                <span className="font-mono font-bold text-xs">Scale: {parsedNum.toFixed(2)}</span>
+              </div>
+            );
+          })()}
+
           {/* Derived Evaluation Preview */}
           <div className="grid grid-cols-2 gap-3 p-3 bg-maroon-dark/80 rounded-xl border border-garnet/40 shadow-md shadow-black/20">
             <div>

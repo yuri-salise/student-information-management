@@ -233,7 +233,13 @@ export const DashboardPage: FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 animate-fade-in relative">
+      {/* Ambient background glow */}
+      <div
+        className="absolute -top-16 -right-16 w-80 h-80 bg-garnet/10 rounded-full blur-3xl pointer-events-none"
+        aria-hidden="true"
+      />
+
       {/* 1. Header / Welcome Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

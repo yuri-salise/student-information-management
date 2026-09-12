@@ -199,7 +199,11 @@ export function DataTable<T>({
                       key={`skeleton-cell-${rowIdx}-${colIdx}`}
                       className={`px-4 py-3.5 ${alignClasses[col.align || 'left']}`}
                     >
-                      <div className="h-4 bg-maroon/70 rounded-md w-3/4" />
+                      <div
+                        className={`h-4 bg-maroon/60 rounded-md ${
+                          colIdx % 3 === 0 ? 'w-2/3' : colIdx % 2 === 0 ? 'w-1/2' : 'w-4/5'
+                        }`}
+                      />
                     </td>
                   ))}
                 </tr>
