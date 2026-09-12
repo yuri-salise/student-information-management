@@ -1,0 +1,20 @@
+CORE DIRECTIVE: You must adhere to the design protocols located in the `.skills/` directory. Specifically:
+- Apply Anthropic's `frontend-design` rules for layout asymmetry and bold typography.
+- Apply `gpt-tasteskill` for GSAP/Framer motion and the 'impeccable' standard (no AI slop).
+- Utilize the `ui-ux-pro-max` databases for color and typography pairings.
+- Enforce strict Shadcn-UI component composition and React UI patterns (Skeleton loaders, optimistic UI, error boundaries).
+
+# Project Context: Student Information Management System
+
+- `backend/`: NestJS REST API (authoritative for data, validation, auth, business rules).
+- `frontend/`: React client consuming the REST API.
+- `skills/`: Design protocols and AI capabilities (`.skills/` and `.agents/skills/`).
+
+## Frontend Standards
+1. Pure client: Must not access database directly; all network calls flow through centralized API client (`/api/v1`).
+2. Design & UI:
+   - Adhere to `.skills/anthropic-frontend-design.md` for distinctive typography, layout asymmetry, and avoiding generic SaaS templates.
+   - Adhere to `.skills/gpt-tasteskill.md` / `.skills/design-taste-frontend.md` for refined micro-interactions and zero slop.
+   - Adhere to `.skills/ui-ux-pro-max/` for domain-specific color palettes, type pairings, and UX best practices.
+   - Use Shadcn-UI primitives and Tailwind CSS.
+   - Handle loading (skeletons), error boundaries, empty states, and optimistic UI.
