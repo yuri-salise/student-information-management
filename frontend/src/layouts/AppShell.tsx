@@ -27,22 +27,24 @@ export const AppShell: FC = () => {
       </div>
 
       {/* Desktop Fixed Sidebar */}
-      <div className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:z-30">
+      <div className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:z-30 print:hidden">
         <Sidebar />
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 min-h-screen">
-        <Header onMenuToggle={() => setMobileMenuOpen((prev) => !prev)} />
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 min-h-screen print:pl-0 print:m-0 print:min-h-0 print:w-full">
+        <div className="print:hidden">
+          <Header onMenuToggle={() => setMobileMenuOpen((prev) => !prev)} />
+        </div>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 print:p-0 print:m-0 print:w-full">
+          <div className="max-w-7xl mx-auto print:max-w-none print:w-full">
             <Outlet />
           </div>
         </main>
 
         {/* Global Footer */}
-        <footer className="border-t border-slate-200/80 bg-white py-3 px-6 text-center text-xs text-slate-400">
+        <footer className="border-t border-slate-200/80 bg-white py-3 px-6 text-center text-xs text-slate-400 print:hidden">
           Student Information Management System (SIMS) &bull; Academic Year 2024–2025
         </footer>
       </div>

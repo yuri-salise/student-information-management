@@ -124,6 +124,16 @@ export const GradesPage: FC = () => {
     refetch: refetchGrades,
   } = useGrades(gradesQueryParams);
 
+  // Dedicated query for student all-grades metrics (limit: 100) to ensure accurate cumulative calculation
+  const { data: allStudentGradesData } = useGrades(
+    isStudent && user?.student?.id
+      ? {
+          limit: 100,
+          studentId: user.student.id,
+        }
+      : { limit: 1 },
+  );
+
   // Handlers for modal opening
   const handleOpenGradeForEnrollment = (enrollment: GradeEntryEnrollmentTarget) => {
     setModalTargetEnrollment(enrollment);
@@ -154,10 +164,10 @@ export const GradesPage: FC = () => {
     selectedTermId || (!isInstructor && selectedOfferingId) || selectedStudentId,
   );
 
-  // Student Summary Metrics
+  // Student Summary Metrics (calculated across all completed student grades)
   const studentMetrics = useMemo(() => {
-    if (!isStudent || !gradesData?.data) return null;
-    const list = gradesData.data;
+    if (!isStudent || !allStudentGradesData?.data) return null;
+    const list = allStudentGradesData.data;
     const totalUnits = list.reduce(
       (sum, g) => sum + (g.enrollment?.courseOffering?.course?.credits || 0),
       0,
@@ -180,7 +190,7 @@ export const GradesPage: FC = () => {
       totalUnits,
       averageGrade,
     };
-  }, [isStudent, gradesData]);
+  }, [isStudent, allStudentGradesData]);
 
   // Instructor Roster Metrics
   const rosterMetrics = useMemo(() => {
@@ -413,7 +423,7 @@ export const GradesPage: FC = () => {
 
         {/* Header Action: View Academic Record */}
         <div className="flex items-center gap-2.5">
-          {(isStudent || isAdminOrRegistrar) && (
+          {(isStudent || isAdminOrRegistrar || isInstructor) && (
             <Button
               variant="outline"
               size="md"
@@ -496,9 +506,12 @@ export const GradesPage: FC = () => {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>Grade Average (GPA)</span>
+            <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-amber-500" />
+                <span>Overall Grade Average</span>
+              </div>
+              <span className="text-[10px] text-slate-400 font-normal">All Grades</span>
             </div>
             <div className="font-mono text-base font-bold text-slate-900 mt-1">
               {studentMetrics.averageGrade}
