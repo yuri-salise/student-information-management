@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useCallback,
+  useMemo,
   type FC,
   type KeyboardEvent,
 } from 'react';
@@ -22,6 +23,8 @@ export interface CourseSearchSelectProps {
   helperText?: string;
   error?: string | null;
   className?: string;
+  disabledCourseIds?: Set<string> | string[];
+  disabledReason?: string;
 }
 
 export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
@@ -35,6 +38,8 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
   helperText,
   error,
   className = '',
+  disabledCourseIds,
+  disabledReason,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -43,6 +48,12 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const disabledIdsSet = useMemo(() => {
+    if (!disabledCourseIds) return new Set<string>();
+    if (disabledCourseIds instanceof Set) return disabledCourseIds;
+    return new Set(disabledCourseIds);
+  }, [disabledCourseIds]);
   const listRef = useRef<HTMLUListElement>(null);
 
   // 250ms Debounce
@@ -81,12 +92,13 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
 
   const handleSelectCourse = useCallback(
     (course: Course) => {
+      if (disabledIdsSet.has(course.id)) return;
       onChange(course.id, course);
       setSearchTerm('');
       setDebouncedQuery('');
       setIsOpen(false);
     },
-    [onChange],
+    [onChange, disabledIdsSet],
   );
 
   const handleClear = useCallback(() => {
@@ -125,7 +137,10 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
       case 'Enter':
         e.preventDefault();
         if (highlightedIndex >= 0 && highlightedIndex < coursesList.length) {
-          handleSelectCourse(coursesList[highlightedIndex]);
+          const item = coursesList[highlightedIndex];
+          if (!disabledIdsSet.has(item.id)) {
+            handleSelectCourse(item);
+          }
         }
         break;
       case 'Escape':
@@ -170,7 +185,7 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
       {selectedCourse ? (
         <div
           className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
-            error
+            disabledIdsSet.has(selectedCourse.id) || error
               ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-500'
               : 'bg-canvas-surface border-garnet/50 hover:border-garnet'
           }`}
@@ -187,6 +202,11 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-flame/15 text-flame border border-flame/30">
                   {selectedCourse.credits} {selectedCourse.credits === 1 ? 'Unit' : 'Units'}
                 </span>
+                {disabledIdsSet.has(selectedCourse.id) && (
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">
+                    {disabledReason || 'Already Offered in this Term'}
+                  </span>
+                )}
                 {selectedCourse.department && (
                   <span className="text-[10px] text-champagne-muted truncate">
                     &bull; {selectedCourse.department}
@@ -270,6 +290,13 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
               role="listbox"
               className="absolute z-50 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl bg-canvas-surface border border-garnet/50 shadow-xl shadow-black/40 py-1 divide-y divide-garnet/20"
             >
+              {disabledIdsSet.size > 0 && (
+                <div className="px-3 py-1.5 text-[11px] text-amber-300/90 bg-amber-950/30 border-b border-amber-500/30 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                  <span>Courses already scheduled for this academic term are marked and disabled.</span>
+                </div>
+              )}
+
               {isSearching ? (
                 <div className="py-4 text-center text-xs text-champagne-muted flex items-center justify-center gap-2">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-flame" />
@@ -280,30 +307,39 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
                   {coursesList.map((course, index) => {
                     const isSelected = value === course.id;
                     const isHighlighted = highlightedIndex === index;
+                    const isAlreadyOffered = disabledIdsSet.has(course.id);
 
                     return (
                       <li
                         key={course.id}
                         role="option"
                         aria-selected={isSelected}
-                        onClick={() => handleSelectCourse(course)}
-                        onMouseEnter={() => setHighlightedIndex(index)}
-                        className={`px-3 py-2.5 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
-                          isHighlighted
-                            ? 'bg-garnet/40 text-champagne-light'
+                        aria-disabled={isAlreadyOffered}
+                        onClick={() => !isAlreadyOffered && handleSelectCourse(course)}
+                        onMouseEnter={() => !isAlreadyOffered && setHighlightedIndex(index)}
+                        className={`px-3 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                          isAlreadyOffered
+                            ? 'opacity-60 bg-maroon/20 cursor-not-allowed border-l-2 border-amber-500/50 select-none'
+                            : isHighlighted
+                            ? 'bg-garnet/40 text-champagne-light cursor-pointer'
                             : isSelected
-                            ? 'bg-garnet/20 text-champagne'
-                            : 'hover:bg-garnet/30 text-champagne'
+                            ? 'bg-garnet/20 text-champagne cursor-pointer'
+                            : 'hover:bg-garnet/30 text-champagne cursor-pointer'
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-mono font-bold text-xs text-champagne-light">
                               {course.code}
                             </span>
                             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-flame/15 text-flame border border-flame/30">
                               {course.credits} {course.credits === 1 ? 'Unit' : 'Units'}
                             </span>
+                            {isAlreadyOffered && (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">
+                                {disabledReason || 'Already Offered'}
+                              </span>
+                            )}
                             {course.department && (
                               <span className="text-[10px] text-champagne-muted truncate">
                                 &bull; {course.department}
@@ -315,7 +351,7 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({
                           </p>
                         </div>
 
-                        {isSelected && (
+                        {isSelected && !isAlreadyOffered && (
                           <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                         )}
                       </li>

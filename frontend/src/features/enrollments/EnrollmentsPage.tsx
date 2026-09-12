@@ -222,7 +222,7 @@ export const EnrollmentsPage: FC = () => {
         id: 'student',
         header: 'Student',
         sortable: false,
-        width: '200px',
+        width: '220px',
         cell: (item) => (
           <div className="flex flex-col min-w-0">
             <span className="font-mono font-bold text-champagne text-xs">
@@ -247,19 +247,31 @@ export const EnrollmentsPage: FC = () => {
         id: 'course',
         header: 'Course Subject & Section',
         sortable: false,
+        width: '320px',
         cell: (item) => (
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-champagne text-xs bg-canvas-surface px-2 py-0.5 rounded border border-garnet/40">
-                {item.courseOffering?.course?.code} - {item.courseOffering?.section}
+          <div className="flex flex-col min-w-0 py-0.5">
+            <div className="flex items-center gap-2 flex-nowrap">
+              <span className="font-mono font-bold text-champagne-light text-xs bg-canvas-surface px-2 py-0.5 rounded border border-garnet/40 whitespace-nowrap shrink-0 shadow-xs">
+                {item.courseOffering?.course?.code}
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-garnet/30 text-rose-900 dark:text-champagne border border-rose-300 dark:border-flame/40">
-                {item.courseOffering?.course?.credits} Units
+              <span className="font-mono font-semibold text-flame text-xs bg-flame/10 px-2 py-0.5 rounded border border-flame/30 whitespace-nowrap shrink-0">
+                Sec. {item.courseOffering?.section}
+              </span>
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-maroon/60 text-champagne-muted border border-garnet/40 whitespace-nowrap shrink-0">
+                {item.courseOffering?.course?.credits} {item.courseOffering?.course?.credits === 1 ? 'Unit' : 'Units'}
               </span>
             </div>
-            <span className="text-xs font-semibold text-champagne mt-1 line-clamp-1">
+            <span
+              className="text-xs font-medium text-champagne mt-1.5 line-clamp-2 leading-relaxed"
+              title={item.courseOffering?.course?.title}
+            >
               {item.courseOffering?.course?.title}
             </span>
+            {item.courseOffering?.course?.department && (
+              <span className="text-[10px] text-champagne-muted/70 truncate mt-0.5">
+                {item.courseOffering.course.department}
+              </span>
+            )}
           </div>
         ),
       },
@@ -267,11 +279,11 @@ export const EnrollmentsPage: FC = () => {
         id: 'term',
         header: 'Academic Term',
         sortable: false,
-        width: '160px',
+        width: '140px',
         cell: (item) => (
-          <div className="flex items-center gap-1.5 text-xs text-champagne-muted">
+          <div className="flex items-center gap-1.5 text-xs text-champagne-muted whitespace-nowrap">
             <Calendar className="w-3.5 h-3.5 text-flame shrink-0" />
-            <span className="truncate">{item.courseOffering?.term?.code}</span>
+            <span className="font-medium text-champagne-light">{item.courseOffering?.term?.code}</span>
           </div>
         ),
       },
@@ -281,16 +293,16 @@ export const EnrollmentsPage: FC = () => {
         sortable: false,
         width: '180px',
         cell: (item) => (
-          <div className="space-y-0.5 text-xs text-champagne-muted">
+          <div className="space-y-1 text-xs text-champagne-muted">
             {item.courseOffering?.schedule && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
                 <Clock className="w-3.5 h-3.5 text-flame shrink-0" />
-                <span className="truncate">{item.courseOffering.schedule}</span>
+                <span className="font-medium text-champagne-light truncate">{item.courseOffering.schedule}</span>
               </div>
             )}
             {item.courseOffering?.room && (
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-flame shrink-0" />
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
+                <MapPin className="w-3.5 h-3.5 text-flame/80 shrink-0" />
                 <span className="truncate">{item.courseOffering.room}</span>
               </div>
             )}
@@ -304,11 +316,11 @@ export const EnrollmentsPage: FC = () => {
         id: 'instructor',
         header: 'Instructor',
         sortable: false,
-        width: '150px',
+        width: '160px',
         cell: (item) => (
           <div className="flex items-center gap-1.5 text-xs text-champagne">
             <UserCheck className="w-3.5 h-3.5 text-flame shrink-0" />
-            <span className="truncate">
+            <span className="truncate font-medium">
               {item.courseOffering?.instructor
                 ? `${item.courseOffering.instructor.firstName} ${item.courseOffering.instructor.lastName}`
                 : 'Unassigned'}
@@ -323,7 +335,7 @@ export const EnrollmentsPage: FC = () => {
         sortable: true,
         sortKey: 'status',
         align: 'center',
-        width: '120px',
+        width: '110px',
         cell: (item) => <StatusBadge status={item.status} size="sm" />,
       },
       {
@@ -335,7 +347,7 @@ export const EnrollmentsPage: FC = () => {
         cell: (item) => (
           <div>
             {item.grade ? (
-              <span className="inline-flex items-center gap-1 font-mono text-emerald-300 font-bold bg-emerald-950/40 px-2 py-0.5 rounded text-xs border border-emerald-500/40">
+              <span className="inline-flex items-center gap-1 font-mono text-emerald-300 font-bold bg-emerald-950/40 px-2 py-0.5 rounded text-xs border border-emerald-500/40 whitespace-nowrap">
                 {item.grade.numericGrade.toFixed(2)}{' '}
                 {item.grade.letterGrade ? `(${item.grade.letterGrade})` : ''}
               </span>
@@ -349,7 +361,7 @@ export const EnrollmentsPage: FC = () => {
         id: 'actions',
         header: 'Actions',
         align: 'right',
-        width: '150px',
+        width: '130px',
         cell: (item) => {
           const canDrop =
             item.status === 'ENROLLED' &&
@@ -368,7 +380,7 @@ export const EnrollmentsPage: FC = () => {
                   size="sm"
                   onClick={() => handlePromptDrop(item)}
                   title="Drop course registration"
-                  className="px-2.5 py-1 text-xs font-medium text-amber-400 hover:text-champagne hover:border-amber-400"
+                  className="px-2.5 py-1 text-xs font-medium text-amber-400 hover:text-champagne hover:border-amber-400 whitespace-nowrap"
                 >
                   <UserMinus className="w-3.5 h-3.5 mr-1" />
                   <span>Drop</span>

@@ -244,17 +244,23 @@ export const OfferingsPage: FC = () => {
         header: 'Course Subject',
         accessorKey: 'course',
         sortable: false,
+        width: '280px',
         cell: (item) => (
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-champagne-light text-xs">
+          <div className="flex flex-col min-w-0 py-0.5">
+            <div className="flex items-center gap-2 flex-nowrap">
+              <span className="font-mono font-bold text-champagne-light text-xs bg-canvas-surface px-2 py-0.5 rounded border border-garnet/40 whitespace-nowrap shrink-0 shadow-xs">
                 {item.course?.code}
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-garnet/30 text-rose-900 dark:text-champagne border border-rose-300 dark:border-flame/40">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-maroon/60 text-champagne-muted border border-garnet/40 whitespace-nowrap shrink-0">
                 {item.course?.credits} {item.course?.credits === 1 ? 'Unit' : 'Units'}
               </span>
+              {item.course?.department && (
+                <span className="text-[10px] text-champagne-muted/70 truncate">
+                  &bull; {item.course.department}
+                </span>
+              )}
             </div>
-            <span className="text-xs font-semibold text-champagne mt-0.5 line-clamp-1">
+            <span className="text-xs font-medium text-champagne mt-1 line-clamp-2 leading-relaxed" title={item.course?.title}>
               {item.course?.title}
             </span>
           </div>

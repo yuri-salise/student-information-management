@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { AppError } from '../../api/errors';
 import { useTerms } from '../terms/useTerms';
 import { useCreateOffering, useUpdateOffering, useOfferings } from './useOfferings';
+import { useInstructors } from '../users/useUsers';
 import { CourseSearchSelect } from '../courses/CourseSearchSelect';
 import { SectionCombobox } from './components/SectionCombobox';
 import { RoomFacilityPicker } from './components/RoomFacilityPicker';
@@ -53,12 +54,32 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
 
   const { data: termsData, isLoading: isLoadingTerms } = useTerms();
   const { data: offeringsData } = useOfferings({ limit: 100 });
+  const { data: activeInstructors = [] } = useInstructors();
 
   const [formData, setFormData] = useState<FormDataState>(initialFormData);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
+
+  // Fetch offerings for the currently selected academic term to prevent duplicate offerings
+  const { data: termOfferingsData } = useOfferings({
+    termId: formData.termId || undefined,
+    limit: 200,
+  });
+
+  const offeredCourseIds = useMemo(() => {
+    const set = new Set<string>();
+    termOfferingsData?.data?.forEach((item) => {
+      if (isEditMode && offering && item.id === offering.id) {
+        return;
+      }
+      if (item.courseId) {
+        set.add(item.courseId);
+      }
+    });
+    return set;
+  }, [termOfferingsData, isEditMode, offering]);
 
   const prevOpenRef = useRef(false);
   const prevOfferingIdRef = useRef<string | undefined>(undefined);
@@ -74,25 +95,49 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
     return Array.from(set).sort();
   }, [offeringsData]);
 
-  // Collect known instructors from offerings catalog
-  const instructors = useMemo(() => {
-    const map = new Map<string, { id: string; name: string }>();
+  // Extract distinct active rooms from catalog
+  const existingRooms = useMemo(() => {
+    const set = new Set<string>();
     offeringsData?.data?.forEach((item) => {
-      if (item.instructor) {
-        map.set(item.instructor.id, {
-          id: item.instructor.id,
-          name: `${item.instructor.firstName} ${item.instructor.lastName}`.trim(),
-        });
+      if (item.room && item.room.trim()) {
+        set.add(item.room.trim());
       }
     });
+    return Array.from(set).sort();
+  }, [offeringsData]);
+
+  // Collect active instructors from API, plus historical instructors from offerings
+  const instructors = useMemo(() => {
+    const map = new Map<string, { id: string; name: string }>();
+
+    // 1. All active instructors provisioned in the system
+    activeInstructors.forEach((item) => {
+      map.set(item.id, {
+        id: item.id,
+        name: item.name,
+      });
+    });
+
+    // 2. Preserved current offering instructor if editing
     if (offering?.instructor) {
       map.set(offering.instructor.id, {
         id: offering.instructor.id,
         name: `${offering.instructor.firstName} ${offering.instructor.lastName}`.trim(),
       });
     }
-    return Array.from(map.values());
-  }, [offeringsData, offering]);
+
+    // 3. Fallback from offerings catalog
+    offeringsData?.data?.forEach((item) => {
+      if (item.instructor && !map.has(item.instructor.id)) {
+        map.set(item.instructor.id, {
+          id: item.instructor.id,
+          name: `${item.instructor.firstName} ${item.instructor.lastName}`.trim(),
+        });
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [activeInstructors, offeringsData, offering]);
 
   useEffect(() => {
     const isTransitioningToOpen = isOpen && !prevOpenRef.current;
@@ -176,6 +221,8 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
     const errors: Record<string, string> = {};
     if (!formData.courseId) {
       errors.courseId = 'Please select a course';
+    } else if (!isEditMode && offeredCourseIds.has(formData.courseId)) {
+      errors.courseId = 'This course is already offered in the selected academic term.';
     }
     if (!formData.termId) {
       errors.termId = 'Please select an academic term';
@@ -321,6 +368,8 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
           onChange={handleCourseChange}
           error={fieldErrors['courseId']}
           disabled={isSubmitting}
+          disabledCourseIds={offeredCourseIds}
+          disabledReason="Already Offered in this Term"
           helperText="Type to search course code or title across the entire catalog"
         />
 
@@ -419,6 +468,7 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
               });
             }
           }}
+          existingRooms={existingRooms}
           error={fieldErrors['room']}
           disabled={isSubmitting}
         />

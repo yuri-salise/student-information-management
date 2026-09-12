@@ -197,6 +197,7 @@ export function DataTable<T>({
                   {columns.map((col, colIdx) => (
                     <td
                       key={`skeleton-cell-${rowIdx}-${colIdx}`}
+                      style={{ width: col.width }}
                       className={`px-4 py-3.5 ${alignClasses[col.align || 'left']}`}
                     >
                       <div
@@ -253,6 +254,7 @@ export function DataTable<T>({
                       return (
                         <td
                           key={col.id || col.accessorKey || colIdx}
+                          style={{ width: col.width }}
                           className={`px-4 py-3.5 ${alignClasses[align]} ${
                             col.className || ''
                           }`}

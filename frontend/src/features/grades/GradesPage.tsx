@@ -1074,6 +1074,7 @@ export const GradesPage: FC = () => {
                                   <Button
                                     variant="primary"
                                     size="sm"
+                                    leftIcon={<Plus className="w-3.5 h-3.5" />}
                                     onClick={() => {
                                       handleOpenGradeForEnrollment({
                                         ...enr,
@@ -1082,8 +1083,7 @@ export const GradesPage: FC = () => {
                                     }}
                                     className="text-xs px-2.5 py-1 active:scale-95 transition-transform"
                                   >
-                                    <Plus className="w-3.5 h-3.5 mr-1" />
-                                    <span>Enter Grade</span>
+                                    Enter Grade
                                   </Button>
                                 )}
                               </td>
