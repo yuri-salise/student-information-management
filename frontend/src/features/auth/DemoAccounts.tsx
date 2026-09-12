@@ -11,9 +11,9 @@ interface Props {
 
 export const DemoAccounts: FC<Props> = ({ onSelect, loadingRole, disabled = false }) => {
   const roleIcons: Record<UserRole, ReactNode> = {
-    ADMIN: <Shield className="w-4 h-4 text-red-400 shrink-0" />,
-    REGISTRAR: <UserCheck className="w-4 h-4 text-amber-400 shrink-0" />,
-    INSTRUCTOR: <BookOpen className="w-4 h-4 text-emerald-400 shrink-0" />,
+    ADMIN: <Shield className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />,
+    REGISTRAR: <UserCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />,
+    INSTRUCTOR: <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />,
     STUDENT: <GraduationCap className="w-4 h-4 text-flame shrink-0" />,
   };
 

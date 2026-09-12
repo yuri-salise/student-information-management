@@ -45,7 +45,7 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
       size="full"
       title={
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-garnet to-maroon border border-flame/30 flex items-center justify-center text-champagne shadow-xs">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-garnet to-maroon border border-flame/30 flex items-center justify-center text-white shadow-xs">
             <Users className="w-4 h-4" />
           </div>
           <div>
@@ -91,7 +91,7 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
                   <span className="text-xs font-semibold text-champagne-light">
                     {offering.course?.title}
                   </span>
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-garnet/30 text-champagne border border-flame/40">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-rose-100 dark:bg-garnet/30 text-rose-900 dark:text-champagne border border-rose-300 dark:border-flame/40">
                     {offering.course?.credits} Units
                   </span>
                 </div>

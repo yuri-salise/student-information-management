@@ -142,7 +142,7 @@ export const Pagination: FC<PaginationProps> = ({
                 aria-label={`Page ${item}`}
                 className={`min-w-8 h-8 px-2.5 rounded-md text-xs font-medium transition-all cursor-pointer flex items-center justify-center ${
                   isCurrent
-                    ? 'bg-garnet text-champagne-light font-bold shadow-xs border border-flame/50'
+                    ? 'bg-garnet text-white font-bold shadow-xs border border-flame/50'
                     : 'text-champagne-muted hover:bg-maroon/60 hover:text-champagne-light'
                 }`}
               >

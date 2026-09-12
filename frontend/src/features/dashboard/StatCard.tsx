@@ -17,37 +17,37 @@ export interface StatCardProps {
 
 const variantStyles: Record<StatCardVariant, { iconBg: string; iconColor: string; accentBorder: string }> = {
   indigo: {
-    iconBg: 'bg-garnet/40 border border-flame/30',
-    iconColor: 'text-flame',
+    iconBg: 'bg-rose-100 dark:bg-garnet/40 border border-rose-300 dark:border-flame/30',
+    iconColor: 'text-rose-800 dark:text-flame',
     accentBorder: 'hover:border-flame/60 hover:shadow-maroon/50',
   },
   emerald: {
-    iconBg: 'bg-emerald-950/70 border border-emerald-700/50',
-    iconColor: 'text-emerald-400',
+    iconBg: 'bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700/50',
+    iconColor: 'text-emerald-800 dark:text-emerald-400',
     accentBorder: 'hover:border-emerald-500/60 hover:shadow-emerald-950/40',
   },
   amber: {
-    iconBg: 'bg-amber-950/70 border border-amber-700/50',
-    iconColor: 'text-amber-400',
+    iconBg: 'bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700/50',
+    iconColor: 'text-amber-800 dark:text-amber-400',
     accentBorder: 'hover:border-amber-500/60 hover:shadow-amber-950/40',
   },
   sky: {
-    iconBg: 'bg-flame/20 border border-flame/40',
-    iconColor: 'text-flame-light',
+    iconBg: 'bg-orange-100 dark:bg-flame/20 border border-orange-300 dark:border-flame/40',
+    iconColor: 'text-orange-800 dark:text-flame-light',
     accentBorder: 'hover:border-flame/60 hover:shadow-maroon/50',
   },
   purple: {
-    iconBg: 'bg-garnet/60 border border-flame/40',
-    iconColor: 'text-champagne-light',
+    iconBg: 'bg-red-100 dark:bg-garnet/60 border border-red-300 dark:border-flame/40',
+    iconColor: 'text-red-900 dark:text-white',
     accentBorder: 'hover:border-flame/60 hover:shadow-maroon/50',
   },
   rose: {
-    iconBg: 'bg-red-950/70 border border-red-700/50',
-    iconColor: 'text-red-400',
+    iconBg: 'bg-red-100 dark:bg-red-950/70 border border-red-300 dark:border-red-700/50',
+    iconColor: 'text-red-800 dark:text-red-400',
     accentBorder: 'hover:border-red-500/60 hover:shadow-red-950/40',
   },
   default: {
-    iconBg: 'bg-maroon/60 border border-garnet/50',
+    iconBg: 'bg-maroon-dark/60 dark:bg-maroon/60 border border-garnet/30 dark:border-garnet/50',
     iconColor: 'text-champagne',
     accentBorder: 'hover:border-flame/50 hover:shadow-maroon/50',
   },

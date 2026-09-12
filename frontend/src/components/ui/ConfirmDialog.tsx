@@ -31,21 +31,21 @@ const typeIconConfig: Record<
 > = {
   destructive: {
     icon: AlertTriangle,
-    bgClass: 'bg-red-950/80',
-    textClass: 'text-red-300',
-    borderClass: 'border-red-800/60',
+    bgClass: 'bg-rose-100 dark:bg-red-950/80',
+    textClass: 'text-rose-800 dark:text-red-300',
+    borderClass: 'border-rose-300 dark:border-red-800/60',
   },
   warning: {
     icon: AlertCircle,
-    bgClass: 'bg-amber-950/80',
-    textClass: 'text-amber-300',
-    borderClass: 'border-amber-800/60',
+    bgClass: 'bg-amber-100 dark:bg-amber-950/80',
+    textClass: 'text-amber-800 dark:text-amber-300',
+    borderClass: 'border-amber-300 dark:border-amber-800/60',
   },
   info: {
     icon: Info,
-    bgClass: 'bg-flame/20',
-    textClass: 'text-flame-light',
-    borderClass: 'border-flame/40',
+    bgClass: 'bg-orange-100 dark:bg-flame/20',
+    textClass: 'text-orange-800 dark:text-flame-light',
+    borderClass: 'border-orange-300 dark:border-flame/40',
   },
 };
 

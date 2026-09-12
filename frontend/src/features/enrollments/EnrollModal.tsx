@@ -207,11 +207,11 @@ export const EnrollModal: FC<EnrollModalProps> = ({
         {conflictError && (
           <div
             role="alert"
-            className="p-4 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 flex items-start gap-3 shadow-md shadow-black/20"
+            className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 flex items-start gap-3 shadow-md shadow-black/20"
           >
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block text-sm text-amber-300">Enrollment Conflict (409)</span>
+              <span className="font-bold block text-sm text-amber-800 dark:text-amber-300">Enrollment Conflict (409)</span>
               <span className="mt-0.5 block leading-relaxed">{conflictError}</span>
             </div>
           </div>
@@ -221,11 +221,11 @@ export const EnrollModal: FC<EnrollModalProps> = ({
         {generalError && (
           <div
             role="alert"
-            className="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start gap-3 shadow-md shadow-black/20"
+            className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/40 text-rose-900 dark:text-rose-200 flex items-start gap-3 shadow-md shadow-black/20"
           >
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block text-sm text-rose-300">Registration Failed</span>
+              <span className="font-bold block text-sm text-rose-800 dark:text-rose-300">Registration Failed</span>
               <span className="mt-0.5 block leading-relaxed">{generalError}</span>
             </div>
           </div>
@@ -246,7 +246,7 @@ export const EnrollModal: FC<EnrollModalProps> = ({
                 </span>
               </div>
             </div>
-            <span className="text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-full font-semibold border border-emerald-500/40 text-[11px]">
+            <span className="text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full font-semibold border border-emerald-300 dark:border-emerald-500/40 text-[11px]">
               Active Student
             </span>
           </div>
@@ -400,7 +400,7 @@ export const EnrollModal: FC<EnrollModalProps> = ({
                             <span className="font-semibold text-champagne-light text-xs">
                               {offering.course?.title}
                             </span>
-                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-garnet/30 text-champagne border border-garnet/50">
+                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 dark:bg-garnet/30 text-rose-900 dark:text-champagne border border-rose-300 dark:border-garnet/50">
                               {offering.course?.credits} Units
                             </span>
                           </div>

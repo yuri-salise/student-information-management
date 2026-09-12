@@ -20,10 +20,10 @@ export interface HeaderProps {
 }
 
 const roleBadgeStyles: Record<UserRole, string> = {
-  ADMIN: 'bg-garnet/60 text-champagne-light border-flame/50',
-  REGISTRAR: 'bg-flame/20 text-flame-light border-flame/40',
-  INSTRUCTOR: 'bg-amber-950/70 text-amber-300 border-amber-700/50',
-  STUDENT: 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50',
+  ADMIN: 'bg-red-100 dark:bg-garnet text-red-900 dark:text-white border-red-300 dark:border-flame/50',
+  REGISTRAR: 'bg-orange-100 dark:bg-flame/20 text-orange-900 dark:text-flame-light border-orange-300 dark:border-flame/40',
+  INSTRUCTOR: 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-700/50',
+  STUDENT: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/50',
 };
 
 const ALL_ROLES: UserRole[] = ['ADMIN', 'REGISTRAR', 'INSTRUCTOR', 'STUDENT'];
@@ -145,13 +145,15 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
                       onClick={() => handleRoleSelect(role)}
                       className={`w-full flex items-center justify-between px-3 py-2 text-left rounded-lg text-xs transition cursor-pointer disabled:opacity-50 ${
                         isCurrent
-                          ? 'bg-garnet/70 text-champagne-light font-semibold border-l-2 border-flame'
+                          ? 'bg-garnet text-white font-semibold border-l-2 border-flame'
                           : 'hover:bg-maroon/50 text-champagne'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-champagne-light">{creds.label}</span>
+                          <span className={`font-medium ${isCurrent ? 'text-white' : 'text-champagne-light'}`}>
+                            {creds.label}
+                          </span>
                           <span
                             className={`px-1.5 py-0.5 text-[10px] font-bold rounded-md border ${
                               roleBadgeStyles[role]
@@ -160,7 +162,7 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
                             {role}
                           </span>
                         </div>
-                        <div className="text-[11px] text-champagne-muted truncate mt-0.5">
+                        <div className={`text-[11px] truncate mt-0.5 ${isCurrent ? 'text-white/80' : 'text-champagne-muted'}`}>
                           {creds.email}
                         </div>
                       </div>
@@ -169,7 +171,7 @@ export const Header: FC<HeaderProps> = ({ onMenuToggle }) => {
                         {isLoadingThis ? (
                           <Loader2 className="w-4 h-4 text-flame animate-spin" />
                         ) : isCurrent ? (
-                          <Check className="w-4 h-4 text-flame" />
+                          <Check className="w-4 h-4 text-white" />
                         ) : null}
                       </div>
                     </button>

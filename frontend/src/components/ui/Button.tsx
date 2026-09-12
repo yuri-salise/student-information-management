@@ -14,13 +14,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-garnet text-champagne-light hover:bg-flame active:bg-maroon-dark focus-visible:ring-flame focus-visible:ring-offset-canvas-root shadow-sm shadow-maroon/60',
+    'bg-garnet text-white hover:bg-flame active:bg-maroon-dark focus-visible:ring-flame focus-visible:ring-offset-canvas-root shadow-sm shadow-maroon/60',
   secondary:
     'bg-maroon text-champagne hover:bg-maroon-light active:bg-maroon-dark focus-visible:ring-garnet focus-visible:ring-offset-canvas-root border border-garnet/50',
   outline:
-    'border border-champagne/25 bg-canvas-surface/60 text-champagne hover:bg-maroon/60 active:bg-maroon-dark focus-visible:ring-flame focus-visible:ring-offset-canvas-root shadow-xs',
+    'border border-garnet/30 bg-canvas-surface text-champagne hover:bg-maroon/40 active:bg-maroon-dark focus-visible:ring-flame focus-visible:ring-offset-canvas-root shadow-xs',
   destructive:
-    'bg-red-800 text-champagne-light hover:bg-red-700 active:bg-red-900 focus-visible:ring-red-500 focus-visible:ring-offset-canvas-root shadow-sm shadow-red-950/40',
+    'bg-red-700 text-white hover:bg-red-600 active:bg-red-800 focus-visible:ring-red-500 focus-visible:ring-offset-canvas-root shadow-sm shadow-red-950/40',
   ghost:
     'text-champagne-muted hover:text-champagne-light hover:bg-maroon/50 active:bg-maroon-dark focus-visible:ring-flame focus-visible:ring-offset-canvas-root',
 };

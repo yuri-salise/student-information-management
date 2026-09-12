@@ -183,7 +183,7 @@ export const CoursesPage: FC = () => {
         align: 'center',
         width: '100px',
         cell: (c) => (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-garnet/30 text-champagne border border-flame/40">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 dark:bg-garnet/30 text-rose-900 dark:text-champagne border border-rose-300 dark:border-flame/40">
             {c.credits} {c.credits === 1 ? 'Unit' : 'Units'}
           </span>
         ),
@@ -246,7 +246,7 @@ export const CoursesPage: FC = () => {
                   size="sm"
                   onClick={() => handlePromptDelete(c)}
                   title="Delete course"
-                  className="px-2.5 py-1 text-xs font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-300"
+                  className="px-2.5 py-1 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 hover:text-rose-800 dark:hover:text-rose-300"
                 >
                   <Trash2 className="w-3.5 h-3.5 mr-1" />
                   <span>Delete</span>
@@ -266,7 +266,7 @@ export const CoursesPage: FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-garnet to-maroon border border-flame/30 flex items-center justify-center text-champagne shadow-md shadow-black/20">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-garnet to-maroon border border-flame/30 flex items-center justify-center text-white shadow-md shadow-black/20">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
@@ -298,19 +298,19 @@ export const CoursesPage: FC = () => {
       {successMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-600/40 text-emerald-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
+          className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-600/40 text-emerald-900 dark:text-emerald-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block text-emerald-300">Operation Successful</span>
+              <span className="font-bold block text-emerald-800 dark:text-emerald-300">Operation Successful</span>
               <span>{successMessage}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-emerald-400 hover:text-emerald-200 p-1"
+            className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-200 p-1"
             aria-label="Dismiss alert"
           >
             <X className="w-4 h-4" />
@@ -322,12 +322,12 @@ export const CoursesPage: FC = () => {
       {(errorMessage || isError) && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-rose-950/40 border border-rose-600/40 text-rose-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
+          className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-600/40 text-rose-900 dark:text-rose-200 flex items-start justify-between gap-3 shadow-md shadow-black/20"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block text-rose-300">Action Failed</span>
+              <span className="font-bold block text-rose-800 dark:text-rose-300">Action Failed</span>
               <span>
                 {errorMessage ||
                   (fetchError instanceof Error ? fetchError.message : 'Failed to load courses.')}
@@ -341,7 +341,7 @@ export const CoursesPage: FC = () => {
             <button
               type="button"
               onClick={() => setErrorMessage(null)}
-              className="text-rose-400 hover:text-rose-200 p-1"
+              className="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 p-1"
               aria-label="Dismiss alert"
             >
               <X className="w-4 h-4" />

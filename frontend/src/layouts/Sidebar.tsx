@@ -92,7 +92,7 @@ export const Sidebar: FC<SidebarProps> = ({ onCloseMobile }) => {
       {/* Brand Header */}
       <div className="flex items-center justify-between h-16 px-5 border-b border-maroon/60 shrink-0 bg-canvas-surface/60">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-garnet to-flame flex items-center justify-center text-champagne-light shadow-md shadow-maroon/60 border border-flame/30">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-garnet to-flame flex items-center justify-center text-white shadow-md shadow-maroon/60 border border-flame/30">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
@@ -131,7 +131,7 @@ export const Sidebar: FC<SidebarProps> = ({ onCloseMobile }) => {
               className={({ isActive }) =>
                 `group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                   isActive
-                    ? 'bg-garnet/80 text-champagne-light font-semibold shadow-xs border-l-3 border-flame pl-2.5'
+                    ? 'bg-garnet text-white font-semibold shadow-xs border-l-3 border-flame pl-2.5'
                     : 'text-champagne-muted hover:text-champagne-light hover:bg-maroon/50'
                 }`
               }
@@ -140,7 +140,7 @@ export const Sidebar: FC<SidebarProps> = ({ onCloseMobile }) => {
                 <>
                   <Icon
                     className={`w-5 h-5 shrink-0 transition-colors ${
-                      isActive ? 'text-flame' : 'text-champagne-muted group-hover:text-champagne'
+                      isActive ? 'text-white' : 'text-champagne-muted group-hover:text-champagne'
                     }`}
                   />
                   <span className="truncate">{item.name}</span>
@@ -154,7 +154,7 @@ export const Sidebar: FC<SidebarProps> = ({ onCloseMobile }) => {
       {/* Sidebar Footer User Info */}
       <div className="p-3 border-t border-maroon/60 shrink-0 bg-canvas-surface/80 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-8 h-8 rounded-full bg-garnet text-champagne-light border border-flame/30 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+          <div className="w-8 h-8 rounded-full bg-garnet text-white border border-flame/30 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
             {user?.role === 'STUDENT' && user?.student?.firstName
               ? user.student.firstName[0]
               : user?.firstName?.[0] || 'U'}

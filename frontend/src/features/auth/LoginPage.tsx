@@ -80,7 +80,7 @@ export const LoginPage: FC = () => {
 
       <div className="max-w-md w-full bg-maroon-dark rounded-2xl shadow-2xl border border-garnet/50 p-8 relative z-10">
         <div className="text-center mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-garnet to-flame rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-maroon/60 border border-flame/30 text-champagne-light">
+          <div className="w-12 h-12 bg-gradient-to-br from-garnet to-flame rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-maroon/60 border border-flame/30 text-white">
             <GraduationCap className="w-7 h-7" />
           </div>
           <h1 className="text-2xl font-bold text-champagne-light tracking-tight">SIMS Portal</h1>
@@ -88,8 +88,8 @@ export const LoginPage: FC = () => {
         </div>
 
         {errorMsg && (
-          <div className="mb-4 p-3 rounded-lg bg-red-950/80 border border-red-800/80 flex items-start gap-2.5 text-xs text-red-300">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <div className="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-red-950/80 border border-rose-200 dark:border-red-800/80 flex items-start gap-2.5 text-xs text-rose-800 dark:text-red-300">
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-red-400 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
@@ -142,9 +142,9 @@ export const LoginPage: FC = () => {
           <button
             type="submit"
             disabled={loading || !!activeDemoRole}
-            className="w-full py-2.5 px-4 rounded-lg bg-garnet text-champagne-light font-bold text-sm hover:bg-flame active:bg-maroon-dark transition shadow-md shadow-maroon/60 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed flex items-center justify-center gap-2 border border-flame/30"
+            className="w-full py-2.5 px-4 rounded-lg bg-garnet text-white font-bold text-sm hover:bg-flame active:bg-maroon-dark transition shadow-md shadow-maroon/60 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed flex items-center justify-center gap-2 border border-flame/30"
           >
-            {loading && <Loader2 className="w-4 h-4 animate-spin text-champagne-light" />}
+            {loading && <Loader2 className="w-4 h-4 animate-spin text-white" />}
             <span>Sign In</span>
           </button>
         </form>

@@ -290,11 +290,11 @@ export const DashboardPage: FC = () => {
           </div>
         </div>
       ) : isTermError ? (
-        <div className="bg-red-950/80 border border-red-800/80 rounded-2xl p-5 flex items-start gap-4 text-red-200">
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+        <div className="bg-rose-50 dark:bg-red-950/80 border border-rose-200 dark:border-red-800/80 rounded-2xl p-5 flex items-start gap-4 text-rose-900 dark:text-red-200">
+          <AlertCircle className="w-5 h-5 text-rose-600 dark:text-red-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-semibold text-red-100">Failed to load academic term</h3>
-            <p className="text-xs text-red-300 mt-0.5">
+            <h3 className="text-sm font-semibold text-rose-900 dark:text-red-100">Failed to load academic term</h3>
+            <p className="text-xs text-rose-700 dark:text-red-300 mt-0.5">
               Could not retrieve active semester data from the server. Please verify network connectivity.
             </p>
           </div>
@@ -313,7 +313,7 @@ export const DashboardPage: FC = () => {
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-700/60">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                   Active Academic Term
                 </span>
@@ -373,12 +373,12 @@ export const DashboardPage: FC = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-amber-950/80 border border-amber-800/70 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-amber-200">
+        <div className="bg-amber-50 dark:bg-amber-950/80 border border-amber-200 dark:border-amber-800/70 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-amber-900 dark:text-amber-200">
           <div className="flex items-start gap-3">
-            <Calendar className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <Calendar className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-amber-100">No Active Term Designated</h3>
-              <p className="text-xs text-amber-300 mt-0.5">
+              <h3 className="text-sm font-semibold text-amber-900 dark:text-amber-100">No Active Term Designated</h3>
+              <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
                 There is currently no active academic term designated in the system.
               </p>
             </div>

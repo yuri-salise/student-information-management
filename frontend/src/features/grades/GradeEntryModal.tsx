@@ -261,7 +261,7 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
                   {course?.code || 'N/A'} - {offering?.section || 'N/A'}
                 </span>
                 {course?.credits && (
-                  <span className="px-2 py-0.5 text-[10px] font-bold bg-garnet/30 text-champagne rounded-full border border-garnet/50">
+                  <span className="px-2 py-0.5 text-[10px] font-bold bg-rose-100 dark:bg-garnet/30 text-rose-900 dark:text-champagne rounded-full border border-rose-300 dark:border-garnet/50">
                     {course.credits} Units
                   </span>
                 )}
@@ -283,11 +283,11 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
         {serverError && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start gap-2.5 text-xs shadow-md shadow-black/20"
+            className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/40 text-rose-900 dark:text-rose-200 flex items-start gap-2.5 text-xs shadow-md shadow-black/20"
           >
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <span className="font-bold block text-rose-300">Grade submission error</span>
+              <span className="font-bold block text-rose-800 dark:text-rose-300">Grade submission error</span>
               <span>{serverError}</span>
             </div>
           </div>
@@ -325,7 +325,7 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
                         onClick={() => handleSelectStandardGrade(opt.value.toFixed(2))}
                         className={`px-2.5 py-1 text-xs font-mono font-medium rounded-lg border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-garnet text-champagne-light border-flame shadow-md shadow-black/20'
+                            ? 'bg-garnet text-white border-flame shadow-md shadow-black/20'
                             : 'bg-canvas-surface text-champagne border-garnet/30 hover:bg-maroon-dark/50 hover:border-garnet/60'
                         }`}
                       >
@@ -378,12 +378,12 @@ export const GradeEntryModal: FC<GradeEntryModalProps> = ({
           {(() => {
             const parsedNum = parseFloat(numericGradeStr);
             if (isNaN(parsedNum)) return null;
-            let interp = { text: 'Failing Mark (Academic Credit Not Earned)', color: 'text-rose-300 bg-rose-950/40 border-rose-500/40' };
-            if (parsedNum <= 1.25) interp = { text: 'Excellent Performance (Highest Academic Distinction)', color: 'text-emerald-300 bg-emerald-950/50 border-emerald-500/40' };
-            else if (parsedNum <= 1.75) interp = { text: 'Very Good Performance (Dean\'s List Quality)', color: 'text-emerald-300 bg-emerald-950/40 border-emerald-500/30' };
-            else if (parsedNum <= 2.25) interp = { text: 'Good Performance (Above Standard)', color: 'text-sky-300 bg-sky-950/40 border-sky-500/30' };
-            else if (parsedNum <= 2.75) interp = { text: 'Fair Performance (Average)', color: 'text-amber-300 bg-amber-950/40 border-amber-500/30' };
-            else if (parsedNum <= 3.00) interp = { text: 'Passing Mark (Satisfactory Completion)', color: 'text-amber-300 bg-amber-950/50 border-amber-500/40' };
+            let interp = { text: 'Failing Mark (Academic Credit Not Earned)', color: 'text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-500/40' };
+            if (parsedNum <= 1.25) interp = { text: 'Excellent Performance (Highest Academic Distinction)', color: 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-500/40' };
+            else if (parsedNum <= 1.75) interp = { text: 'Very Good Performance (Dean\'s List Quality)', color: 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/30' };
+            else if (parsedNum <= 2.25) interp = { text: 'Good Performance (Above Standard)', color: 'text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-500/30' };
+            else if (parsedNum <= 2.75) interp = { text: 'Fair Performance (Average)', color: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-500/30' };
+            else if (parsedNum <= 3.00) interp = { text: 'Passing Mark (Satisfactory Completion)', color: 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-500/40' };
 
             return (
               <div className={`p-2.5 rounded-lg border text-xs font-medium flex items-center justify-between transition-all duration-300 ${interp.color}`}>

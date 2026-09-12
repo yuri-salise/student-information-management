@@ -213,11 +213,11 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({
         {conflictError && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 flex items-start gap-3"
+            className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 flex items-start gap-3"
           >
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs">
-              <span className="font-bold block text-amber-300">Duplicate Course Code (409)</span>
+              <span className="font-bold block text-amber-800 dark:text-amber-300">Duplicate Course Code (409)</span>
               <span>{conflictError}</span>
             </div>
           </div>
@@ -226,11 +226,11 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({
         {generalError && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start gap-3"
+            className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/40 text-rose-900 dark:text-rose-200 flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs">
-              <span className="font-bold block text-rose-300">Action Failed</span>
+              <span className="font-bold block text-rose-800 dark:text-rose-300">Action Failed</span>
               <span>{generalError}</span>
             </div>
           </div>
@@ -310,14 +310,14 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({
             disabled={isSubmitting}
             className={`w-full px-3.5 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 disabled:bg-canvas-surface/50 disabled:text-champagne-muted disabled:cursor-not-allowed ${
               fieldErrors['description']
-                ? 'border-rose-500 text-rose-200 bg-rose-950/30 focus:border-rose-400 focus:ring-rose-500/20'
+                ? 'border-rose-500 text-rose-900 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/30 focus:border-rose-400 focus:ring-rose-500/20'
                 : 'border-garnet/50 text-champagne bg-canvas-surface focus:border-flame focus:ring-flame/20 placeholder-champagne-muted/50 hover:border-garnet'
             }`}
           />
           {fieldErrors['description'] ? (
             <div
               role="alert"
-              className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400 font-medium"
+              className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
             >
               <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{fieldErrors['description']}</span>

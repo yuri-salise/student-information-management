@@ -298,7 +298,7 @@ export const GradesPage: FC = () => {
             : 'U';
           return (
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-garnet to-flame text-champagne-light border border-flame/30 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-garnet to-flame text-white border border-flame/30 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
@@ -365,7 +365,7 @@ export const GradesPage: FC = () => {
         align: 'center',
         width: '130px',
         cell: (item) => (
-          <span className="inline-flex items-center gap-1 font-mono font-bold text-sm px-2.5 py-0.5 rounded-md bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 tabular-nums">
+          <span className="inline-flex items-center gap-1 font-mono font-bold text-sm px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 tabular-nums">
             {item.numericGrade.toFixed(2)}
           </span>
         ),
@@ -445,7 +445,7 @@ export const GradesPage: FC = () => {
       {/* 1. Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-garnet to-flame flex items-center justify-center text-champagne-light shadow-md shadow-maroon/60 border border-flame/30">
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-garnet to-flame flex items-center justify-center text-white shadow-md shadow-maroon/60 border border-flame/30">
             <Award className="w-6 h-6" />
           </div>
           <div>
@@ -553,11 +553,11 @@ export const GradesPage: FC = () => {
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               {/* Left: Overall GPA Highlight with radial badge */}
               <div className="flex items-center gap-5">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-garnet via-maroon to-maroon-dark border-2 border-flame/40 flex flex-col items-center justify-center text-champagne-light shadow-lg shadow-maroon/60 shrink-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-flame-light">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-garnet via-maroon to-maroon-dark border-2 border-flame/40 flex flex-col items-center justify-center text-white shadow-lg shadow-maroon/60 shrink-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
                     GPA
                   </span>
-                  <span className="text-2xl font-bold font-mono tracking-tight tabular-nums">
+                  <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-white">
                     {studentMetrics.averageGrade}
                   </span>
                 </div>
@@ -590,14 +590,14 @@ export const GradesPage: FC = () => {
                   </div>
                 </div>
 
-                <div className="px-4 py-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40">
-                  <div className="flex items-center gap-1.5 text-xs text-emerald-300 font-medium">
+                <div className="px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40">
+                  <div className="flex items-center gap-1.5 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Passed</span>
                   </div>
-                  <div className="text-lg font-bold text-emerald-200 mt-1 tabular-nums">
+                  <div className="text-lg font-bold text-emerald-900 dark:text-emerald-200 mt-1 tabular-nums">
                     {studentMetrics.passedCount}{' '}
-                    <span className="text-xs text-emerald-300/70 font-normal">
+                    <span className="text-xs text-emerald-700 dark:text-emerald-300/70 font-normal">
                       of {studentMetrics.totalGrades}
                     </span>
                   </div>
@@ -624,7 +624,7 @@ export const GradesPage: FC = () => {
                 onClick={() => setStudentViewMode('terms')}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                   studentViewMode === 'terms'
-                    ? 'bg-garnet text-champagne-light shadow-md border border-flame/30'
+                    ? 'bg-garnet text-white shadow-md border border-flame/30'
                     : 'text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50'
                 }`}
               >
@@ -637,7 +637,7 @@ export const GradesPage: FC = () => {
                 onClick={() => setStudentViewMode('table')}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                   studentViewMode === 'table'
-                    ? 'bg-garnet text-champagne-light shadow-md border border-flame/30'
+                    ? 'bg-garnet text-white shadow-md border border-flame/30'
                     : 'text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50'
                 }`}
               >
@@ -760,7 +760,7 @@ export const GradesPage: FC = () => {
               onClick={() => setActiveTab('roster')}
               className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'roster'
-                  ? 'bg-garnet text-champagne-light shadow-md shadow-black/20 border border-flame/30'
+                  ? 'bg-garnet text-white shadow-md shadow-black/20 border border-flame/30'
                   : 'text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50'
               }`}
             >
@@ -773,7 +773,7 @@ export const GradesPage: FC = () => {
               onClick={() => setActiveTab('directory')}
               className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'directory'
-                  ? 'bg-garnet text-champagne-light shadow-md shadow-black/20 border border-flame/30'
+                  ? 'bg-garnet text-white shadow-md shadow-black/20 border border-flame/30'
                   : 'text-champagne-muted hover:text-champagne-light hover:bg-maroon-dark/50'
               }`}
             >
@@ -893,32 +893,32 @@ export const GradesPage: FC = () => {
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 card-hover">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                      <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40 card-hover">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                           Graded
                         </div>
-                        <div className="text-base font-bold text-emerald-200 mt-1 tabular-nums">
+                        <div className="text-base font-bold text-emerald-900 dark:text-emerald-200 mt-1 tabular-nums">
                           {rosterMetrics.gradedCount}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 card-hover">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-amber-400" />
+                      <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/40 card-hover">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                           Pending Grades
                         </div>
-                        <div className="text-base font-bold text-amber-200 mt-1 tabular-nums">
+                        <div className="text-base font-bold text-amber-900 dark:text-amber-200 mt-1 tabular-nums">
                           {rosterMetrics.pendingCount}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-garnet/30 border border-flame/40 card-hover">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-flame flex items-center gap-1">
-                          <Award className="w-3 h-3 text-flame" />
+                      <div className="p-3 rounded-xl bg-rose-50 dark:bg-garnet/30 border border-rose-200 dark:border-flame/40 card-hover">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-rose-800 dark:text-flame flex items-center gap-1">
+                          <Award className="w-3 h-3 text-rose-600 dark:text-flame" />
                           Class Average
                         </div>
-                        <div className="text-base font-bold text-champagne-light font-mono mt-1 tabular-nums">
+                        <div className="text-base font-bold text-rose-900 dark:text-champagne-light font-mono mt-1 tabular-nums">
                           {rosterMetrics.classAverage || '—'}
                         </div>
                       </div>
@@ -993,7 +993,7 @@ export const GradesPage: FC = () => {
                               {/* Unified Student Profile Cell (De-cluttering ID, Name, Email) */}
                               <td className="px-4 py-3.5">
                                 <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-garnet to-flame text-champagne-light border border-flame/30 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-garnet to-flame text-white border border-flame/30 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                                     {initials}
                                   </div>
                                   <div className="min-w-0">
@@ -1030,7 +1030,7 @@ export const GradesPage: FC = () => {
 
                               <td className="px-4 py-3.5 text-center">
                                 {hasGrade ? (
-                                  <span className="inline-flex items-center gap-1 font-mono font-bold text-xs bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-md tabular-nums">
+                                  <span className="inline-flex items-center gap-1 font-mono font-bold text-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 px-2.5 py-0.5 rounded-md tabular-nums">
                                     {enr.grade?.numericGrade.toFixed(2)}{' '}
                                     {enr.grade?.letterGrade ? `(${enr.grade.letterGrade})` : ''}
                                   </span>

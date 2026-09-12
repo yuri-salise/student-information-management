@@ -93,8 +93,8 @@ export const AcademicRecordPage: FC = () => {
         label: "Dean's List (First Honors)",
         icon: Sparkles,
         containerClass:
-          'bg-gradient-to-r from-amber-600 to-yellow-600 text-champagne-light border-yellow-500/40 shadow-md shadow-amber-950/40',
-        iconClass: 'text-yellow-200',
+          'bg-gradient-to-r from-amber-600 to-yellow-600 text-white border-yellow-500/40 shadow-md shadow-amber-950/40',
+        iconClass: 'text-yellow-100',
         level: 'highest',
       };
     }
@@ -103,8 +103,8 @@ export const AcademicRecordPage: FC = () => {
         label: "Dean's List (Second Honors)",
         icon: Award,
         containerClass:
-          'bg-gradient-to-r from-garnet to-flame text-champagne-light border-flame/40 shadow-md shadow-garnet/30',
-        iconClass: 'text-champagne-light',
+          'bg-gradient-to-r from-garnet to-flame text-white border-flame/40 shadow-md shadow-garnet/30',
+        iconClass: 'text-white',
         level: 'high',
       };
     }
@@ -112,8 +112,8 @@ export const AcademicRecordPage: FC = () => {
       return {
         label: 'Academic Warning',
         icon: AlertTriangle,
-        containerClass: 'bg-amber-950/50 text-amber-200 border-amber-500/40',
-        iconClass: 'text-amber-400',
+        containerClass: 'bg-amber-100 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-500/40',
+        iconClass: 'text-amber-600 dark:text-amber-400',
         level: 'warning',
       };
     }
@@ -121,8 +121,8 @@ export const AcademicRecordPage: FC = () => {
       return {
         label: 'Academic Probation',
         icon: AlertCircle,
-        containerClass: 'bg-rose-950/50 text-rose-200 border-rose-500/40',
-        iconClass: 'text-rose-400',
+        containerClass: 'bg-rose-100 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-500/40',
+        iconClass: 'text-rose-600 dark:text-rose-400',
         level: 'danger',
       };
     }
@@ -138,8 +138,8 @@ export const AcademicRecordPage: FC = () => {
     return {
       label: 'Good Standing',
       icon: ShieldCheck,
-      containerClass: 'bg-emerald-950/50 text-emerald-200 border-emerald-500/40',
-      iconClass: 'text-emerald-400',
+      containerClass: 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-500/40',
+      iconClass: 'text-emerald-600 dark:text-emerald-400',
       level: 'good',
     };
   }, [record?.summary?.academicStanding]);
@@ -234,18 +234,18 @@ export const AcademicRecordPage: FC = () => {
       {isError && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-start justify-between gap-3 shadow-md shadow-black/20 print:hidden"
+          className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/40 text-rose-900 dark:text-rose-200 flex items-start justify-between gap-3 shadow-md shadow-black/20 print:hidden"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="font-bold block text-rose-300">Failed to load academic record</span>
+              <span className="font-bold block text-rose-800 dark:text-rose-300">Failed to load academic record</span>
               <span>
                 {error instanceof Error ? error.message : 'Could not retrieve academic transcript.'}
               </span>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => refetch()} className="border-rose-500/40 text-rose-200 hover:bg-rose-900/40">
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/40">
             Retry
           </Button>
         </div>
@@ -267,10 +267,10 @@ export const AcademicRecordPage: FC = () => {
       {/* 5. Missing Student Warning (Students without profile)                      */}
       {/* ========================================================================= */}
       {!isLoadingRecord && !record && isStudent && !user?.student?.id && (
-        <div className="bg-amber-950/40 border border-amber-500/40 rounded-xl p-8 text-center text-xs text-amber-200 space-y-2 print:hidden">
-          <GraduationCap className="w-10 h-10 text-amber-400 mx-auto" />
-          <h3 className="text-sm font-bold text-amber-300">No Student Profile Linked</h3>
-          <p className="max-w-md mx-auto text-amber-200/80">
+        <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/40 rounded-xl p-8 text-center text-xs text-amber-900 dark:text-amber-200 space-y-2 print:hidden">
+          <GraduationCap className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto" />
+          <h3 className="text-sm font-bold text-amber-800 dark:text-amber-300">No Student Profile Linked</h3>
+          <p className="max-w-md mx-auto text-amber-800/80 dark:text-amber-200/80">
             Your user account is not currently linked to an active student record. Please contact the University Registrar to verify your enrollment.
           </p>
         </div>
@@ -432,7 +432,7 @@ export const AcademicRecordPage: FC = () => {
                     </div>
                     <div>
                       <span className="text-champagne-muted text-[11px] print:text-slate-400">Term GPA: </span>
-                      <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-garnet/30 text-champagne border border-flame/40 print:bg-white print:border-slate-300 print:text-indigo-800">
+                      <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-rose-100 dark:bg-garnet/30 text-rose-900 dark:text-champagne border border-rose-300 dark:border-flame/40 print:bg-white print:border-slate-300 print:text-indigo-800">
                         {term.termGpa !== null ? term.termGpa.toFixed(2) : 'N/A'}
                       </span>
                     </div>
@@ -474,7 +474,7 @@ export const AcademicRecordPage: FC = () => {
                           </td>
                           <td className="px-4 py-2.5 text-center">
                             {c.numericGrade !== null ? (
-                              <span className="font-mono font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/40 text-xs print:bg-white print:border-none print:text-emerald-800">
+                              <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-300 dark:border-emerald-500/40 text-xs print:bg-white print:border-none print:text-emerald-800">
                                 {c.numericGrade.toFixed(2)}
                               </span>
                             ) : (

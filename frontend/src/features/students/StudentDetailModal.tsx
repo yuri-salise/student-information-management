@@ -122,7 +122,7 @@ export const StudentDetailModal: FC<StudentDetailModalProps> = ({
           {/* 1. Header Profile Summary */}
           <div className="bg-maroon-dark/80 rounded-2xl p-5 border border-garnet/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md shadow-black/20">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-garnet to-maroon text-champagne font-bold text-xl flex items-center justify-center shrink-0 shadow-md shadow-black/20 border border-flame/30">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-garnet to-maroon text-white font-bold text-xl flex items-center justify-center shrink-0 shadow-md shadow-black/20 border border-flame/30">
                 {student.firstName?.[0] ?? ''}
                 {student.lastName?.[0] ?? ''}
               </div>
@@ -263,11 +263,11 @@ export const StudentDetailModal: FC<StudentDetailModalProps> = ({
               <div className="space-y-5">
                 {/* Metric Summary Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 bg-gradient-to-br from-garnet/40 to-maroon-dark rounded-xl border border-flame/40 shadow-xs">
-                    <span className="text-[11px] font-semibold text-flame block uppercase">
+                  <div className="p-3 bg-rose-50 dark:bg-gradient-to-br dark:from-garnet/40 dark:to-maroon-dark rounded-xl border border-rose-200 dark:border-flame/40 shadow-xs">
+                    <span className="text-[11px] font-semibold text-rose-800 dark:text-flame block uppercase">
                       Cumulative GPA
                     </span>
-                    <span className="text-xl font-bold text-champagne-light">
+                    <span className="text-xl font-bold text-rose-950 dark:text-champagne-light">
                       {academicRecord.summary?.cumulativeGpa !== null &&
                       academicRecord.summary?.cumulativeGpa !== undefined
                         ? academicRecord.summary.cumulativeGpa.toFixed(2)

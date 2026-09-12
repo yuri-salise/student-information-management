@@ -70,7 +70,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-describedby={describedBy}
             className={`w-full appearance-none px-3.5 py-2 pr-10 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 disabled:bg-maroon-dark disabled:text-champagne-dark disabled:cursor-not-allowed cursor-pointer ${
               error
-                ? 'border-red-500/80 text-red-200 bg-red-950/40 focus:border-red-500 focus:ring-red-500/30'
+                ? 'border-red-500 text-red-900 dark:text-red-200 bg-red-50 dark:bg-red-950/40 focus:border-red-500 focus:ring-red-500/30'
                 : 'border-garnet/50 text-champagne-light bg-canvas-surface focus:border-flame focus:ring-flame/30 hover:border-garnet'
             } ${className}`}
             {...props}
@@ -98,9 +98,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <div
             id={errorId}
             role="alert"
-            className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400 font-medium"
+            className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 font-medium"
           >
-            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-400" aria-hidden="true" />
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
             <span>{error}</span>
           </div>
         ) : helperText ? (

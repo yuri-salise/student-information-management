@@ -71,7 +71,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               leftIcon ? 'pl-9' : ''
             } ${rightIcon ? 'pr-9' : ''} ${
               error
-                ? 'border-red-500/80 text-red-200 bg-red-950/40 focus:border-red-500 focus:ring-red-500/30 placeholder:text-red-400/50'
+                ? 'border-red-500 text-red-900 dark:text-red-200 bg-red-50 dark:bg-red-950/40 focus:border-red-500 focus:ring-red-500/30 placeholder:text-red-400'
                 : 'border-garnet/50 text-champagne-light bg-canvas-surface focus:border-flame focus:ring-flame/30 hover:border-garnet placeholder:text-champagne-dark'
             } ${className}`}
             {...props}
@@ -88,9 +88,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <div
             id={errorId}
             role="alert"
-            className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400 font-medium"
+            className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 font-medium"
           >
-            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-400" aria-hidden="true" />
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
             <span>{error}</span>
           </div>
         ) : helperText ? (
