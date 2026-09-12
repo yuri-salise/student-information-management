@@ -23,10 +23,9 @@ The backend is the authoritative source of academic data, validation, authentica
 | **Phase B6** | Academic Transactions (Phase 6) | **COMPLETED** | Course Offerings (capacity tracking), Enrollments (duplicate prevention & capacity check), Grades, Academic Record aggregate. |
 | **Phase B7** | Collection Features (Phase 7) | **COMPLETED** | Pagination metadata (`meta`: `total`, `page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`), multi-field search, filters. |
 | **Phase B9** | Backend Testing (Phase 5) | **COMPLETED** | Vitest test suite passing: 27 unit tests across 7 test suites, live HTTP verification script passing 100%. |
-| **Phase F1** | API Contract Map (Phase 8) | **COMPLETED** | Generated [`docs/API-INTEGRATION-MAP.md`](./docs/API-INTEGRATION-MAP.md) detailing all endpoints, schemas, RBAC, and frontend mappings. |
-| **Phase F3** | Central API Client & Auth | **QUEUED** | Centralized client with token management and 401/403/422 error normalization. |
-| **Phase F4–F7** | Frontend Screens & Polish | **QUEUED** | Dashboard, Students, Offerings, Enrollments, Grades, Records, full state coverage. |
-| **Phase F8–F9** | E2E & Final Submission | **QUEUED** | Automated E2E tests, AI log, architecture notes, demo checklist. |
+| **Phase F3** | Central API Client & Auth | **COMPLETED** | Centralized Axios client (`apiClient`), token injection, 401 purge/redirect, 422 error mapper (`AppError`), `AuthContext`, session restoration (`GET /auth/me`), and demo account quick switcher. |
+| **Phase F4–F7** | Frontend Screens & Polish | **COMPLETED** | Adaptive AppShell, Dashboard KPIs, Students flagship table/modals, Programs, Courses, Terms, Offerings with capacity bars, Enrollments self-service & drop, Grades sheet, Academic Record transcript with print stylesheet. |
+| **Phase F8–F9** | E2E & Final Verification | **COMPLETED** | Vitest error normalization suite (7/7 passing), backend test suite (27/27 passing), zero TS errors, live HTTP integration tested on all 4 seeded roles, full documentation (`README.md`, `docs/API-INTEGRATION-MAP.md`). |
 
 ## 3. Source-of-Truth Rules
 

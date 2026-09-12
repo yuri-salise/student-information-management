@@ -17,8 +17,7 @@
 # Single source of truth for the workspace location, so task-brief and
 # review-package cannot drift to different directories.
 #
-# Usage: sdd-workspace PLAN_FILE
-set -euo pipefail
+set -eu
 
 if [ $# -ne 1 ]; then
   echo "usage: sdd-workspace PLAN_FILE" >&2
