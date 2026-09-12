@@ -16,7 +16,7 @@ import { Button } from '../../components/ui/Button';
 import { AppError } from '../../api/errors';
 import { useAuth } from '../../context/AuthContext';
 import { useOfferings } from '../offerings/useOfferings';
-import { useStudents } from '../students/useStudents';
+import { StudentSearchSelect } from '../students/StudentSearchSelect';
 import { useTerms } from '../terms/useTerms';
 import { useCreateEnrollment } from './useEnrollments';
 import type { CourseOffering } from '../../types';
@@ -49,12 +49,6 @@ export const EnrollModal: FC<EnrollModalProps> = ({
 
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
-
-  // Load students for Admin/Registrar selection
-  const { data: studentsData, isLoading: isLoadingStudents } = useStudents({
-    limit: 100,
-    status: 'ACTIVE',
-  });
 
   // Load offerings filtered by term
   const { data: offeringsData, isLoading: isLoadingOfferings } = useOfferings({
@@ -252,26 +246,19 @@ export const EnrollModal: FC<EnrollModalProps> = ({
           </div>
         ) : (
           <div>
-            <Select
+            <StudentSearchSelect
               id="selectedStudentId"
-              name="selectedStudentId"
-              label="Student"
+              label="Student to Enroll"
               required
               value={selectedStudentId}
-              onChange={(e) => {
-                setSelectedStudentId(e.target.value);
+              onChange={(id) => {
+                setSelectedStudentId(id);
                 setConflictError(null);
+                setGeneralError(null);
               }}
-              disabled={isSubmitting || isLoadingStudents}
-              helperText="Select active student to enroll"
-            >
-              <option value="">-- Select Active Student --</option>
-              {studentsData?.data?.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.studentNumber} - {s.lastName}, {s.firstName} (Year {s.yearLevel})
-                </option>
-              ))}
-            </Select>
+              disabled={isSubmitting}
+              helperText="Search active students by student number, name, or email"
+            />
           </div>
         )}
 

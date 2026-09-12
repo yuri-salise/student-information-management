@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, type FC, type ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, type FC } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   FileText,
@@ -13,13 +13,13 @@ import {
   BookOpen,
   GraduationCap,
   Percent,
+  Search,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
-import { Select } from '../../components/ui/Select';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { useAcademicRecord } from './useAcademicRecord';
-import { useStudents } from '../students/useStudents';
+import { StudentSearchSelect } from '../students/StudentSearchSelect';
 import { resolveGradeStatus } from '../../types/grade';
 
 export const AcademicRecordPage: FC = () => {
@@ -32,38 +32,27 @@ export const AcademicRecordPage: FC = () => {
 
   // Target Student Resolution:
   // For students: strictly their own profile ID
-  // For staff: either from URL query param `studentId`, or selected from dropdown
+  // For staff: either from URL query param `studentId`, or selected from search combobox
   const queryStudentId = searchParams.get('studentId');
   const [selectedStudentId, setSelectedStudentId] = useState<string>(
     isStudent ? user?.student?.id || '' : queryStudentId || '',
   );
 
-  // Query student directory for staff dropdown
-  const { data: studentsData, isLoading: isLoadingStudents } = useStudents({
-    limit: 100,
-    status: 'ACTIVE',
-  });
-
-  // Auto-select first student if none selected yet for staff
+  // Sync selectedStudentId with URL param or current student profile
   useEffect(() => {
     if (isStudent) {
       if (user?.student?.id && selectedStudentId !== user.student.id) {
         setSelectedStudentId(user.student.id);
       }
     } else {
-      if (queryStudentId) {
+      if (queryStudentId && queryStudentId !== selectedStudentId) {
         setSelectedStudentId(queryStudentId);
-      } else if (!selectedStudentId && studentsData?.data && studentsData.data.length > 0) {
-        const firstId = studentsData.data[0].id;
-        setSelectedStudentId(firstId);
-        setSearchParams({ studentId: firstId }, { replace: true });
       }
     }
-  }, [isStudent, user?.student?.id, queryStudentId, selectedStudentId, studentsData, setSearchParams]);
+  }, [isStudent, user?.student?.id, queryStudentId, selectedStudentId]);
 
-  // Handle staff changing student selector
-  const handleStudentChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const newId = e.target.value;
+  // Handle staff selecting/changing student
+  const handleStudentSelect = (newId: string) => {
     setSelectedStudentId(newId);
     if (newId) {
       setSearchParams({ studentId: newId });
@@ -198,20 +187,14 @@ export const AcademicRecordPage: FC = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Staff Student Selector */}
           {isAdminOrStaff && (
-            <div className="w-64">
-              <Select
-                aria-label="Select Student to Inspect"
+            <div className="w-72 sm:w-80">
+              <StudentSearchSelect
+                id="academic-record-student-select"
+                compact
+                placeholder="Search student by #, name, email..."
                 value={selectedStudentId}
-                onChange={handleStudentChange}
-                disabled={isLoadingStudents}
-                className="text-xs py-1.5 font-medium"
-              >
-                {studentsData?.data?.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.studentNumber} — {s.lastName}, {s.firstName}
-                  </option>
-                ))}
-              </Select>
+                onChange={handleStudentSelect}
+              />
             </div>
           )}
 
@@ -272,6 +255,32 @@ export const AcademicRecordPage: FC = () => {
           <h3 className="text-sm font-bold text-amber-800 dark:text-amber-300">No Student Profile Linked</h3>
           <p className="max-w-md mx-auto text-amber-800/80 dark:text-amber-200/80">
             Your user account is not currently linked to an active student record. Please contact the University Registrar to verify your enrollment.
+          </p>
+        </div>
+      )}
+
+      {/* Staff: No Student Selected State */}
+      {!isLoadingRecord && !record && !isStudent && !selectedStudentId && (
+        <div className="bg-canvas-surface border border-garnet/30 rounded-xl p-12 text-center text-xs space-y-3 print:hidden">
+          <div className="w-12 h-12 rounded-full bg-garnet/10 dark:bg-garnet/25 border border-garnet/30 flex items-center justify-center mx-auto text-flame">
+            <Search className="w-6 h-6" />
+          </div>
+          <h3 className="text-sm font-bold text-champagne-light">No Student Selected</h3>
+          <p className="max-w-md mx-auto text-champagne-muted">
+            Search for an active student using the search bar in the toolbar above by student number, name, or email to inspect their official academic record.
+          </p>
+        </div>
+      )}
+
+      {/* Staff: Selected Student with No Record Found */}
+      {!isLoadingRecord && !record && !isStudent && selectedStudentId && !isError && (
+        <div className="bg-canvas-surface border border-garnet/30 rounded-xl p-12 text-center text-xs space-y-3 print:hidden">
+          <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-500">
+            <FileText className="w-6 h-6" />
+          </div>
+          <h3 className="text-sm font-bold text-champagne-light">No Academic History Found</h3>
+          <p className="max-w-md mx-auto text-champagne-muted">
+            This student has not yet enrolled in any academic terms or has no graded courses recorded.
           </p>
         </div>
       )}
