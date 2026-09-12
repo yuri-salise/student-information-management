@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { User, UserRole, AuthResponse } from '../types/auth';
 import { apiClient } from '../api/client';
 
@@ -22,6 +23,7 @@ export const DEMO_CREDENTIALS: Record<UserRole, { email: string; password: strin
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(() => {
     try {
       const cached = localStorage.getItem('sims_user');
@@ -31,12 +33,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   });
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('sims_access_token'));
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    return typeof localStorage !== 'undefined' ? !!localStorage.getItem('sims_access_token') : false;
+  });
 
   useEffect(() => {
     const restoreSession = async () => {
       const storedToken = localStorage.getItem('sims_access_token');
       if (!storedToken) {
+        localStorage.removeItem('sims_user');
+        setUser(null);
         setIsLoading(false);
         return;
       }
@@ -59,10 +65,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const handleUnauthorized = () => {
       setUser(null);
       setToken(null);
+      queryClient.clear();
     };
     window.addEventListener('sims:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('sims:unauthorized', handleUnauthorized);
-  }, []);
+  }, [queryClient]);
 
   const login = async (email: string, password: string) => {
     const res = await apiClient.post<AuthResponse, AuthResponse>('/auth/login', { email, password });
@@ -82,6 +89,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.removeItem('sims_user');
       setUser(null);
       setToken(null);
+      queryClient.clear();
     }
   };
 

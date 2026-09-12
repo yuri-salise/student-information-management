@@ -16,6 +16,7 @@ export const LoginPage: FC = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading || activeDemoRole) return;
     setErrorMsg(null);
     setFieldErrors({});
     setLoading(true);
@@ -34,6 +35,7 @@ export const LoginPage: FC = () => {
   };
 
   const handleDemoSelect = async (role: UserRole) => {
+    if (loading || activeDemoRole) return;
     setErrorMsg(null);
     setFieldErrors({});
     setActiveDemoRole(role);
@@ -71,10 +73,11 @@ export const LoginPage: FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
               Email Address
             </label>
             <input
+              id="email"
               type="email"
               required
               value={email}
@@ -92,10 +95,11 @@ export const LoginPage: FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
               Password
             </label>
             <input
+              id="password"
               type="password"
               required
               value={password}
@@ -121,7 +125,11 @@ export const LoginPage: FC = () => {
           </button>
         </form>
 
-        <DemoAccounts onSelect={handleDemoSelect} loadingRole={activeDemoRole} />
+        <DemoAccounts
+          onSelect={handleDemoSelect}
+          loadingRole={activeDemoRole}
+          disabled={loading || !!activeDemoRole}
+        />
       </div>
     </div>
   );

@@ -6,15 +6,18 @@ import { Shield, GraduationCap, UserCheck, BookOpen, Loader2 } from 'lucide-reac
 interface Props {
   onSelect: (role: UserRole) => void;
   loadingRole?: UserRole | null;
+  disabled?: boolean;
 }
 
-export const DemoAccounts: FC<Props> = ({ onSelect, loadingRole }) => {
+export const DemoAccounts: FC<Props> = ({ onSelect, loadingRole, disabled = false }) => {
   const roleIcons: Record<UserRole, ReactNode> = {
     ADMIN: <Shield className="w-4 h-4 text-rose-600 shrink-0" />,
     REGISTRAR: <UserCheck className="w-4 h-4 text-amber-600 shrink-0" />,
     INSTRUCTOR: <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" />,
     STUDENT: <GraduationCap className="w-4 h-4 text-indigo-600 shrink-0" />,
   };
+
+  const isButtonDisabled = disabled || !!loadingRole;
 
   return (
     <div className="mt-6 border-t border-slate-200 pt-5">
@@ -30,7 +33,7 @@ export const DemoAccounts: FC<Props> = ({ onSelect, loadingRole }) => {
               key={role}
               type="button"
               onClick={() => onSelect(role)}
-              disabled={!!loadingRole}
+              disabled={isButtonDisabled}
               className="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition text-left text-xs font-medium text-slate-700 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
               {isCurrentLoading ? (
