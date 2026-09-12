@@ -34,6 +34,7 @@ export const EnrollmentsPage: FC = () => {
   const { user } = useAuth();
   const isStudent = user?.role === 'STUDENT';
   const canDelete = user?.role === 'ADMIN' || user?.role === 'REGISTRAR';
+  const canEnroll = user?.role === 'ADMIN' || user?.role === 'REGISTRAR' || user?.role === 'STUDENT';
 
   // 1. Filter State
   const [selectedTermId, setSelectedTermId] = useState<string>('');
@@ -349,42 +350,50 @@ export const EnrollmentsPage: FC = () => {
         header: 'Actions',
         align: 'right',
         width: '150px',
-        cell: (item) => (
-          <div
-            className="flex items-center justify-end gap-1.5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {item.status === 'ENROLLED' && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePromptDrop(item)}
-                title="Drop course registration"
-                className="px-2.5 py-1 text-xs font-medium text-amber-400 hover:text-champagne hover:border-amber-400"
-              >
-                <UserMinus className="w-3.5 h-3.5 mr-1" />
-                <span>Drop</span>
-              </Button>
-            )}
+        cell: (item) => {
+          const canDrop =
+            item.status === 'ENROLLED' &&
+            (user?.role === 'ADMIN' ||
+              user?.role === 'REGISTRAR' ||
+              (user?.role === 'STUDENT' && Boolean(user.student?.id && item.studentId === user.student.id)));
 
-            {canDelete && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handlePromptDelete(item)}
-                title="Delete enrollment record"
-                className="px-2 py-1 text-xs font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-300"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </Button>
-            )}
-          </div>
-        ),
+          return (
+            <div
+              className="flex items-center justify-end gap-1.5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {canDrop && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePromptDrop(item)}
+                  title="Drop course registration"
+                  className="px-2.5 py-1 text-xs font-medium text-amber-400 hover:text-champagne hover:border-amber-400"
+                >
+                  <UserMinus className="w-3.5 h-3.5 mr-1" />
+                  <span>Drop</span>
+                </Button>
+              )}
+
+              {canDelete && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handlePromptDelete(item)}
+                  title="Delete enrollment record"
+                  className="px-2 py-1 text-xs font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-300"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              )}
+            </div>
+          );
+        },
       },
     );
 
     return cols;
-  }, [isStudent, canDelete]);
+  }, [isStudent, canDelete, user]);
 
   return (
     <div className="space-y-6 pb-12">
@@ -408,16 +417,18 @@ export const EnrollmentsPage: FC = () => {
           </div>
         </div>
 
-        <div>
-          <Button
-            variant="primary"
-            size="md"
-            leftIcon={<Plus className="w-4 h-4" />}
-            onClick={() => setIsEnrollModalOpen(true)}
-          >
-            {isStudent ? 'Enroll in Course' : 'Enroll Student'}
-          </Button>
-        </div>
+        {canEnroll && (
+          <div>
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={() => setIsEnrollModalOpen(true)}
+            >
+              {isStudent ? 'Enroll in Courses' : 'Course Enrollment & Bulk Actions'}
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* 2. Student Self-Service Summary Cards */}

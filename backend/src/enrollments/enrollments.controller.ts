@@ -19,6 +19,7 @@ import {
 } from '@nestjs/swagger';
 import { EnrollmentsService } from './enrollments.service.js';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto.js';
+import { BulkEnrollmentDto } from './dto/bulk-enrollment.dto.js';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto.js';
 import { EnrollmentQueryDto } from './dto/enrollment-query.dto.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
@@ -49,6 +50,18 @@ export class EnrollmentsController {
   @ApiResponse({ status: 404, description: 'Enrollment not found.' })
   findById(@Param('id') id: string, @CurrentUser() currentUser: any) {
     return this.enrollmentsService.findById(id, currentUser);
+  }
+
+  @Post('bulk')
+  @Roles('ADMIN', 'REGISTRAR', 'STUDENT')
+  @ApiOperation({
+    summary: 'Bulk enroll students into offerings (Multi-course by student or multi-student by section)',
+  })
+  @ApiResponse({ status: 201, description: 'Bulk enrollment process completed.' })
+  @ApiResponse({ status: 400, description: 'Invalid payload structure.' })
+  @ApiResponse({ status: 403, description: 'Forbidden if unauthorized role or student attempts enrolling others.' })
+  bulkEnroll(@Body() dto: BulkEnrollmentDto, @CurrentUser() currentUser: any) {
+    return this.enrollmentsService.bulkEnroll(dto, currentUser);
   }
 
   @Post()

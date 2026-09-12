@@ -38,3 +38,17 @@ export interface CreateEnrollmentDto {
 export interface UpdateEnrollmentDto {
   status: EnrollmentStatus;
 }
+
+export interface BulkEnrollmentDto {
+  studentId?: string;
+  courseOfferingIds?: string[];
+  courseOfferingId?: string;
+  studentIds?: string[];
+}
+
+export interface BulkEnrollmentResult {
+  enrolledCount: number;
+  skippedCount: number;
+  enrollments: Enrollment[];
+  errors: string[];
+}

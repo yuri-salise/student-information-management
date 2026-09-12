@@ -114,6 +114,91 @@ describe('EnrollmentsService', () => {
     });
   });
 
+  describe('update - Object-Level Security & Role Enforcement', () => {
+    const instructorUser = { id: 'inst-1', role: 'INSTRUCTOR' };
+    const studentUser = { id: 'user-stud-1', role: 'STUDENT', student: { id: 'student-1' } };
+
+    it('should reject instructor role from modifying enrollments', async () => {
+      await expect(
+        service.update('enr-1', { status: 'DROPPED' }, instructorUser),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should prevent student from dropping an enrollment that belongs to another student', async () => {
+      mockPrisma.enrollment.findUnique.mockResolvedValue({
+        id: 'enr-2',
+        studentId: 'other-student-id',
+        status: 'ENROLLED',
+      });
+
+      await expect(
+        service.update('enr-2', { status: 'DROPPED' }, studentUser),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should allow student to drop their own enrollment', async () => {
+      mockPrisma.enrollment.findUnique.mockResolvedValue({
+        id: 'enr-1',
+        studentId: 'student-1',
+        status: 'ENROLLED',
+      });
+      mockPrisma.enrollment.update.mockResolvedValue({
+        id: 'enr-1',
+        status: 'DROPPED',
+      });
+
+      const res = await service.update('enr-1', { status: 'DROPPED' }, studentUser);
+      expect(res.status).toBe('DROPPED');
+    });
+  });
+
+  describe('bulkEnroll - Multi-Course and Multi-Student Batch Operations', () => {
+    const adminUser = { id: 'admin-1', role: 'ADMIN' };
+    const instructorUser = { id: 'inst-1', role: 'INSTRUCTOR' };
+    const studentUser = { id: 'user-stud-1', role: 'STUDENT', student: { id: 'student-1' } };
+
+    it('should reject instructor role from executing bulk enroll', async () => {
+      await expect(
+        service.bulkEnroll({ studentId: 'student-1', courseOfferingIds: ['off-1'] }, instructorUser),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should prevent student role from bulk enrolling for other students', async () => {
+      await expect(
+        service.bulkEnroll({ studentId: 'different-student', courseOfferingIds: ['off-1'] }, studentUser),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should successfully bulk enroll multiple offerings for a student', async () => {
+      mockPrisma.student.findUnique.mockResolvedValue({
+        id: 'student-1',
+        studentNumber: '2024-00001',
+        status: 'ACTIVE',
+      });
+      mockPrisma.courseOffering.findUnique.mockImplementation(({ where }: any) => ({
+        id: where.id,
+        capacity: 40,
+        course: { code: where.id === 'off-1' ? 'CS101' : 'MATH101' },
+        section: 'Sec-A',
+      }));
+      mockPrisma.enrollment.findUnique.mockResolvedValue(null);
+      mockPrisma.enrollment.count.mockResolvedValue(10);
+      mockPrisma.enrollment.create.mockImplementation(({ data }: any) => ({
+        id: `enr-${data.courseOfferingId}`,
+        ...data,
+      }));
+
+      const res = await service.bulkEnroll(
+        { studentId: 'student-1', courseOfferingIds: ['off-1', 'off-2'] },
+        studentUser,
+      );
+
+      expect(res.enrolledCount).toBe(2);
+      expect(res.skippedCount).toBe(0);
+      expect(res.enrollments).toHaveLength(2);
+    });
+  });
+
   describe('delete', () => {
     it('should throw ConflictException if enrollment already has an associated grade', async () => {
       mockPrisma.enrollment.findUnique.mockResolvedValue({

@@ -72,6 +72,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [queryClient]);
 
   const login = async (email: string, password: string) => {
+    queryClient.clear();
     const res = await apiClient.post<AuthResponse, AuthResponse>('/auth/login', { email, password });
     localStorage.setItem('sims_access_token', res.accessToken);
     localStorage.setItem('sims_user', JSON.stringify(res.user));
@@ -94,6 +95,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const switchDemoAccount = async (role: UserRole) => {
+    queryClient.clear();
     const creds = DEMO_CREDENTIALS[role];
     await login(creds.email, creds.password);
   };
