@@ -75,35 +75,88 @@ async function main() {
     },
   });
 
-  console.log('Seeding programs (3)...');
-  const progCS = await prisma.program.create({
-    data: {
+  console.log('Seeding programs across colleges (11)...');
+  const programData = [
+    // College of Computer Studies
+    {
       code: 'BSCS',
       name: 'Bachelor of Science in Computer Science',
       department: 'College of Computer Studies',
       description: 'Focuses on algorithms, software architecture, and theoretical computing.',
     },
-  });
-
-  const progIT = await prisma.program.create({
-    data: {
+    {
       code: 'BSIT',
       name: 'Bachelor of Science in Information Technology',
       department: 'College of Computer Studies',
       description: 'Focuses on network administration, web systems, and IT infrastructure.',
     },
-  });
-
-  const progIS = await prisma.program.create({
-    data: {
+    {
       code: 'BSIS',
       name: 'Bachelor of Science in Information Systems',
       department: 'College of Computer Studies',
       description: 'Focuses on enterprise data management, business analytics, and ERP.',
     },
-  });
+    // College of Education
+    {
+      code: 'BSED',
+      name: 'Bachelor of Secondary Education',
+      department: 'College of Education',
+      description: 'Prepares professional teachers for secondary schools specializing in subject areas.',
+    },
+    {
+      code: 'BEED',
+      name: 'Bachelor of Elementary Education',
+      department: 'College of Education',
+      description: 'Focuses on pedagogical knowledge and developmental education for primary learners.',
+    },
+    // College of Engineering
+    {
+      code: 'BSCpE',
+      name: 'Bachelor of Science in Computer Engineering',
+      department: 'College of Engineering',
+      description: 'Integrates electrical engineering and computer science for hardware/software design.',
+    },
+    {
+      code: 'BSEE',
+      name: 'Bachelor of Science in Electrical Engineering',
+      department: 'College of Engineering',
+      description: 'Covers power generation, electronics, control systems, and electromagnetics.',
+    },
+    // College of Business & Accountancy
+    {
+      code: 'BSBA',
+      name: 'Bachelor of Science in Business Administration',
+      department: 'College of Business & Accountancy',
+      description: 'Focuses on corporate management, marketing strategies, and financial analysis.',
+    },
+    {
+      code: 'BSA',
+      name: 'Bachelor of Science in Accountancy',
+      department: 'College of Business & Accountancy',
+      description: 'Prepares students for professional CPA licensure, financial auditing, and taxation.',
+    },
+    // College of Arts & Sciences
+    {
+      code: 'AB-COMM',
+      name: 'Bachelor of Arts in Communication',
+      department: 'College of Arts & Sciences',
+      description: 'Focuses on media production, journalism, organizational communication, and PR.',
+    },
+    {
+      code: 'BS-PSYCH',
+      name: 'Bachelor of Science in Psychology',
+      department: 'College of Arts & Sciences',
+      description: 'Scientific study of human behavior, psychological assessment, and mental health.',
+    },
+  ];
 
-  const programs = [progCS, progIT, progIS];
+  const createdPrograms = [];
+  for (const p of programData) {
+    const prog = await prisma.program.create({ data: p });
+    createdPrograms.push(prog);
+  }
+
+  const progCS = createdPrograms.find((p) => p.code === 'BSCS')!;
 
   console.log('Seeding academic terms (2)...');
   const term1 = await prisma.academicTerm.create({
@@ -130,28 +183,43 @@ async function main() {
     },
   });
 
-  console.log('Seeding courses (20)...');
+  console.log('Seeding courses aligned with college departments (26)...');
   const courseData = [
-    { code: 'CS101', title: 'Introduction to Computing', credits: 3, department: 'Computer Science' },
-    { code: 'CS102', title: 'Computer Programming 1', credits: 3, department: 'Computer Science' },
-    { code: 'CS201', title: 'Data Structures and Algorithms', credits: 3, department: 'Computer Science' },
-    { code: 'CS202', title: 'Object-Oriented Programming', credits: 3, department: 'Computer Science' },
-    { code: 'CS301', title: 'Database Systems', credits: 3, department: 'Computer Science' },
-    { code: 'CS302', title: 'Software Engineering 1', credits: 3, department: 'Computer Science' },
-    { code: 'CS401', title: 'Artificial Intelligence', credits: 3, department: 'Computer Science' },
-    { code: 'CS402', title: 'Distributed Systems', credits: 3, department: 'Computer Science' },
-    { code: 'IT101', title: 'IT Fundamentals', credits: 3, department: 'Information Technology' },
-    { code: 'IT102', title: 'Web Systems and Technologies', credits: 3, department: 'Information Technology' },
-    { code: 'IT201', title: 'Network Fundamentals', credits: 3, department: 'Information Technology' },
-    { code: 'IT202', title: 'Information Assurance and Security', credits: 3, department: 'Information Technology' },
-    { code: 'IT301', title: 'System Administration and Maintenance', credits: 3, department: 'Information Technology' },
-    { code: 'IT302', title: 'Cloud Computing Architecture', credits: 3, department: 'Information Technology' },
-    { code: 'IT401', title: 'Mobile Application Development', credits: 3, department: 'Information Technology' },
-    { code: 'IT402', title: 'Enterprise Architecture', credits: 3, department: 'Information Technology' },
-    { code: 'GE101', title: 'Understanding the Self', credits: 3, department: 'General Education' },
-    { code: 'GE102', title: 'Readings in Philippine History', credits: 3, department: 'General Education' },
-    { code: 'GE103', title: 'The Contemporary World', credits: 3, department: 'General Education' },
-    { code: 'GE104', title: 'Mathematics in the Modern World', credits: 3, department: 'General Education' },
+    // College of Computer Studies
+    { code: 'CS101', title: 'Introduction to Computing', credits: 3, department: 'College of Computer Studies' },
+    { code: 'CS102', title: 'Computer Programming 1', credits: 3, department: 'College of Computer Studies' },
+    { code: 'CS201', title: 'Data Structures and Algorithms', credits: 3, department: 'College of Computer Studies' },
+    { code: 'CS202', title: 'Object-Oriented Programming', credits: 3, department: 'College of Computer Studies' },
+    { code: 'CS301', title: 'Database Systems', credits: 3, department: 'College of Computer Studies' },
+    { code: 'CS302', title: 'Software Engineering 1', credits: 3, department: 'College of Computer Studies' },
+    { code: 'CS401', title: 'Artificial Intelligence', credits: 3, department: 'College of Computer Studies' },
+    { code: 'CS402', title: 'Distributed Systems', credits: 3, department: 'College of Computer Studies' },
+    { code: 'IT101', title: 'IT Fundamentals', credits: 3, department: 'College of Computer Studies' },
+    { code: 'IT102', title: 'Web Systems and Technologies', credits: 3, department: 'College of Computer Studies' },
+    { code: 'IT201', title: 'Network Fundamentals', credits: 3, department: 'College of Computer Studies' },
+    { code: 'IT202', title: 'Information Assurance and Security', credits: 3, department: 'College of Computer Studies' },
+    { code: 'IT301', title: 'System Administration and Maintenance', credits: 3, department: 'College of Computer Studies' },
+    { code: 'IT302', title: 'Cloud Computing Architecture', credits: 3, department: 'College of Computer Studies' },
+
+    // College of Education
+    { code: 'EDUC101', title: 'The Child and Adolescent Learners', credits: 3, department: 'College of Education' },
+    { code: 'EDUC102', title: 'The Teaching Profession', credits: 3, department: 'College of Education' },
+    { code: 'EDUC201', title: 'Facilitating Learner-Centered Teaching', credits: 3, department: 'College of Education' },
+    { code: 'EDUC301', title: 'Assessment in Learning 1', credits: 3, department: 'College of Education' },
+
+    // College of Engineering
+    { code: 'ENGR101', title: 'Engineering Mechanics', credits: 3, department: 'College of Engineering' },
+    { code: 'ENGR201', title: 'Electric Circuits and Systems', credits: 3, department: 'College of Engineering' },
+
+    // College of Business & Accountancy
+    { code: 'ACCT101', title: 'Financial Accounting and Reporting', credits: 3, department: 'College of Business & Accountancy' },
+    { code: 'MGMT101', title: 'Principles of Organization and Management', credits: 3, department: 'College of Business & Accountancy' },
+
+    // College of Arts & Sciences
+    { code: 'GE101', title: 'Understanding the Self', credits: 3, department: 'College of Arts & Sciences' },
+    { code: 'GE102', title: 'Readings in Philippine History', credits: 3, department: 'College of Arts & Sciences' },
+    { code: 'GE103', title: 'The Contemporary World', credits: 3, department: 'College of Arts & Sciences' },
+    { code: 'GE104', title: 'Mathematics in the Modern World', credits: 3, department: 'College of Arts & Sciences' },
   ];
 
   const createdCourses = [];
@@ -162,7 +230,7 @@ async function main() {
 
   console.log('Seeding course offerings (20)...');
   const createdOfferings = [];
-  const sections = ['CS-1A', 'CS-1B', 'IT-1A', 'IT-2A', 'CS-3A', 'IT-3A', 'CS-4A', 'GE-1A', 'GE-1B', 'GE-2A'];
+  const sections = ['CS-1A', 'CS-1B', 'IT-1A', 'IT-2A', 'CS-3A', 'IT-3A', 'ED-1A', 'EN-1A', 'BA-1A', 'GE-1A'];
   const instructors = [instructor1.id, instructor2.id];
 
   for (let i = 0; i < 10; i++) {
@@ -195,9 +263,17 @@ async function main() {
     createdOfferings.push(offering);
   }
 
-  console.log('Seeding students (100)...');
-  const firstNames = ['James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda', 'William', 'Elizabeth', 'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica', 'Thomas', 'Sarah', 'Charles', 'Karen'];
-  const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin'];
+  console.log('Seeding students distributed across programs (100)...');
+  const firstNames = [
+    'James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda',
+    'William', 'Elizabeth', 'David', 'Barbara', 'Richard', 'Susan', 'Joseph',
+    'Jessica', 'Thomas', 'Sarah', 'Charles', 'Karen',
+  ];
+  const lastNames = [
+    'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis',
+    'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson',
+    'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin',
+  ];
 
   const createdStudents = [];
 
@@ -223,7 +299,7 @@ async function main() {
     const fn = firstNames[i % firstNames.length];
     const ln = lastNames[(i * 3) % lastNames.length];
     const sNum = `2024-${String(i).padStart(5, '0')}`;
-    const prog = programs[i % programs.length];
+    const prog = createdPrograms[i % createdPrograms.length];
     const yLevel = (i % 4) + 1;
     const status = i > 95 ? 'GRADUATED' : (i % 17 === 0 ? 'INACTIVE' : 'ACTIVE');
 
@@ -311,7 +387,7 @@ async function main() {
 
   console.log('Seed completed successfully on PostgreSQL!');
   console.log(`- Users: 5 (admin, registrar, 2 instructors, 1 student)`);
-  console.log(`- Programs: 3 (BSCS, BSIT, BSIS)`);
+  console.log(`- Programs: ${createdPrograms.length} across 5 College Departments`);
   console.log(`- Students: ${createdStudents.length}`);
   console.log(`- Courses: ${createdCourses.length}`);
   console.log(`- Academic Terms: 2`);

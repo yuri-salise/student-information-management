@@ -19,23 +19,35 @@ import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useCourses, useDeleteCourse } from './useCourses';
 import { CourseFormModal } from './CourseFormModal';
+import { usePrograms } from '../programs/usePrograms';
 import type { Course, CourseQuery } from '../../types';
-
-const COMMON_DEPARTMENTS = [
-  'Computer Science',
-  'Information Technology',
-  'General Education',
-];
 
 export const CoursesPage: FC = () => {
   const { user } = useAuth();
   const canManage = user?.role === 'ADMIN' || user?.role === 'REGISTRAR';
   const canDelete = user?.role === 'ADMIN';
 
+  const { data: programsData } = usePrograms();
+
   // 1. Search & Filter State
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('');
+
+  const availableDepartments = useMemo(() => {
+    const depts = new Set<string>();
+    if (Array.isArray(programsData)) {
+      for (const prog of programsData) {
+        if (prog.department && prog.department.trim()) {
+          depts.add(prog.department.trim());
+        }
+      }
+    }
+    if (selectedDepartment && selectedDepartment.trim()) {
+      depts.add(selectedDepartment.trim());
+    }
+    return Array.from(depts).sort();
+  }, [programsData, selectedDepartment]);
 
   // 2. Sorting & Pagination State
   const [sortBy, setSortBy] = useState<string>('code');
@@ -385,7 +397,7 @@ export const CoursesPage: FC = () => {
                 className="text-xs py-1.5"
               >
                 <option value="">All Departments</option>
-                {COMMON_DEPARTMENTS.map((dept) => (
+                {availableDepartments.map((dept) => (
                   <option key={dept} value={dept}>
                     {dept}
                   </option>

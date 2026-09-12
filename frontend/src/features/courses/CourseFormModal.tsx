@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef, type FC, type FormEvent, type ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, type FC, type FormEvent, type ChangeEvent } from 'react';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
+import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { AppError } from '../../api/errors';
 import { useCreateCourse, useUpdateCourse } from './useCourses';
+import { usePrograms } from '../programs/usePrograms';
 import type { Course } from '../../types';
 
 export interface CourseFormModalProps {
@@ -39,12 +41,28 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({
   const isEditMode = !!course;
   const createCourseMutation = useCreateCourse();
   const updateCourseMutation = useUpdateCourse();
+  const { data: programsData, isLoading: isLoadingPrograms } = usePrograms();
   const isSubmitting = createCourseMutation.isPending || updateCourseMutation.isPending;
 
   const [formData, setFormData] = useState<FormDataState>(initialFormData);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
+
+  const availableDepartments = useMemo(() => {
+    const depts = new Set<string>();
+    if (Array.isArray(programsData)) {
+      for (const prog of programsData) {
+        if (prog.department && prog.department.trim()) {
+          depts.add(prog.department.trim());
+        }
+      }
+    }
+    if (course?.department && course.department.trim()) {
+      depts.add(course.department.trim());
+    }
+    return Array.from(depts).sort();
+  }, [programsData, course?.department]);
 
   const prevOpenRef = useRef(false);
   const prevCourseIdRef = useRef<string | undefined>(undefined);
@@ -74,7 +92,9 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({
     prevCourseIdRef.current = course?.id;
   }, [isOpen, course]);
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
@@ -280,18 +300,24 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({
           disabled={isSubmitting}
         />
 
-        <Input
+        <Select
           id="department"
           name="department"
           label="Academic Department"
-          placeholder="e.g. Computer Science"
           required
           value={formData.department}
           onChange={handleChange}
           error={fieldErrors['department']}
-          helperText="e.g. Computer Science, Information Technology, General Education"
-          disabled={isSubmitting}
-        />
+          helperText="Synchronized with academic departments declared in Programs"
+          disabled={isSubmitting || isLoadingPrograms}
+        >
+          <option value="">-- Select Program Department --</option>
+          {availableDepartments.map((dept) => (
+            <option key={dept} value={dept}>
+              {dept}
+            </option>
+          ))}
+        </Select>
 
         <div>
           <label
