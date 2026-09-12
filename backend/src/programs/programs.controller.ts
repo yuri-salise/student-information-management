@@ -6,6 +6,7 @@ import {
   Delete,
   Param,
   Body,
+  Query,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -19,6 +20,7 @@ import {
 import { ProgramsService } from './programs.service.js';
 import { CreateProgramDto } from './dto/create-program.dto.js';
 import { UpdateProgramDto } from './dto/update-program.dto.js';
+import { ProgramQueryDto } from './dto/program-query.dto.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 
 @ApiTags('Programs')
@@ -28,10 +30,10 @@ export class ProgramsController {
   constructor(private readonly programsService: ProgramsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List all degree programs with student counts' })
+  @ApiOperation({ summary: 'List all degree programs with student counts (supports search query)' })
   @ApiResponse({ status: 200, description: 'Programs retrieved successfully.' })
-  findAll() {
-    return this.programsService.findAll();
+  findAll(@Query() query: ProgramQueryDto) {
+    return this.programsService.findAll(query);
   }
 
   @Get(':id')

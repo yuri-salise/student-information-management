@@ -2,13 +2,24 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { PrismaService } from '../database/prisma.service.js';
 import { CreateProgramDto } from './dto/create-program.dto.js';
 import { UpdateProgramDto } from './dto/update-program.dto.js';
+import { ProgramQueryDto } from './dto/program-query.dto.js';
 
 @Injectable()
 export class ProgramsService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll() {
+  async findAll(query?: ProgramQueryDto) {
+    const where: any = {};
+    if (query?.search) {
+      where.OR = [
+        { code: { contains: query.search, mode: 'insensitive' } },
+        { name: { contains: query.search, mode: 'insensitive' } },
+        { department: { contains: query.search, mode: 'insensitive' } },
+      ];
+    }
+
     return this.prisma.program.findMany({
+      where,
       orderBy: { code: 'asc' },
       include: {
         _count: {

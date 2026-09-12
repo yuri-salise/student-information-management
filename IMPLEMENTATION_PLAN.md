@@ -18,12 +18,12 @@ The backend is the authoritative source of academic data, validation, authentica
 | **Phase F2** | React Client Bootstrap | **COMPLETED** | Vite + React 19 + TypeScript, `react-router-dom`, `@tanstack/react-query`, `axios`, `lucide-react` installed. `npm run build` passes. |
 | **Phase B3** | Authentication | **COMPLETED** | JWT strategy, bcrypt hashing, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`. Verified with live HTTP tests. Vitest suite passing. |
 | **Phase B4** | Authorization & Guards | **COMPLETED** | Roles (`ADMIN`, `REGISTRAR`, `INSTRUCTOR`, `STUDENT`), `@Roles()`, `RolesGuard`, `StudentIsolationGuard`. |
-| **Phase B8** | Swagger Documentation | **COMPLETED** | OpenAPI 3.0 documentation mounted at `/api/docs` with Bearer auth support. |
+| **Phase B8** | Swagger & API Collection | **COMPLETED** | OpenAPI 3.0 documentation mounted at `/api/docs`, exported [`docs/openapi.json`](./docs/openapi.json), and [`docs/sims-api-collection.postman_collection.json`](./docs/sims-api-collection.postman_collection.json). |
 | **Phase B5** | Core Resources CRUD (Phase 4) | **COMPLETED** | Programs, Courses, Academic Terms, Students with search/filter/sort/pagination. |
-| **Phase B6** | Academic Transactions (Phase 4) | **COMPLETED** | Course Offerings (capacity tracking), Enrollments (duplicate prevention & capacity check), Grades, Academic Record aggregate. |
-| **Phase B7** | Collection Features (Phase 4) | **COMPLETED** | Pagination metadata (`meta`: `total`, `page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`), multi-field search, filters. |
+| **Phase B6** | Academic Transactions (Phase 6) | **COMPLETED** | Course Offerings (capacity tracking), Enrollments (duplicate prevention & capacity check), Grades, Academic Record aggregate. |
+| **Phase B7** | Collection Features (Phase 7) | **COMPLETED** | Pagination metadata (`meta`: `total`, `page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`), multi-field search, filters. |
 | **Phase B9** | Backend Testing (Phase 5) | **COMPLETED** | Vitest test suite passing: 27 unit tests across 7 test suites, live HTTP verification script passing 100%. |
-| **Phase F1** | API Contract Inspection | **QUEUED** | Generate `docs/API-INTEGRATION-MAP.md`. |
+| **Phase F1** | API Contract Map (Phase 8) | **COMPLETED** | Generated [`docs/API-INTEGRATION-MAP.md`](./docs/API-INTEGRATION-MAP.md) detailing all endpoints, schemas, RBAC, and frontend mappings. |
 | **Phase F3** | Central API Client & Auth | **QUEUED** | Centralized client with token management and 401/403/422 error normalization. |
 | **Phase F4–F7** | Frontend Screens & Polish | **QUEUED** | Dashboard, Students, Offerings, Enrollments, Grades, Records, full state coverage. |
 | **Phase F8–F9** | E2E & Final Submission | **QUEUED** | Automated E2E tests, AI log, architecture notes, demo checklist. |
