@@ -24,6 +24,8 @@ import { Select } from '../../components/ui/Select';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useTerms } from '../terms/useTerms';
+import { useStudents } from '../students/useStudents';
+import { useOfferings } from '../offerings/useOfferings';
 import { useEnrollments, useUpdateEnrollment, useDeleteEnrollment } from './useEnrollments';
 import { EnrollModal } from './EnrollModal';
 import type { Enrollment, EnrollmentQuery, EnrollmentStatus } from '../../types';
@@ -36,6 +38,8 @@ export const EnrollmentsPage: FC = () => {
   // 1. Filter State
   const [selectedTermId, setSelectedTermId] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<string>('');
+  const [selectedStudentId, setSelectedStudentId] = useState<string>('');
+  const [selectedOfferingId, setSelectedOfferingId] = useState<string>('');
 
   // 2. Pagination & Sorting State
   const [page, setPage] = useState<number>(1);
@@ -55,6 +59,19 @@ export const EnrollmentsPage: FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data: termsData } = useTerms();
+  const { data: studentsData } = useStudents({
+    limit: 100,
+    status: 'ACTIVE',
+  });
+  const { data: offeringsData } = useOfferings({
+    limit: 100,
+    termId: selectedTermId || undefined,
+  });
+
+  // Query for student metrics to ensure all student enrollments (up to limit 100) are captured
+  const { data: studentMetricsData } = useEnrollments({
+    limit: 100,
+  });
 
   const queryParams: EnrollmentQuery = useMemo(
     () => ({
@@ -64,8 +81,20 @@ export const EnrollmentsPage: FC = () => {
       sortOrder,
       termId: selectedTermId || undefined,
       status: (selectedStatus as EnrollmentStatus) || undefined,
+      studentId: !isStudent && selectedStudentId ? selectedStudentId : undefined,
+      courseOfferingId: selectedOfferingId || undefined,
     }),
-    [page, limit, sortBy, sortOrder, selectedTermId, selectedStatus],
+    [
+      page,
+      limit,
+      sortBy,
+      sortOrder,
+      selectedTermId,
+      selectedStatus,
+      isStudent,
+      selectedStudentId,
+      selectedOfferingId,
+    ],
   );
 
   const {
@@ -94,13 +123,27 @@ export const EnrollmentsPage: FC = () => {
     setPage(1);
   };
 
-  const handleResetFilters = () => {
-    setSelectedTermId('');
-    setSelectedStatus('');
+  const handleStudentChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    setSelectedStudentId(e.target.value);
     setPage(1);
   };
 
-  const hasActiveFilters = Boolean(selectedTermId || selectedStatus);
+  const handleOfferingChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    setSelectedOfferingId(e.target.value);
+    setPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setSelectedTermId('');
+    setSelectedStatus('');
+    setSelectedStudentId('');
+    setSelectedOfferingId('');
+    setPage(1);
+  };
+
+  const hasActiveFilters = Boolean(
+    selectedTermId || selectedStatus || selectedStudentId || selectedOfferingId,
+  );
 
   // Drop course handler
   const handlePromptDrop = (enrollment: Enrollment) => {
@@ -152,7 +195,7 @@ export const EnrollmentsPage: FC = () => {
 
   // Student metrics
   const studentMetrics = useMemo(() => {
-    const list = enrollmentsData?.data || [];
+    const list = isStudent ? (studentMetricsData?.data || []) : (enrollmentsData?.data || []);
     const active = list.filter((e) => e.status === 'ENROLLED');
     const dropped = list.filter((e) => e.status === 'DROPPED');
     const completed = list.filter((e) => e.status === 'COMPLETED');
@@ -166,7 +209,7 @@ export const EnrollmentsPage: FC = () => {
       completedCount: completed.length,
       totalUnits,
     };
-  }, [enrollmentsData]);
+  }, [isStudent, studentMetricsData, enrollmentsData]);
 
   // Columns definition
   const columns: ColumnDef<Enrollment>[] = useMemo(() => {
@@ -513,6 +556,42 @@ export const EnrollmentsPage: FC = () => {
                 <option value="COMPLETED">Completed</option>
               </Select>
             </div>
+
+            {!isStudent && (
+              <>
+                <div className="w-56">
+                  <Select
+                    aria-label="Filter by Student"
+                    value={selectedStudentId}
+                    onChange={handleStudentChange}
+                    className="text-xs py-1.5"
+                  >
+                    <option value="">All Students</option>
+                    {studentsData?.data?.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.studentNumber} - {s.lastName}, {s.firstName}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+
+                <div className="w-60">
+                  <Select
+                    aria-label="Filter by Course Offering"
+                    value={selectedOfferingId}
+                    onChange={handleOfferingChange}
+                    className="text-xs py-1.5"
+                  >
+                    <option value="">All Sections / Offerings</option>
+                    {offeringsData?.data?.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.course?.code} - {o.section} ({o.course?.title})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              </>
+            )}
 
             {hasActiveFilters && (
               <Button

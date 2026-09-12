@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, type FC, type FormEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, type FC, type FormEvent } from 'react';
 import {
   AlertTriangle,
   AlertCircle,
@@ -62,9 +62,13 @@ export const EnrollModal: FC<EnrollModalProps> = ({
     termId: selectedTermId || undefined,
   });
 
+  const prevOpenRef = useRef(false);
+
   // Reset & initialize state on open
   useEffect(() => {
-    if (isOpen) {
+    const isTransitioningToOpen = isOpen && !prevOpenRef.current;
+
+    if (isTransitioningToOpen) {
       setConflictError(null);
       setGeneralError(null);
       setSelectedOfferingId('');
@@ -85,6 +89,8 @@ export const EnrollModal: FC<EnrollModalProps> = ({
         setSelectedTermId(termsData[0].id);
       }
     }
+
+    prevOpenRef.current = isOpen;
   }, [isOpen, effectiveStudentId, termsData]);
 
   // Filter offerings by search input (course code, title, section)
