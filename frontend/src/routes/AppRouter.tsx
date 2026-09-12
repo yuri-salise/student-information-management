@@ -5,10 +5,10 @@ import { RoleGuard } from './RoleGuard';
 import { AppShell } from '../layouts/AppShell';
 import { LoginPage } from '../features/auth/LoginPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { StudentsPage } from '../features/students/StudentsPage';
 import { PlaceholderPage } from './PlaceholderPage';
 import { NotFoundPage } from './NotFoundPage';
 import {
-  Users,
   BookMarked,
   BookOpen,
   Calendar,
@@ -41,13 +41,7 @@ export const AppRouter: FC = () => {
             path="/students"
             element={
               <RoleGuard allowedRoles={['ADMIN', 'REGISTRAR', 'INSTRUCTOR']}>
-                <PlaceholderPage
-                  title="Students"
-                  subtitle="Student records, profiles, and directory"
-                  icon={Users}
-                  taskReference="Task 7"
-                  allowedRoles={['ADMIN', 'REGISTRAR', 'INSTRUCTOR']}
-                />
+                <StudentsPage />
               </RoleGuard>
             }
           />

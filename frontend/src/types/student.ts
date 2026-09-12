@@ -18,6 +18,10 @@ export interface Student {
     id: string;
     code: string;
     name: string;
+    department?: string | null;
+  };
+  _count?: {
+    enrollments?: number;
   };
   createdAt: string;
   updatedAt: string;

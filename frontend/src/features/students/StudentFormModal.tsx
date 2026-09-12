@@ -1,0 +1,470 @@
+import { useState, useEffect, type FC, type FormEvent, type ChangeEvent } from 'react';
+import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { Modal } from '../../components/ui/Modal';
+import { Input } from '../../components/ui/Input';
+import { Select } from '../../components/ui/Select';
+import { Button } from '../../components/ui/Button';
+import { AppError } from '../../api/errors';
+import { useCreateStudent, useUpdateStudent, usePrograms } from './useStudents';
+import type { Student, StudentStatus } from '../../types/student';
+
+export interface StudentFormModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  student?: Student | null;
+  onSuccess?: (student: Student) => void;
+}
+
+interface FormDataState {
+  studentNumber: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  programId: string;
+  yearLevel: number;
+  status: StudentStatus;
+  contactNumber: string;
+  gender: string;
+  dateOfBirth: string;
+  address: string;
+}
+
+const initialFormData: FormDataState = {
+  studentNumber: '',
+  firstName: '',
+  lastName: '',
+  email: '',
+  programId: '',
+  yearLevel: 1,
+  status: 'ACTIVE',
+  contactNumber: '',
+  gender: '',
+  dateOfBirth: '',
+  address: '',
+};
+
+const formatDateForInput = (val?: string | null): string => {
+  if (!val) return '';
+  try {
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return '';
+    return d.toISOString().split('T')[0];
+  } catch {
+    return '';
+  }
+};
+
+const yearLevelOptions = [
+  { value: 1, label: 'Year 1 (Freshman)' },
+  { value: 2, label: 'Year 2 (Sophomore)' },
+  { value: 3, label: 'Year 3 (Junior)' },
+  { value: 4, label: 'Year 4 (Senior)' },
+  { value: 5, label: 'Year 5 (5th Year)' },
+];
+
+const statusOptions: { value: StudentStatus; label: string }[] = [
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'INACTIVE', label: 'Inactive' },
+  { value: 'GRADUATED', label: 'Graduated' },
+  { value: 'SUSPENDED', label: 'Suspended' },
+];
+
+const genderOptions = [
+  { value: '', label: 'Select gender...' },
+  { value: 'Female', label: 'Female' },
+  { value: 'Male', label: 'Male' },
+  { value: 'Non-Binary', label: 'Non-Binary' },
+  { value: 'Other', label: 'Other' },
+  { value: 'Prefer not to say', label: 'Prefer not to say' },
+];
+
+export const StudentFormModal: FC<StudentFormModalProps> = ({
+  isOpen,
+  onClose,
+  student,
+  onSuccess,
+}) => {
+  const isEditMode = !!student;
+  const { data: programs = [], isLoading: isProgramsLoading } = usePrograms();
+
+  const createStudentMutation = useCreateStudent();
+  const updateStudentMutation = useUpdateStudent();
+  const isSubmitting = createStudentMutation.isPending || updateStudentMutation.isPending;
+
+  const [formData, setFormData] = useState<FormDataState>(initialFormData);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [conflictError, setConflictError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<string | null>(null);
+
+  // Sync form state when modal opens or target student changes
+  useEffect(() => {
+    if (isOpen) {
+      if (student) {
+        setFormData({
+          studentNumber: student.studentNumber || '',
+          firstName: student.firstName || '',
+          lastName: student.lastName || '',
+          email: student.email || '',
+          programId: student.programId || '',
+          yearLevel: student.yearLevel || 1,
+          status: student.status || 'ACTIVE',
+          contactNumber: student.contactNumber || '',
+          gender: student.gender || '',
+          dateOfBirth: formatDateForInput(student.dateOfBirth),
+          address: student.address || '',
+        });
+      } else {
+        setFormData({
+          ...initialFormData,
+          programId: programs.length > 0 ? programs[0].id : '',
+        });
+      }
+      setFieldErrors({});
+      setConflictError(null);
+      setGeneralError(null);
+    }
+  }, [isOpen, student, programs]);
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    // Clear field-specific error as user types
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[name];
+        return updated;
+      });
+    }
+    if (conflictError) {
+      setConflictError(null);
+    }
+    if (generalError) {
+      setGeneralError(null);
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFieldErrors({});
+    setConflictError(null);
+    setGeneralError(null);
+
+    // Basic client sanity check
+    if (!formData.studentNumber.trim()) {
+      setFieldErrors((prev) => ({ ...prev, studentNumber: 'Student number is required' }));
+      return;
+    }
+    if (!formData.firstName.trim()) {
+      setFieldErrors((prev) => ({ ...prev, firstName: 'First name is required' }));
+      return;
+    }
+    if (!formData.lastName.trim()) {
+      setFieldErrors((prev) => ({ ...prev, lastName: 'Last name is required' }));
+      return;
+    }
+    if (!formData.email.trim()) {
+      setFieldErrors((prev) => ({ ...prev, email: 'Email address is required' }));
+      return;
+    }
+    if (!formData.programId) {
+      setFieldErrors((prev) => ({ ...prev, programId: 'Degree program is required' }));
+      return;
+    }
+
+    try {
+      if (isEditMode && student) {
+        const updated = await updateStudentMutation.mutateAsync({
+          id: student.id,
+          data: {
+            studentNumber: formData.studentNumber.trim(),
+            firstName: formData.firstName.trim(),
+            lastName: formData.lastName.trim(),
+            email: formData.email.trim().toLowerCase(),
+            yearLevel: Number(formData.yearLevel),
+            programId: formData.programId,
+            status: formData.status,
+            contactNumber: formData.contactNumber.trim() || undefined,
+            gender: formData.gender.trim() || undefined,
+            dateOfBirth: formData.dateOfBirth
+              ? new Date(formData.dateOfBirth).toISOString()
+              : undefined,
+            address: formData.address.trim() || undefined,
+          },
+        });
+        onSuccess?.(updated);
+        onClose();
+      } else {
+        const created = await createStudentMutation.mutateAsync({
+          studentNumber: formData.studentNumber.trim(),
+          firstName: formData.firstName.trim(),
+          lastName: formData.lastName.trim(),
+          email: formData.email.trim().toLowerCase(),
+          yearLevel: Number(formData.yearLevel),
+          programId: formData.programId,
+          status: formData.status,
+          contactNumber: formData.contactNumber.trim() || undefined,
+          gender: formData.gender.trim() || undefined,
+          dateOfBirth: formData.dateOfBirth
+            ? new Date(formData.dateOfBirth).toISOString()
+            : undefined,
+          address: formData.address.trim() || undefined,
+        });
+        onSuccess?.(created);
+        onClose();
+      }
+    } catch (err: unknown) {
+      if (err instanceof AppError) {
+        if (err.statusCode === 422) {
+          // Map backend field errors directly to inputs without wiping user values
+          if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
+            setFieldErrors(err.fieldErrors);
+            if (err.fieldErrors['_general']) {
+              setGeneralError(err.fieldErrors['_general']);
+            }
+          } else {
+            setGeneralError(err.message || 'Validation failed. Please review your input.');
+          }
+        } else if (err.statusCode === 409) {
+          // Conflict: Student number or email already in use
+          setConflictError(
+            err.message || 'Conflict: Student number or email is already registered in the system.',
+          );
+        } else {
+          setGeneralError(err.message || 'An unexpected error occurred while saving.');
+        }
+      } else if (err instanceof Error) {
+        setGeneralError(err.message);
+      } else {
+        setGeneralError('An unexpected server error occurred. Please try again.');
+      }
+    }
+  };
+
+  const programOptions = [
+    { value: '', label: 'Select degree program...', disabled: true },
+    ...programs.map((p) => ({
+      value: p.id,
+      label: `${p.code} — ${p.name}`,
+    })),
+  ];
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="lg"
+      title={isEditMode ? 'Edit Student Record' : 'Register New Student'}
+      description={
+        isEditMode
+          ? `Update academic details and institutional record for ${student.studentNumber}.`
+          : 'Create an authoritative institutional record for a newly enrolled student.'
+      }
+      closeOnClickOutside={!isSubmitting}
+      closeOnEsc={!isSubmitting}
+      showCloseButton={!isSubmitting}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="student-form"
+            variant="primary"
+            size="md"
+            isLoading={isSubmitting}
+          >
+            {isEditMode ? 'Save Changes' : 'Create Student'}
+          </Button>
+        </>
+      }
+    >
+      <form id="student-form" onSubmit={handleSubmit} className="space-y-4">
+        {/* 409 Conflict Alert */}
+        {conflictError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3"
+          >
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-xs">
+              <span className="font-bold block">Duplicate Record Conflict (409)</span>
+              <span>{conflictError}</span>
+            </div>
+          </div>
+        )}
+
+        {/* General Error Alert */}
+        {generalError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3"
+          >
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-xs">
+              <span className="font-bold block">Action Failed</span>
+              <span>{generalError}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Primary Academic Identifiers */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            id="studentNumber"
+            name="studentNumber"
+            label="Student ID Number"
+            placeholder="e.g. 2024-00101"
+            required
+            value={formData.studentNumber}
+            onChange={handleChange}
+            error={fieldErrors['studentNumber']}
+            helperText="Unique institutional ID"
+            disabled={isSubmitting}
+          />
+
+          <Select
+            id="programId"
+            name="programId"
+            label="Degree Program"
+            required
+            options={programOptions}
+            value={formData.programId}
+            onChange={handleChange}
+            error={fieldErrors['programId']}
+            disabled={isSubmitting || isProgramsLoading}
+            helperText={isProgramsLoading ? 'Loading programs...' : undefined}
+          />
+        </div>
+
+        {/* Name Details */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            id="firstName"
+            name="firstName"
+            label="First Name"
+            placeholder="e.g. Maria"
+            required
+            value={formData.firstName}
+            onChange={handleChange}
+            error={fieldErrors['firstName']}
+            disabled={isSubmitting}
+          />
+
+          <Input
+            id="lastName"
+            name="lastName"
+            label="Last Name"
+            placeholder="e.g. Santos"
+            required
+            value={formData.lastName}
+            onChange={handleChange}
+            error={fieldErrors['lastName']}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Email & Year Level */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            label="Institutional Email"
+            placeholder="e.g. maria.santos@sims.edu"
+            required
+            value={formData.email}
+            onChange={handleChange}
+            error={fieldErrors['email']}
+            disabled={isSubmitting}
+          />
+
+          <Select
+            id="yearLevel"
+            name="yearLevel"
+            label="Year Level"
+            required
+            options={yearLevelOptions}
+            value={formData.yearLevel}
+            onChange={handleChange}
+            error={fieldErrors['yearLevel']}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Status & Contact Number */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Select
+            id="status"
+            name="status"
+            label="Academic Status"
+            required
+            options={statusOptions}
+            value={formData.status}
+            onChange={handleChange}
+            error={fieldErrors['status']}
+            disabled={isSubmitting}
+          />
+
+          <Input
+            id="contactNumber"
+            name="contactNumber"
+            label="Contact Number"
+            placeholder="e.g. +63 917 123 4567"
+            value={formData.contactNumber}
+            onChange={handleChange}
+            error={fieldErrors['contactNumber']}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Date of Birth & Gender */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            id="dateOfBirth"
+            name="dateOfBirth"
+            type="date"
+            label="Date of Birth"
+            value={formData.dateOfBirth}
+            onChange={handleChange}
+            error={fieldErrors['dateOfBirth']}
+            disabled={isSubmitting}
+          />
+
+          <Select
+            id="gender"
+            name="gender"
+            label="Gender Identity"
+            options={genderOptions}
+            value={formData.gender}
+            onChange={handleChange}
+            error={fieldErrors['gender']}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Address */}
+        <div>
+          <Input
+            id="address"
+            name="address"
+            label="Residential Address"
+            placeholder="e.g. 123 Academic Way, Sampaloc, Manila"
+            value={formData.address}
+            onChange={handleChange}
+            error={fieldErrors['address']}
+            disabled={isSubmitting}
+          />
+        </div>
+      </form>
+    </Modal>
+  );
+};
