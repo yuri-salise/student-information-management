@@ -1,4 +1,4 @@
-import { useState, useEffect, type FC, type FormEvent, type ChangeEvent } from 'react';
+import { useState, useEffect, useRef, type FC, type FormEvent, type ChangeEvent } from 'react';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
@@ -96,9 +96,15 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
 
-  // Sync form state when modal opens or target student changes
+  const prevOpenRef = useRef(false);
+  const prevStudentIdRef = useRef<string | undefined>(undefined);
+
+  // Sync form state only when modal transitions to open or target student changes
   useEffect(() => {
-    if (isOpen) {
+    const isTransitioningToOpen = isOpen && !prevOpenRef.current;
+    const isStudentChanging = isOpen && student?.id !== prevStudentIdRef.current;
+
+    if (isTransitioningToOpen || isStudentChanging) {
       if (student) {
         setFormData({
           studentNumber: student.studentNumber || '',
@@ -116,14 +122,17 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
       } else {
         setFormData({
           ...initialFormData,
-          programId: programs.length > 0 ? programs[0].id : '',
+          programId: '',
         });
       }
       setFieldErrors({});
       setConflictError(null);
       setGeneralError(null);
     }
-  }, [isOpen, student, programs]);
+
+    prevOpenRef.current = isOpen;
+    prevStudentIdRef.current = student?.id;
+  }, [isOpen, student]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -151,25 +160,26 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
     setConflictError(null);
     setGeneralError(null);
 
-    // Basic client sanity check
+    // Client-side validation: collect all missing required field errors simultaneously
+    const errors: Record<string, string> = {};
     if (!formData.studentNumber.trim()) {
-      setFieldErrors((prev) => ({ ...prev, studentNumber: 'Student number is required' }));
-      return;
+      errors.studentNumber = 'Student number is required';
     }
     if (!formData.firstName.trim()) {
-      setFieldErrors((prev) => ({ ...prev, firstName: 'First name is required' }));
-      return;
+      errors.firstName = 'First name is required';
     }
     if (!formData.lastName.trim()) {
-      setFieldErrors((prev) => ({ ...prev, lastName: 'Last name is required' }));
-      return;
+      errors.lastName = 'Last name is required';
     }
     if (!formData.email.trim()) {
-      setFieldErrors((prev) => ({ ...prev, email: 'Email address is required' }));
-      return;
+      errors.email = 'Email address is required';
     }
     if (!formData.programId) {
-      setFieldErrors((prev) => ({ ...prev, programId: 'Degree program is required' }));
+      errors.programId = 'Degree program is required';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 

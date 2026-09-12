@@ -35,6 +35,7 @@ const formatDate = (dateStr?: string | null): string => {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
+      timeZone: 'UTC',
     }).format(d);
   } catch {
     return dateStr;
@@ -122,8 +123,8 @@ export const StudentDetailModal: FC<StudentDetailModalProps> = ({
           <div className="bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
               <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-xl flex items-center justify-center shrink-0 shadow-sm">
-                {student.firstName[0]}
-                {student.lastName[0]}
+                {student.firstName?.[0] ?? ''}
+                {student.lastName?.[0] ?? ''}
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
