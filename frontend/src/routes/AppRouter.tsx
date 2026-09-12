@@ -4,10 +4,10 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { RoleGuard } from './RoleGuard';
 import { AppShell } from '../layouts/AppShell';
 import { LoginPage } from '../features/auth/LoginPage';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { PlaceholderPage } from './PlaceholderPage';
 import { NotFoundPage } from './NotFoundPage';
 import {
-  LayoutDashboard,
   Users,
   BookMarked,
   BookOpen,
@@ -35,17 +35,7 @@ export const AppRouter: FC = () => {
         >
           <Route index element={<Navigate to="/dashboard" replace />} />
           
-          <Route
-            path="/dashboard"
-            element={
-              <PlaceholderPage
-                title="Dashboard"
-                subtitle="System analytics, quick actions, and academic status"
-                icon={LayoutDashboard}
-                taskReference="Task 6"
-              />
-            }
-          />
+          <Route path="/dashboard" element={<DashboardPage />} />
 
           <Route
             path="/students"
