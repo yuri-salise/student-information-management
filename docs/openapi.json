@@ -1,0 +1,2471 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Health check endpoint",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/api/v1": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Root system info",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful login returning JWT access token"
+          },
+          "401": {
+            "description": "Invalid credentials or inactive account"
+          },
+          "422": {
+            "description": "Validation failed on input payload"
+          }
+        },
+        "summary": "Authenticate user and return JWT bearer token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful logout"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Logout and terminate active session",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current user profile"
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get current authenticated user profile and roles",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/programs": {
+      "get": {
+        "operationId": "ProgramsController_findAll",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term across program code, name, and department",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Programs retrieved successfully."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all degree programs with student counts (supports search query)",
+        "tags": [
+          "Programs"
+        ]
+      },
+      "post": {
+        "operationId": "ProgramsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProgramDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Program created successfully."
+          },
+          "409": {
+            "description": "Program code already exists."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new degree program (Admin / Registrar)",
+        "tags": [
+          "Programs"
+        ]
+      }
+    },
+    "/api/v1/programs/{id}": {
+      "get": {
+        "operationId": "ProgramsController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Program UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Program found."
+          },
+          "404": {
+            "description": "Program not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get program details by ID",
+        "tags": [
+          "Programs"
+        ]
+      },
+      "patch": {
+        "operationId": "ProgramsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Program UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Program updated successfully."
+          },
+          "404": {
+            "description": "Program not found."
+          },
+          "409": {
+            "description": "Program code conflict."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update an existing program (Admin / Registrar)",
+        "tags": [
+          "Programs"
+        ]
+      },
+      "delete": {
+        "operationId": "ProgramsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Program UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Program deleted successfully."
+          },
+          "404": {
+            "description": "Program not found."
+          },
+          "409": {
+            "description": "Cannot delete program with existing enrolled students."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a degree program (Admin only)",
+        "tags": [
+          "Programs"
+        ]
+      }
+    },
+    "/api/v1/courses": {
+      "get": {
+        "operationId": "CoursesController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term across text fields",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field name to sort by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "department",
+            "required": false,
+            "in": "query",
+            "description": "Filter by department name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Courses retrieved successfully."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List courses with pagination, search, and department filter",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "post": {
+        "operationId": "CoursesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Course created successfully."
+          },
+          "409": {
+            "description": "Course code already exists."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new course (Admin / Registrar)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{id}": {
+      "get": {
+        "operationId": "CoursesController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Course UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course found."
+          },
+          "404": {
+            "description": "Course not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get course details by ID",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "patch": {
+        "operationId": "CoursesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Course UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Course updated successfully."
+          },
+          "404": {
+            "description": "Course not found."
+          },
+          "409": {
+            "description": "Course code conflict."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update an existing course (Admin / Registrar)",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "delete": {
+        "operationId": "CoursesController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Course UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course deleted successfully."
+          },
+          "404": {
+            "description": "Course not found."
+          },
+          "409": {
+            "description": "Cannot delete course with existing offerings."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a course (Admin only)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/academic-terms": {
+      "get": {
+        "operationId": "AcademicTermsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Academic terms retrieved successfully."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List all academic terms",
+        "tags": [
+          "Academic Terms"
+        ]
+      },
+      "post": {
+        "operationId": "AcademicTermsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAcademicTermDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Academic term created successfully."
+          },
+          "409": {
+            "description": "Term code conflict."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create an academic term (Admin / Registrar)",
+        "tags": [
+          "Academic Terms"
+        ]
+      }
+    },
+    "/api/v1/academic-terms/current": {
+      "get": {
+        "operationId": "AcademicTermsController_findCurrent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current active term found."
+          },
+          "404": {
+            "description": "No active term designated."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get currently active academic term",
+        "tags": [
+          "Academic Terms"
+        ]
+      }
+    },
+    "/api/v1/academic-terms/{id}": {
+      "get": {
+        "operationId": "AcademicTermsController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Academic term UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Academic term found."
+          },
+          "404": {
+            "description": "Academic term not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get academic term by ID",
+        "tags": [
+          "Academic Terms"
+        ]
+      },
+      "patch": {
+        "operationId": "AcademicTermsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Academic term UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAcademicTermDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Academic term updated successfully."
+          },
+          "404": {
+            "description": "Academic term not found."
+          },
+          "409": {
+            "description": "Term code conflict."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update an academic term (Admin / Registrar)",
+        "tags": [
+          "Academic Terms"
+        ]
+      },
+      "delete": {
+        "operationId": "AcademicTermsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Academic term UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Academic term deleted successfully."
+          },
+          "404": {
+            "description": "Academic term not found."
+          },
+          "409": {
+            "description": "Cannot delete term with existing offerings."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete an academic term (Admin only)",
+        "tags": [
+          "Academic Terms"
+        ]
+      }
+    },
+    "/api/v1/students": {
+      "get": {
+        "operationId": "StudentsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term across text fields",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field name to sort by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "programId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by degree program UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by student status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE",
+                "GRADUATED",
+                "SUSPENDED"
+              ]
+            }
+          },
+          {
+            "name": "yearLevel",
+            "required": false,
+            "in": "query",
+            "description": "Filter by year level (1-5)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated student records retrieved."
+          },
+          "403": {
+            "description": "Forbidden for Student role."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List students with search, filters (program, status, yearLevel), sorting, and pagination",
+        "tags": [
+          "Students"
+        ]
+      },
+      "post": {
+        "operationId": "StudentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Student created successfully."
+          },
+          "409": {
+            "description": "Student number or email already exists."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Register a new student (Admin / Registrar)",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/{id}": {
+      "get": {
+        "operationId": "StudentsController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Student UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student details found."
+          },
+          "403": {
+            "description": "Forbidden if a student accesses another student ID."
+          },
+          "404": {
+            "description": "Student not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get student details by ID (with student object-level isolation)",
+        "tags": [
+          "Students"
+        ]
+      },
+      "patch": {
+        "operationId": "StudentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Student UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student updated successfully."
+          },
+          "404": {
+            "description": "Student not found."
+          },
+          "409": {
+            "description": "Student number or email conflict."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update student information (Admin / Registrar)",
+        "tags": [
+          "Students"
+        ]
+      },
+      "delete": {
+        "operationId": "StudentsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Student UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student deleted or deactivated successfully."
+          },
+          "404": {
+            "description": "Student not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete or deactivate a student (Admin / Registrar). Deactivates if student has enrollments.",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/course-offerings": {
+      "get": {
+        "operationId": "CourseOfferingsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term across text fields",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field name to sort by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "termId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by Academic Term UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by Course UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "instructorId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by Instructor User UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course offerings retrieved successfully."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List course offerings with search, capacity tracking, and term/course/instructor filters",
+        "tags": [
+          "Course Offerings"
+        ]
+      },
+      "post": {
+        "operationId": "CourseOfferingsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseOfferingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Course offering created successfully."
+          },
+          "409": {
+            "description": "Offering already exists for this course, term, and section."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new course offering / section (Admin / Registrar)",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/api/v1/course-offerings/{id}": {
+      "get": {
+        "operationId": "CourseOfferingsController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Course offering UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course offering found."
+          },
+          "404": {
+            "description": "Course offering not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get course offering details by ID (including enrolled students)",
+        "tags": [
+          "Course Offerings"
+        ]
+      },
+      "patch": {
+        "operationId": "CourseOfferingsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Course offering UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseOfferingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Course offering updated successfully."
+          },
+          "404": {
+            "description": "Course offering not found."
+          },
+          "409": {
+            "description": "Section conflict."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update course offering details (Admin / Registrar)",
+        "tags": [
+          "Course Offerings"
+        ]
+      },
+      "delete": {
+        "operationId": "CourseOfferingsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Course offering UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course offering deleted successfully."
+          },
+          "404": {
+            "description": "Course offering not found."
+          },
+          "409": {
+            "description": "Cannot delete offering with active enrollments."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a course offering (Admin only)",
+        "tags": [
+          "Course Offerings"
+        ]
+      }
+    },
+    "/api/v1/enrollments": {
+      "get": {
+        "operationId": "EnrollmentsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term across text fields",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field name to sort by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by Student UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseOfferingId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by Course Offering UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "termId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by Academic Term UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by enrollment status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ENROLLED",
+                "DROPPED",
+                "COMPLETED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enrollments retrieved."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List enrollments (Students are strictly restricted to their own enrollments)",
+        "tags": [
+          "Enrollments"
+        ]
+      },
+      "post": {
+        "operationId": "EnrollmentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Student enrolled successfully."
+          },
+          "403": {
+            "description": "Forbidden if student tries to enroll another student."
+          },
+          "409": {
+            "description": "Duplicate enrollment or offering at full capacity."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Enroll a student into a course offering (Prevents duplicate enrollments and full capacity)",
+        "tags": [
+          "Enrollments"
+        ]
+      }
+    },
+    "/api/v1/enrollments/{id}": {
+      "get": {
+        "operationId": "EnrollmentsController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Enrollment UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enrollment found."
+          },
+          "403": {
+            "description": "Forbidden if student accesses another student record."
+          },
+          "404": {
+            "description": "Enrollment not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get enrollment details by ID",
+        "tags": [
+          "Enrollments"
+        ]
+      },
+      "patch": {
+        "operationId": "EnrollmentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Enrollment UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enrollment status updated."
+          },
+          "403": {
+            "description": "Students can only drop their own courses."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update enrollment status (e.g. drop a course offering)",
+        "tags": [
+          "Enrollments"
+        ]
+      },
+      "delete": {
+        "operationId": "EnrollmentsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Enrollment UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enrollment deleted."
+          },
+          "404": {
+            "description": "Enrollment not found."
+          },
+          "409": {
+            "description": "Cannot delete enrollment with associated grade."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Permanently remove an enrollment record (Admin / Registrar only)",
+        "tags": [
+          "Enrollments"
+        ]
+      }
+    },
+    "/api/v1/grades": {
+      "get": {
+        "operationId": "GradesController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term across text fields",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field name to sort by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by student UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseOfferingId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by course offering UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "termId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by academic term UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grades retrieved successfully."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List grades (Instructors see assigned offerings, Students see only own grades)",
+        "tags": [
+          "Grades"
+        ]
+      },
+      "post": {
+        "operationId": "GradesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGradeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Grade submitted successfully."
+          },
+          "403": {
+            "description": "Instructor not authorized for this offering."
+          },
+          "409": {
+            "description": "Grade already submitted for this enrollment."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Submit a grade for an enrollment (Instructors may only submit for their assigned offerings)",
+        "tags": [
+          "Grades"
+        ]
+      }
+    },
+    "/api/v1/grades/{id}": {
+      "get": {
+        "operationId": "GradesController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Grade UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grade found."
+          },
+          "403": {
+            "description": "Forbidden if student accesses another student grade."
+          },
+          "404": {
+            "description": "Grade not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get grade details by ID",
+        "tags": [
+          "Grades"
+        ]
+      },
+      "patch": {
+        "operationId": "GradesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Grade UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGradeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Grade updated successfully."
+          },
+          "403": {
+            "description": "Instructor not authorized for this offering."
+          },
+          "404": {
+            "description": "Grade not found."
+          },
+          "422": {
+            "description": "Validation failed."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a grade (Instructors may only update grades for their assigned offerings)",
+        "tags": [
+          "Grades"
+        ]
+      }
+    },
+    "/api/v1/students/{studentId}/academic-record": {
+      "get": {
+        "operationId": "AcademicRecordsController_getRecord",
+        "parameters": [
+          {
+            "name": "studentId",
+            "required": true,
+            "in": "path",
+            "description": "Student UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Academic record retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademicRecordDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden if a student account queries another student record."
+          },
+          "404": {
+            "description": "Student not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get full academic record and transcript aggregate for a student (Object-level guarded)",
+        "tags": [
+          "Academic Records"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Student Information Management System API",
+    "description": "Authoritative RESTful API for Academic Records, Authentication, Enrollment, and Grades.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "JWT-auth": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "name": "JWT",
+        "description": "Enter your JWT access token",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@sims.edu",
+            "description": "User institutional email address"
+          },
+          "password": {
+            "type": "string",
+            "example": "Password123!",
+            "description": "User account password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "CreateProgramDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "BSCS",
+            "description": "Unique program code"
+          },
+          "name": {
+            "type": "string",
+            "example": "Bachelor of Science in Computer Science",
+            "description": "Program title"
+          },
+          "description": {
+            "type": "string",
+            "example": "Undergraduate computing program focused on algorithms and systems",
+            "description": "Program description"
+          },
+          "department": {
+            "type": "string",
+            "example": "Computer Science Department",
+            "description": "Academic department managing the program"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "department"
+        ]
+      },
+      "UpdateProgramDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "BSCS",
+            "description": "Unique program code"
+          },
+          "name": {
+            "type": "string",
+            "example": "Bachelor of Science in Computer Science",
+            "description": "Program title"
+          },
+          "description": {
+            "type": "string",
+            "example": "Undergraduate computing program focused on algorithms and systems",
+            "description": "Program description"
+          },
+          "department": {
+            "type": "string",
+            "example": "Computer Science Department",
+            "description": "Academic department managing the program"
+          }
+        }
+      },
+      "CreateCourseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "CS101",
+            "description": "Unique course code"
+          },
+          "title": {
+            "type": "string",
+            "example": "Introduction to Computer Science",
+            "description": "Course title"
+          },
+          "description": {
+            "type": "string",
+            "example": "Foundational concepts of computing, programming, and algorithms",
+            "description": "Course description"
+          },
+          "credits": {
+            "type": "number",
+            "example": 3,
+            "description": "Academic credit units",
+            "default": 3
+          },
+          "department": {
+            "type": "string",
+            "example": "Computer Science",
+            "description": "Academic department managing the course"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "credits",
+          "department"
+        ]
+      },
+      "UpdateCourseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "CS101",
+            "description": "Unique course code"
+          },
+          "title": {
+            "type": "string",
+            "example": "Introduction to Computer Science",
+            "description": "Course title"
+          },
+          "description": {
+            "type": "string",
+            "example": "Foundational concepts of computing, programming, and algorithms",
+            "description": "Course description"
+          },
+          "credits": {
+            "type": "number",
+            "example": 3,
+            "description": "Academic credit units",
+            "default": 3
+          },
+          "department": {
+            "type": "string",
+            "example": "Computer Science",
+            "description": "Academic department managing the course"
+          }
+        }
+      },
+      "CreateAcademicTermDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "2024-2025-1S",
+            "description": "Unique term code"
+          },
+          "name": {
+            "type": "string",
+            "example": "1st Semester A.Y. 2024-2025",
+            "description": "Descriptive term name"
+          },
+          "academicYear": {
+            "type": "string",
+            "example": "2024-2025",
+            "description": "Academic year (e.g. 2024-2025)"
+          },
+          "semester": {
+            "type": "string",
+            "example": "1st",
+            "description": "Semester (1st, 2nd, Summer)"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2024-08-15T00:00:00.000Z",
+            "description": "Term start date"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2024-12-20T00:00:00.000Z",
+            "description": "Term end date"
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "example": true,
+            "description": "Designates this as the currently active academic term",
+            "default": false
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "academicYear",
+          "semester",
+          "startDate",
+          "endDate"
+        ]
+      },
+      "UpdateAcademicTermDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "2024-2025-1S",
+            "description": "Unique term code"
+          },
+          "name": {
+            "type": "string",
+            "example": "1st Semester A.Y. 2024-2025",
+            "description": "Descriptive term name"
+          },
+          "academicYear": {
+            "type": "string",
+            "example": "2024-2025",
+            "description": "Academic year (e.g. 2024-2025)"
+          },
+          "semester": {
+            "type": "string",
+            "example": "1st",
+            "description": "Semester (1st, 2nd, Summer)"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2024-08-15T00:00:00.000Z",
+            "description": "Term start date"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2024-12-20T00:00:00.000Z",
+            "description": "Term end date"
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "example": true,
+            "description": "Designates this as the currently active academic term",
+            "default": false
+          }
+        }
+      },
+      "CreateStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentNumber": {
+            "type": "string",
+            "example": "2024-00101",
+            "description": "Unique institutional student number"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Maria",
+            "description": "Student first name"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Santos",
+            "description": "Student last name"
+          },
+          "email": {
+            "type": "string",
+            "example": "maria.santos@sims.edu",
+            "description": "Student institutional or personal email"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "example": "2004-05-14T00:00:00.000Z",
+            "description": "Date of birth"
+          },
+          "gender": {
+            "type": "string",
+            "example": "Female",
+            "description": "Gender identity"
+          },
+          "address": {
+            "type": "string",
+            "example": "123 Academic Blvd, Manila",
+            "description": "Current residential address"
+          },
+          "contactNumber": {
+            "type": "string",
+            "example": "+63 917 123 4567",
+            "description": "Primary contact phone number"
+          },
+          "yearLevel": {
+            "type": "number",
+            "example": 1,
+            "description": "Academic year level (1-5)",
+            "default": 1
+          },
+          "status": {
+            "type": "string",
+            "example": "ACTIVE",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "GRADUATED",
+              "SUSPENDED"
+            ],
+            "description": "Current academic standing status",
+            "default": "ACTIVE"
+          },
+          "programId": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "description": "Foreign key to degree program"
+          },
+          "userId": {
+            "type": "string",
+            "example": "user-uuid-here",
+            "description": "Optional linked login user account UUID"
+          }
+        },
+        "required": [
+          "studentNumber",
+          "firstName",
+          "lastName",
+          "email",
+          "yearLevel",
+          "programId"
+        ]
+      },
+      "UpdateStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentNumber": {
+            "type": "string",
+            "example": "2024-00101",
+            "description": "Unique institutional student number"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Maria",
+            "description": "Student first name"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Santos",
+            "description": "Student last name"
+          },
+          "email": {
+            "type": "string",
+            "example": "maria.santos@sims.edu",
+            "description": "Student institutional or personal email"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "example": "2004-05-14T00:00:00.000Z",
+            "description": "Date of birth"
+          },
+          "gender": {
+            "type": "string",
+            "example": "Female",
+            "description": "Gender identity"
+          },
+          "address": {
+            "type": "string",
+            "example": "123 Academic Blvd, Manila",
+            "description": "Current residential address"
+          },
+          "contactNumber": {
+            "type": "string",
+            "example": "+63 917 123 4567",
+            "description": "Primary contact phone number"
+          },
+          "yearLevel": {
+            "type": "number",
+            "example": 1,
+            "description": "Academic year level (1-5)",
+            "default": 1
+          },
+          "status": {
+            "type": "string",
+            "example": "ACTIVE",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "GRADUATED",
+              "SUSPENDED"
+            ],
+            "description": "Current academic standing status",
+            "default": "ACTIVE"
+          },
+          "programId": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "description": "Foreign key to degree program"
+          },
+          "userId": {
+            "type": "string",
+            "example": "user-uuid-here",
+            "description": "Optional linked login user account UUID"
+          }
+        }
+      },
+      "CreateCourseOfferingDto": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "example": "course-uuid",
+            "description": "Course UUID"
+          },
+          "termId": {
+            "type": "string",
+            "example": "term-uuid",
+            "description": "Academic Term UUID"
+          },
+          "section": {
+            "type": "string",
+            "example": "CS-1A",
+            "description": "Section identifier"
+          },
+          "instructorId": {
+            "type": "string",
+            "example": "instructor-uuid",
+            "description": "Assigned Instructor User UUID"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 40,
+            "description": "Maximum student capacity",
+            "default": 40
+          },
+          "schedule": {
+            "type": "string",
+            "example": "MWF 09:00 - 10:30",
+            "description": "Class meeting days and hours"
+          },
+          "room": {
+            "type": "string",
+            "example": "Lab 3, ICT Building",
+            "description": "Assigned classroom or laboratory"
+          }
+        },
+        "required": [
+          "courseId",
+          "termId",
+          "section",
+          "capacity"
+        ]
+      },
+      "UpdateCourseOfferingDto": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "example": "course-uuid",
+            "description": "Course UUID"
+          },
+          "termId": {
+            "type": "string",
+            "example": "term-uuid",
+            "description": "Academic Term UUID"
+          },
+          "section": {
+            "type": "string",
+            "example": "CS-1A",
+            "description": "Section identifier"
+          },
+          "instructorId": {
+            "type": "string",
+            "example": "instructor-uuid",
+            "description": "Assigned Instructor User UUID"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 40,
+            "description": "Maximum student capacity",
+            "default": 40
+          },
+          "schedule": {
+            "type": "string",
+            "example": "MWF 09:00 - 10:30",
+            "description": "Class meeting days and hours"
+          },
+          "room": {
+            "type": "string",
+            "example": "Lab 3, ICT Building",
+            "description": "Assigned classroom or laboratory"
+          }
+        }
+      },
+      "CreateEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "example": "student-uuid",
+            "description": "Student UUID to be enrolled"
+          },
+          "courseOfferingId": {
+            "type": "string",
+            "example": "offering-uuid",
+            "description": "Course offering / section UUID"
+          }
+        },
+        "required": [
+          "studentId",
+          "courseOfferingId"
+        ]
+      },
+      "UpdateEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "DROPPED",
+            "enum": [
+              "ENROLLED",
+              "DROPPED",
+              "COMPLETED"
+            ],
+            "description": "Updated enrollment status"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CreateGradeDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "example": "enrollment-uuid",
+            "description": "Enrollment UUID to attach the grade to"
+          },
+          "numericGrade": {
+            "type": "number",
+            "example": 1.5,
+            "description": "Numeric grade (1.0 to 5.0 Philippine collegiate scale, or 50-100 percentage)"
+          },
+          "letterGrade": {
+            "type": "string",
+            "example": "A-",
+            "description": "Optional letter grade equivalent"
+          },
+          "remarks": {
+            "type": "string",
+            "example": "Passed",
+            "description": "Academic remarks (Passed, Failed, Incomplete)"
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "numericGrade"
+        ]
+      },
+      "UpdateGradeDto": {
+        "type": "object",
+        "properties": {
+          "numericGrade": {
+            "type": "number",
+            "example": 1.25,
+            "description": "Updated numeric grade"
+          },
+          "letterGrade": {
+            "type": "string",
+            "example": "A",
+            "description": "Updated letter grade"
+          },
+          "remarks": {
+            "type": "string",
+            "example": "Passed",
+            "description": "Updated remarks"
+          }
+        }
+      },
+      "CourseRecordDto": {
+        "type": "object",
+        "properties": {
+          "courseCode": {
+            "type": "string"
+          },
+          "courseTitle": {
+            "type": "string"
+          },
+          "credits": {
+            "type": "number"
+          },
+          "section": {
+            "type": "string"
+          },
+          "numericGrade": {
+            "type": "object",
+            "nullable": true
+          },
+          "letterGrade": {
+            "type": "object",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "object",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseCode",
+          "courseTitle",
+          "credits",
+          "section",
+          "numericGrade",
+          "letterGrade",
+          "remarks",
+          "status"
+        ]
+      },
+      "TermRecordDto": {
+        "type": "object",
+        "properties": {
+          "termId": {
+            "type": "string"
+          },
+          "termCode": {
+            "type": "string"
+          },
+          "termName": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "string"
+          },
+          "semester": {
+            "type": "string"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseRecordDto"
+            }
+          },
+          "termCreditsAttempted": {
+            "type": "number"
+          },
+          "termCreditsEarned": {
+            "type": "number"
+          },
+          "termGpa": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "termId",
+          "termCode",
+          "termName",
+          "academicYear",
+          "semester",
+          "courses",
+          "termCreditsAttempted",
+          "termCreditsEarned",
+          "termGpa"
+        ]
+      },
+      "CumulativeSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalCreditsAttempted": {
+            "type": "number"
+          },
+          "totalCreditsEarned": {
+            "type": "number"
+          },
+          "cumulativeGpa": {
+            "type": "object",
+            "nullable": true
+          },
+          "academicStanding": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "totalCreditsAttempted",
+          "totalCreditsEarned",
+          "cumulativeGpa",
+          "academicStanding"
+        ]
+      },
+      "AcademicRecordDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "studentNumber": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "programCode": {
+            "type": "string"
+          },
+          "programName": {
+            "type": "string"
+          },
+          "yearLevel": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TermRecordDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CumulativeSummaryDto"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentNumber",
+          "fullName",
+          "email",
+          "programCode",
+          "programName",
+          "yearLevel",
+          "status",
+          "terms",
+          "summary"
+        ]
+      }
+    }
+  }
+}
