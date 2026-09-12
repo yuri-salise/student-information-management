@@ -14,6 +14,12 @@ export interface Student {
   status: StudentStatus;
   programId: string;
   userId?: string | null;
+  user?: {
+    id: string;
+    email: string;
+    role?: string;
+    isActive?: boolean;
+  } | null;
   program?: {
     id: string;
     code: string;
@@ -51,6 +57,8 @@ export interface CreateStudentDto {
   address?: string;
   contactNumber?: string;
   userId?: string;
+  createPortalAccount?: boolean;
+  portalPassword?: string;
 }
 
 export type UpdateStudentDto = Partial<CreateStudentDto>;

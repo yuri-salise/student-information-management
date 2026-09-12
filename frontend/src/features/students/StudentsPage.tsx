@@ -11,6 +11,7 @@ import {
   AlertCircle,
   CheckCircle2,
   RotateCcw,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { DataTable, type ColumnDef } from '../../components/data/DataTable';
@@ -21,6 +22,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useStudents, usePrograms, useDeleteStudent } from './useStudents';
 import { StudentFormModal } from './StudentFormModal';
 import { StudentDetailModal } from './StudentDetailModal';
+import { ProvisionAccountModal } from './ProvisionAccountModal';
 import type { Student, StudentQuery, StudentStatus } from '../../types/student';
 
 export const StudentsPage: FC = () => {
@@ -47,6 +49,8 @@ export const StudentsPage: FC = () => {
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [isDeactivateOpen, setIsDeactivateOpen] = useState(false);
   const [studentToDeactivate, setStudentToDeactivate] = useState<Student | null>(null);
+  const [isProvisionOpen, setIsProvisionOpen] = useState(false);
+  const [studentToProvision, setStudentToProvision] = useState<Student | null>(null);
 
   // 4. Notification Banners
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -137,6 +141,11 @@ export const StudentsPage: FC = () => {
   const handleViewStudent = (student: Student) => {
     setSelectedStudentId(student.id);
     setIsDetailOpen(true);
+  };
+
+  const handleOpenProvision = (student: Student) => {
+    setStudentToProvision(student);
+    setIsProvisionOpen(true);
   };
 
   const handlePromptDeactivate = (student: Student) => {
@@ -234,6 +243,44 @@ export const StudentsPage: FC = () => {
         align: 'center',
         width: '130px',
         cell: (student) => <StatusBadge status={student.status} size="sm" />,
+      },
+      {
+        id: 'portalAccount',
+        header: 'Portal Access',
+        align: 'center',
+        width: '140px',
+        cell: (student) => {
+          if (student.user) {
+            return (
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                  student.user.isActive
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                    : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                }`}
+              >
+                <ShieldCheck className="w-3 h-3" />
+                {student.user.isActive ? 'Active' : 'Disabled'}
+              </span>
+            );
+          }
+          return canManage ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenProvision(student);
+              }}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-flame/15 text-flame hover:bg-flame/25 border border-flame/30 transition-colors"
+              title="Create student portal login credentials"
+            >
+              <Plus className="w-3 h-3" />
+              <span>Create Login</span>
+            </button>
+          ) : (
+            <span className="text-xs text-champagne/40 italic">No Login</span>
+          );
+        },
       },
       {
         id: 'actions',
@@ -606,6 +653,22 @@ export const StudentsPage: FC = () => {
             </p>
           </div>
         }
+      />
+
+      {/* Provision Student Portal Account Modal */}
+      <ProvisionAccountModal
+        isOpen={isProvisionOpen}
+        onClose={() => {
+          setIsProvisionOpen(false);
+          setStudentToProvision(null);
+        }}
+        student={studentToProvision}
+        onSuccess={() => {
+          setSuccessMessage(
+            `Portal account provisioned successfully for ${studentToProvision?.firstName} ${studentToProvision?.lastName}.`,
+          );
+          refetch();
+        }}
       />
     </div>
   );

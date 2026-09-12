@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type FC, type FormEvent, type ChangeEvent } from 'react';
-import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
@@ -27,6 +27,8 @@ interface FormDataState {
   gender: string;
   dateOfBirth: string;
   address: string;
+  createPortalAccount: boolean;
+  portalPassword: string;
 }
 
 const initialFormData: FormDataState = {
@@ -41,6 +43,8 @@ const initialFormData: FormDataState = {
   gender: '',
   dateOfBirth: '',
   address: '',
+  createPortalAccount: false,
+  portalPassword: '',
 };
 
 const formatDateForInput = (val?: string | null): string => {
@@ -92,6 +96,7 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
   const isSubmitting = createStudentMutation.isPending || updateStudentMutation.isPending;
 
   const [formData, setFormData] = useState<FormDataState>(initialFormData);
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -118,6 +123,8 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
           gender: student.gender || '',
           dateOfBirth: formatDateForInput(student.dateOfBirth),
           address: student.address || '',
+          createPortalAccount: false,
+          portalPassword: '',
         });
       } else {
         setFormData({
@@ -125,6 +132,7 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
           programId: '',
         });
       }
+      setShowPassword(false);
       setFieldErrors({});
       setConflictError(null);
       setGeneralError(null);
@@ -135,8 +143,12 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
   }, [isOpen, student]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
 
     // Clear field-specific error as user types
     if (fieldErrors[name]) {
@@ -176,6 +188,13 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
     }
     if (!formData.programId) {
       errors.programId = 'Degree program is required';
+    }
+    if (!isEditMode && formData.createPortalAccount) {
+      if (!formData.portalPassword) {
+        errors.portalPassword = 'Initial password is required for portal access';
+      } else if (formData.portalPassword.length < 6) {
+        errors.portalPassword = 'Password must be at least 6 characters';
+      }
     }
 
     if (Object.keys(errors).length > 0) {
@@ -220,6 +239,8 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
             ? new Date(formData.dateOfBirth).toISOString()
             : undefined,
           address: formData.address.trim() || undefined,
+          createPortalAccount: formData.createPortalAccount,
+          portalPassword: formData.createPortalAccount ? formData.portalPassword : undefined,
         });
         onSuccess?.(created);
         onClose();
@@ -474,6 +495,62 @@ export const StudentFormModal: FC<StudentFormModalProps> = ({
             disabled={isSubmitting}
           />
         </div>
+
+        {/* Portal Login Account Provisioning (Create mode only) */}
+        {!isEditMode && (
+          <div className="p-4 rounded-xl bg-canvas-surface/60 border border-maroon/60 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <label className="text-sm font-semibold text-champagne flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  name="createPortalAccount"
+                  checked={formData.createPortalAccount}
+                  onChange={handleChange}
+                  className="w-4 h-4 mt-0.5 rounded border-maroon/60 bg-maroon-dark text-flame focus:ring-flame"
+                />
+                <div>
+                  <div className="flex items-center gap-1.5 text-champagne">
+                    <ShieldCheck className="w-4 h-4 text-flame" />
+                    <span>Provision Student Portal Login Account</span>
+                  </div>
+                  <p className="text-xs text-champagne/60 font-normal mt-0.5">
+                    Creates login credentials with the student's email so they can access the student portal.
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            {formData.createPortalAccount && (
+              <div className="pt-2 border-t border-maroon/40 space-y-1">
+                <label className="block text-xs font-medium text-champagne">
+                  Initial Portal Password <span className="text-flame">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="portalPassword"
+                    value={formData.portalPassword}
+                    onChange={handleChange}
+                    placeholder="Enter student initial password (min 6 chars)"
+                    className={`w-full px-3.5 py-2 pr-10 rounded-lg bg-maroon-dark/60 border ${
+                      fieldErrors['portalPassword'] ? 'border-flame' : 'border-maroon/60'
+                    } text-champagne placeholder-champagne/40 focus:outline-none focus:ring-1 focus:ring-flame text-sm`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-champagne/60 hover:text-champagne transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {fieldErrors['portalPassword'] && (
+                  <p className="text-xs text-flame">{fieldErrors['portalPassword']}</p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </form>
     </Modal>
   );

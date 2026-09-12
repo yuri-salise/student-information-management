@@ -6,6 +6,7 @@ import { AppShell } from '../layouts/AppShell';
 import { LoginPage } from '../features/auth/LoginPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { StudentsPage } from '../features/students/StudentsPage';
+import { UsersPage } from '../features/users/UsersPage';
 import { ProgramsPage } from '../features/programs/ProgramsPage';
 import { CoursesPage } from '../features/courses/CoursesPage';
 import { TermsPage } from '../features/terms/TermsPage';
@@ -39,6 +40,15 @@ export const AppRouter: FC = () => {
             element={
               <RoleGuard allowedRoles={['ADMIN', 'REGISTRAR', 'INSTRUCTOR']}>
                 <StudentsPage />
+              </RoleGuard>
+            }
+          />
+
+          <Route
+            path="/users"
+            element={
+              <RoleGuard allowedRoles={['ADMIN', 'REGISTRAR']}>
+                <UsersPage />
               </RoleGuard>
             }
           />

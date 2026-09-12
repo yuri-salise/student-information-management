@@ -15,6 +15,7 @@ import {
   FileText,
   GraduationCap,
   X,
+  UserCheck,
 } from 'lucide-react';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 
@@ -36,6 +37,12 @@ export const NAV_ITEMS: NavItem[] = [
     href: '/students',
     icon: Users,
     allowedRoles: ['ADMIN', 'REGISTRAR', 'INSTRUCTOR'],
+  },
+  {
+    name: 'Users & Faculty',
+    href: '/users',
+    icon: UserCheck,
+    allowedRoles: ['ADMIN', 'REGISTRAR'],
   },
   {
     name: 'Programs',
