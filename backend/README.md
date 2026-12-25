@@ -112,7 +112,7 @@ pnpm test:watch
 pnpm test:cov
 ```
 
-Current test suite status: **8 test suites**, **45 passed**, covering authentication, bcrypt hashing, object-level isolation guards, duplicate enrollment guardrails, grading scale validation, and GPA computation.
+Current test suite status: **10 unit files with 72 tests** and **2 end-to-end files with 14 tests**, covering authentication, bcrypt hashing, object-level isolation guards, duplicate enrollment guardrails, grading scale validation, and GPA computation.
 
 ---
 

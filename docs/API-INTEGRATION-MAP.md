@@ -150,7 +150,7 @@ Every non-2xx response is intercepted and normalized by `AllExceptionsFilter`:
 
 | Endpoint | Method | Required Roles | Description | Target Frontend Screen |
 |---|---|---|---|---|
-| `/students` | `GET` | `ADMIN`, `REGISTRAR`, `INSTRUCTOR` | Search (`search`), Filter (`programId`, `status`, `yearLevel`), Sort (`sortBy`, `sortOrder`), Paginate (`page`, `limit`) | `StudentsPage.tsx` (Flagship Table) |
+| `/students` | `GET` | `ADMIN`, `REGISTRAR`, `INSTRUCTOR` | Search (`search`), Filter (`programId`, `status`, `yearLevel`, `portalLogin`), Sort (`sortBy`, `sortOrder`), Paginate (`page`, `limit`) | `StudentsPage.tsx` (Flagship Table) |
 | `/students/:id` | `GET` | `ADMIN`, `REGISTRAR`, `INSTRUCTOR`, `STUDENT` | Single student detail. **Guarded by `StudentIsolationGuard`** | `StudentDetailPage.tsx`, Student Profile |
 | `/students` | `POST` | `ADMIN`, `REGISTRAR` | Register new student | `StudentCreateModal.tsx` |
 | `/students/:id` | `PATCH` | `ADMIN`, `REGISTRAR` | Update student profile | `StudentEditModal.tsx` |
