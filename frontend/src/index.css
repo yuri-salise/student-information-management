@@ -172,6 +172,7 @@
   }
   .data-table.stack tbody td[data-label]::before {
     content: attr(data-label);
+    font-weight: 400;
     flex-shrink: 0;
     color: var(--muted);
     text-align: left;
