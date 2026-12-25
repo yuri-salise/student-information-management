@@ -172,6 +172,19 @@ describe('Access control by role (e2e)', () => {
     await get('registrar', '/enrollments?sortBy=nope').expect(400);
   });
 
+  it('shows every student once across pages, even when the sort value repeats', async () => {
+    const ids: string[] = [];
+    for (let page = 1, pages = 1; page <= pages; page++) {
+      const { body } = await get(
+        'registrar',
+        `/students?sortBy=yearLevel&limit=25&page=${page}`,
+      ).expect(200);
+      pages = body.meta.totalPages;
+      ids.push(...body.data.map((s: any) => s.id));
+    }
+    expect(new Set(ids).size).toBe(await prisma.student.count());
+  });
+
   it('stops a registrar changing an admin login through a student record', async () => {
     const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'admin@sims.edu' } });
     await request(app.getHttpServer())

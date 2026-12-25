@@ -19,6 +19,7 @@ export class StudentsService {
       programId,
       status,
       yearLevel,
+      portalLogin,
       sortBy = 'studentNumber',
       sortOrder = 'asc',
     } = query;
@@ -47,6 +48,10 @@ export class StudentsService {
       where.yearLevel = yearLevel;
     }
 
+    if (portalLogin) {
+      where.userId = portalLogin === 'yes' ? { not: null } : null;
+    }
+
     const validSortFields = [
       'studentNumber',
       'lastName',
@@ -63,7 +68,13 @@ export class StudentsService {
         where,
         skip,
         take: limit,
-        orderBy: { [orderByField]: sortOrder },
+        // Ties need a fixed order, or a row can show up on two pages
+        orderBy: [
+          { [orderByField]: sortOrder },
+          { lastName: 'asc' },
+          { firstName: 'asc' },
+          { id: 'asc' },
+        ],
         include: {
           program: {
             select: {

@@ -30,6 +30,20 @@ describe('StudentsService', () => {
   });
 
   describe('findAll', () => {
+    it.each([
+      ['yes', { not: null }],
+      ['no', null],
+    ] as const)('should filter by portalLogin=%s', async (portalLogin, userId) => {
+      mockPrisma.student.count.mockResolvedValue(0);
+      mockPrisma.student.findMany.mockResolvedValue([]);
+
+      await service.findAll({ portalLogin });
+
+      expect(mockPrisma.student.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ userId }) }),
+      );
+    });
+
     it('should return paginated students with metadata envelope', async () => {
       mockPrisma.student.count.mockResolvedValue(25);
       mockPrisma.student.findMany.mockResolvedValue([

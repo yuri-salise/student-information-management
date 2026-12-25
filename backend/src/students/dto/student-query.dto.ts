@@ -24,4 +24,12 @@ export class StudentQueryDto extends PaginationQueryDto {
   @Min(1)
   @Max(5)
   yearLevel?: number;
+
+  @ApiPropertyOptional({
+    description: 'Only students with a portal login, or only students without one',
+    enum: ['yes', 'no'],
+  })
+  @IsOptional()
+  @IsIn(['yes', 'no'])
+  portalLogin?: 'yes' | 'no';
 }

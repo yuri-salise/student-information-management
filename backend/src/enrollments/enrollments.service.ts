@@ -65,7 +65,7 @@ export class EnrollmentsService {
         where,
         skip,
         take: limit,
-        orderBy: { [sortBy]: sortOrder },
+        orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }],
         include: {
           student: {
             select: {

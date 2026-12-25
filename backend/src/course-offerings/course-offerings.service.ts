@@ -42,7 +42,11 @@ export class CourseOfferingsService {
         where,
         skip,
         take: limit,
-        orderBy: { [sortBy]: sortOrder },
+        orderBy: [
+          sortBy === 'course' ? { course: { code: sortOrder } } : { [sortBy]: sortOrder },
+          { section: 'asc' },
+          { id: 'asc' },
+        ],
         include: {
           course: true,
           term: true,

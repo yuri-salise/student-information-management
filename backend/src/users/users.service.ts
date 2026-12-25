@@ -106,7 +106,13 @@ export class UsersService {
         where,
         skip,
         take: limit,
-        orderBy: { [orderByField]: sortOrder },
+        // Ties need a fixed order, or a row can show up on two pages
+        orderBy: [
+          { [orderByField]: sortOrder },
+          { lastName: 'asc' },
+          { firstName: 'asc' },
+          { id: 'asc' },
+        ],
         include: {
           student: {
             select: {
