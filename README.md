@@ -140,7 +140,7 @@ Start the dedicated PostgreSQL 17 Docker container on port `5433`:
 docker run -d \
   --name sims-postgres \
   -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_PASSWORD=<choose-a-password> \
   -e POSTGRES_DB=sims_db \
   -p 5433:5432 \
   postgres:17-alpine
@@ -153,12 +153,12 @@ docker run -d \
 Configure environment variables and run database migrations & seeding:
 
 ```bash
-# Setup backend environment (configured for localhost:5433)
 cd backend
 cp .env.example .env
+# Edit .env: set your database password and a JWT_SECRET. Nothing starts without them.
 
-# Run Prisma migrations and seed realistic academic data
-npx prisma migrate deploy
+# Create the tables, then load fictional demo data (this deletes existing rows)
+npx prisma db push
 npx prisma db seed
 
 # Return to root

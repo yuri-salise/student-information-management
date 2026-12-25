@@ -2,17 +2,14 @@ import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
+import { requireEnv } from '../config/env.js';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private pool: pg.Pool;
 
   constructor() {
-    const connectionString =
-      process.env.DATABASE_URL ||
-      'postgresql://postgres:341648@localhost:5433/sims_db?schema=public';
-
-    const pool = new pg.Pool({ connectionString });
+    const pool = new pg.Pool({ connectionString: requireEnv('DATABASE_URL') });
     const adapter = new PrismaPg(pool);
 
     super({ adapter });

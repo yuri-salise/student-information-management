@@ -2,12 +2,9 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 import * as bcrypt from 'bcrypt';
+import { requireSeedDatabaseUrl } from '../src/config/env.js';
 
-const connectionString =
-  process.env.DATABASE_URL ||
-  'postgresql://postgres:341648@localhost:5433/sims_db?schema=public';
-
-const pool = new pg.Pool({ connectionString });
+const pool = new pg.Pool({ connectionString: requireSeedDatabaseUrl() });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
