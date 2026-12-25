@@ -51,4 +51,12 @@ describe('StudentIsolationGuard', () => {
     );
     expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
   });
+
+  it('refuses a STUDENT account that has no linked student profile', () => {
+    const context = createMockContext(
+      { id: 'user-1', role: 'STUDENT', student: null },
+      { studentId: 'student-123' },
+    );
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+  });
 });

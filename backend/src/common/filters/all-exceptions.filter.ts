@@ -51,6 +51,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       } else if (code === 'P2003' || errMessage.includes('Foreign key constraint failed')) {
         status = HttpStatus.BAD_REQUEST;
         message = 'Invalid reference: Related record does not exist or cannot be deleted.';
+      } else if (exception.name === 'PrismaClientValidationError') {
+        this.logger.warn(`Rejected query: ${errMessage.trim().split('\n').pop()}`);
+        status = HttpStatus.BAD_REQUEST;
+        message = 'The request has a filter or sort field that does not exist.';
       } else {
         this.logger.error(`Unexpected exception: ${exception.message}`, exception.stack);
         status = HttpStatus.INTERNAL_SERVER_ERROR;

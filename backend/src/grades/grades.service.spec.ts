@@ -124,4 +124,69 @@ describe('GradesService', () => {
       ).rejects.toThrow(ConflictException);
     });
   });
+
+  it('refuses to grade a dropped enrollment', async () => {
+    mockPrisma.enrollment.findUnique.mockResolvedValue({
+      id: 'enr-1',
+      status: 'DROPPED',
+      courseOffering: { instructorId: 'instr-smith' },
+      grade: null,
+    });
+    await expect(
+      service.create({ enrollmentId: 'enr-1', numericGrade: 1.5 }, { id: 'admin-1', role: 'ADMIN' }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('refuses remarks that contradict the grade', async () => {
+    mockPrisma.enrollment.findUnique.mockResolvedValue({
+      id: 'enr-1',
+      courseOffering: { instructorId: 'instr-smith' },
+      grade: null,
+    });
+    await expect(
+      service.create(
+        { enrollmentId: 'enr-1', numericGrade: 5, remarks: 'Passed' },
+        { id: 'admin-1', role: 'ADMIN' },
+      ),
+    ).rejects.toThrow(/cannot be recorded as Passed/);
+  });
+
+  describe('update', () => {
+    const smith = { id: 'instr-smith', role: 'INSTRUCTOR' };
+    const failed = {
+      id: 'g1',
+      numericGrade: 5,
+      letterGrade: 'F',
+      remarks: 'Failed',
+      enrollment: { courseOffering: { instructorId: 'instr-smith' } },
+    };
+
+    it('derives the letter and remarks again when the number changes', async () => {
+      mockPrisma.grade.findUnique.mockResolvedValue(failed);
+      await service.update('g1', { numericGrade: 1.5 }, smith);
+      expect(mockPrisma.grade.update.mock.calls[0][0].data).toMatchObject({
+        numericGrade: 1.5,
+        letterGrade: 'A-',
+        remarks: 'Passed',
+      });
+    });
+
+    it('stops an instructor reading or changing a grade in another section', async () => {
+      mockPrisma.grade.findUnique.mockResolvedValue(failed);
+      const other = { id: 'instr-other', role: 'INSTRUCTOR' };
+      await expect(service.findById('g1', other)).rejects.toThrow(ForbiddenException);
+      await expect(service.update('g1', { numericGrade: 1 }, other)).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+  });
+
+  it('keeps the instructor filter when a term filter is added', async () => {
+    mockPrisma.grade.count.mockResolvedValue(0);
+    mockPrisma.grade.findMany.mockResolvedValue([]);
+    await service.findAll({ termId: 'term-1' }, { id: 'instr-smith', role: 'INSTRUCTOR' });
+    expect(mockPrisma.grade.findMany.mock.calls[0][0].where).toEqual({
+      enrollment: { courseOffering: { instructorId: 'instr-smith', termId: 'term-1' } },
+    });
+  });
 });

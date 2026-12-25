@@ -208,7 +208,7 @@ Every non-2xx response is intercepted and normalized by `AllExceptionsFilter`:
 
 | Endpoint | Method | Required Roles | Description | Target Frontend Screen |
 |---|---|---|---|---|
-| `/students/:studentId/academic-record` | `GET` | `ADMIN`, `REGISTRAR`, `INSTRUCTOR`, `STUDENT` | Aggregated transcript by term with Term GPA, Cumulative GPA, units earned, and honors standing. **Object-level guarded via `StudentIsolationGuard` (403)** | `AcademicRecordPage.tsx` / Printable Transcript |
+| `/students/:studentId/academic-record` | `GET` | `ADMIN`, `REGISTRAR`, `STUDENT` | Aggregated transcript by term with Term GPA, Cumulative GPA, units earned, and honors standing. **Object-level guarded via `StudentIsolationGuard` (403)** | `AcademicRecordPage.tsx` / Printable Transcript |
 
 #### Aggregate Response Schema:
 ```json

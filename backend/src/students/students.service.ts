@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../database/prisma.service.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
@@ -129,7 +129,20 @@ export class StudentsService {
     return student;
   }
 
+  /** Name and email edits are copied to the linked login, so it must be a student login. */
+  private async assertStudentLogin(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (user?.role !== 'STUDENT') {
+      throw new BadRequestException('Only a student login can be linked to a student record.');
+    }
+  }
+
   async create(dto: CreateStudentDto) {
+    if (dto.userId) await this.assertStudentLogin(dto.userId);
+    if (dto.createPortalAccount && !dto.portalPassword) {
+      throw new BadRequestException('Set an initial password for the portal account.');
+    }
+
     // 1. Verify program exists
     const program = await this.prisma.program.findUnique({
       where: { id: dto.programId },
@@ -167,8 +180,7 @@ export class StudentsService {
           `A user account with email "${dto.email}" already exists.`,
         );
       }
-      const rawPassword = dto.portalPassword || 'ChangeMe123!';
-      const passwordHash = await bcrypt.hash(rawPassword, 10);
+      const passwordHash = await bcrypt.hash(dto.portalPassword!, 10);
       const user = await this.prisma.user.create({
         data: {
           email: normalizedEmail,
@@ -271,6 +283,7 @@ export class StudentsService {
 
   async update(id: string, dto: UpdateStudentDto) {
     const student = await this.findById(id);
+    if (dto.userId) await this.assertStudentLogin(dto.userId);
 
     if (dto.programId) {
       const program = await this.prisma.program.findUnique({

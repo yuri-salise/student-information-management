@@ -20,7 +20,8 @@ export class StudentIsolationGuard implements CanActivate {
       const studentProfileId = user.student?.id;
       const targetStudentId = request.params.studentId || request.params.id;
 
-      if (targetStudentId && studentProfileId && targetStudentId !== studentProfileId) {
+      // An account with no linked profile owns no records, so it is refused too.
+      if (!studentProfileId || targetStudentId !== studentProfileId) {
         throw new ForbiddenException(
           'Object-level access violation: You cannot access or modify records of another student.',
         );

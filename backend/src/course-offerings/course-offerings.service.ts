@@ -57,7 +57,7 @@ export class CourseOfferingsService {
           },
           enrollments: {
             where: { status: { not: 'DROPPED' } },
-            select: { id: true },
+            select: { grade: { select: { id: true } } },
           },
         },
       }),
@@ -65,10 +65,11 @@ export class CourseOfferingsService {
 
     const data = offerings.map((item) => {
       const enrolledCount = item.enrollments.length;
-      const { enrollments: _enrollments, ...rest } = item;
+      const { enrollments, ...rest } = item;
       return {
         ...rest,
         enrolledCount,
+        gradedCount: enrollments.filter((e) => e.grade).length,
         availableSeats: Math.max(0, item.capacity - enrolledCount),
         isFull: enrolledCount >= item.capacity,
       };
@@ -89,7 +90,37 @@ export class CourseOfferingsService {
     };
   }
 
-  async findById(id: string) {
+  async findById(id: string, currentUser: any) {
+    const offering = await this.loadOffering(id);
+    return { ...offering, enrollments: this.visibleRoster(offering, currentUser) };
+  }
+
+  /** Rosters carry names, emails and grades, so anyone not listed here gets none. */
+  private visibleRoster<T extends { studentId: string }>(
+    offering: { instructorId: string | null; enrollments: T[] },
+    currentUser: any,
+  ): T[] {
+    switch (currentUser?.role) {
+      case 'ADMIN':
+      case 'REGISTRAR':
+        return offering.enrollments;
+      case 'INSTRUCTOR':
+        return offering.instructorId === currentUser.id ? offering.enrollments : [];
+      case 'STUDENT':
+        return offering.enrollments.filter((e) => e.studentId === currentUser.student?.id);
+      default:
+        return [];
+    }
+  }
+
+  private async assertInstructor(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (user?.role !== 'INSTRUCTOR') {
+      throw new NotFoundException(`Instructor with ID "${id}" does not exist.`);
+    }
+  }
+
+  private async loadOffering(id: string) {
     const offering = await this.prisma.courseOffering.findUnique({
       where: { id },
       include: {
@@ -150,14 +181,7 @@ export class CourseOfferingsService {
       throw new NotFoundException(`Academic term with ID "${dto.termId}" does not exist.`);
     }
 
-    if (dto.instructorId) {
-      const instructor = await this.prisma.user.findUnique({
-        where: { id: dto.instructorId },
-      });
-      if (!instructor) {
-        throw new NotFoundException(`Instructor with ID "${dto.instructorId}" does not exist.`);
-      }
-    }
+    if (dto.instructorId) await this.assertInstructor(dto.instructorId);
 
     const existingOffering = await this.prisma.courseOffering.findFirst({
       where: {
@@ -199,7 +223,7 @@ export class CourseOfferingsService {
   }
 
   async update(id: string, dto: UpdateCourseOfferingDto) {
-    const offering = await this.findById(id);
+    const offering = await this.loadOffering(id);
 
     const targetCourseId = dto.courseId ?? offering.courseId;
     const targetTermId = dto.termId ?? offering.termId;
@@ -235,14 +259,7 @@ export class CourseOfferingsService {
       }
     }
 
-    if (dto.instructorId) {
-      const instructor = await this.prisma.user.findUnique({
-        where: { id: dto.instructorId },
-      });
-      if (!instructor) {
-        throw new NotFoundException(`Instructor with ID "${dto.instructorId}" does not exist.`);
-      }
-    }
+    if (dto.instructorId) await this.assertInstructor(dto.instructorId);
 
     return this.prisma.courseOffering.update({
       where: { id },
@@ -272,7 +289,7 @@ export class CourseOfferingsService {
   }
 
   async delete(id: string) {
-    await this.findById(id);
+    await this.loadOffering(id);
 
     const enrollmentsCount = await this.prisma.enrollment.count({
       where: { courseOfferingId: id },

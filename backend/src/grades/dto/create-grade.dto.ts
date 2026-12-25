@@ -18,13 +18,13 @@ export class CreateGradeDto {
 
   @ApiProperty({
     example: 1.5,
-    description: 'Numeric grade (1.0 to 5.0 Philippine collegiate scale, or 50-100 percentage)',
+    description: 'Numeric grade (1.0 highest, 3.0 passing, 5.0 failed)',
   })
   @IsNotEmpty({ message: 'Numeric grade is required' })
   @Type(() => Number)
   @IsNumber({}, { message: 'Numeric grade must be a number' })
   @Min(1.0, { message: 'Numeric grade minimum is 1.0' })
-  @Max(100.0, { message: 'Numeric grade maximum is 100.0' })
+  @Max(5.0, { message: 'Numeric grade maximum is 5.0' })
   numericGrade: number;
 
   @ApiPropertyOptional({ example: 'A-', description: 'Optional letter grade equivalent' })

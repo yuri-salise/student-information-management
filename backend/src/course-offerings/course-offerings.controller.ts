@@ -22,6 +22,7 @@ import { CreateCourseOfferingDto } from './dto/create-course-offering.dto.js';
 import { UpdateCourseOfferingDto } from './dto/update-course-offering.dto.js';
 import { CourseOfferingQueryDto } from './dto/course-offering-query.dto.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 @ApiTags('Course Offerings')
 @ApiBearerAuth('JWT-auth')
@@ -43,8 +44,8 @@ export class CourseOfferingsController {
   @ApiParam({ name: 'id', description: 'Course offering UUID' })
   @ApiResponse({ status: 200, description: 'Course offering found.' })
   @ApiResponse({ status: 404, description: 'Course offering not found.' })
-  findById(@Param('id') id: string) {
-    return this.courseOfferingsService.findById(id);
+  findById(@Param('id') id: string, @CurrentUser() currentUser: any) {
+    return this.courseOfferingsService.findById(id, currentUser);
   }
 
   @Post()

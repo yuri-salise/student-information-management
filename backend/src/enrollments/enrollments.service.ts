@@ -54,6 +54,11 @@ export class EnrollmentsService {
       where.courseOffering = { termId };
     }
 
+    // Instructors see enrollments, which include grades, for their own sections only
+    if (currentUser.role === 'INSTRUCTOR') {
+      where.courseOffering = { ...where.courseOffering, instructorId: currentUser.id };
+    }
+
     const [total, data] = await Promise.all([
       this.prisma.enrollment.count({ where }),
       this.prisma.enrollment.findMany({
@@ -150,6 +155,12 @@ export class EnrollmentsService {
         'Object-level access violation: You cannot access enrollments of another student.',
       );
     }
+    if (
+      currentUser.role === 'INSTRUCTOR' &&
+      enrollment.courseOffering.instructorId !== currentUser.id
+    ) {
+      throw new ForbiddenException('Instructors may only view enrollments in their own sections.');
+    }
 
     return enrollment;
   }
@@ -190,6 +201,12 @@ export class EnrollmentsService {
       );
     }
 
+    if (currentUser.role === 'STUDENT' && !offering.term.isCurrent) {
+      throw new ConflictException(
+        `"${offering.course.code} - ${offering.section}" is not in the current term. Ask the registrar to enroll you.`,
+      );
+    }
+
     // 4. INVARIANT: Duplicate Enrollment Prevention
     const existingEnrollment = await this.prisma.enrollment.findUnique({
       where: {
@@ -211,15 +228,6 @@ export class EnrollmentsService {
           `Student "${student.studentNumber}" has already completed course offering "${offering.course.code} - ${offering.section}".`,
         );
       }
-      // Re-enroll if previously dropped
-      return this.prisma.enrollment.update({
-        where: { id: existingEnrollment.id },
-        data: { status: 'ENROLLED', enrolledAt: new Date() },
-        include: {
-          courseOffering: { include: { course: true, term: true } },
-          student: true,
-        },
-      });
     }
 
     // 5. INVARIANT: Capacity validation
@@ -234,6 +242,18 @@ export class EnrollmentsService {
       throw new ConflictException(
         `Course offering "${offering.course.code} - ${offering.section}" has reached its maximum capacity of ${offering.capacity} students.`,
       );
+    }
+
+    // Re-enroll if previously dropped
+    if (existingEnrollment) {
+      return this.prisma.enrollment.update({
+        where: { id: existingEnrollment.id },
+        data: { status: 'ENROLLED', enrolledAt: new Date() },
+        include: {
+          courseOffering: { include: { course: true, term: true } },
+          student: true,
+        },
+      });
     }
 
     return this.prisma.enrollment.create({
@@ -293,92 +313,7 @@ export class EnrollmentsService {
 
     for (const pair of pairs) {
       try {
-        const student = await this.prisma.student.findUnique({
-          where: { id: pair.studentId },
-        });
-        if (!student) {
-          errors.push(`Student with ID "${pair.studentId}" does not exist.`);
-          continue;
-        }
-        if (student.status !== 'ACTIVE') {
-          errors.push(`Student ${student.studentNumber} is ${student.status} and cannot be enrolled.`);
-          continue;
-        }
-
-        const offering = await this.prisma.courseOffering.findUnique({
-          where: { id: pair.courseOfferingId },
-          include: { course: true, term: true },
-        });
-        if (!offering) {
-          errors.push(`Course offering "${pair.courseOfferingId}" does not exist.`);
-          continue;
-        }
-
-        // Duplicate check
-        const existingEnrollment = await this.prisma.enrollment.findUnique({
-          where: {
-            studentId_courseOfferingId: {
-              studentId: pair.studentId,
-              courseOfferingId: pair.courseOfferingId,
-            },
-          },
-        });
-
-        if (existingEnrollment) {
-          if (existingEnrollment.status === 'ENROLLED') {
-            errors.push(
-              `Student ${student.studentNumber} is already enrolled in ${offering.course.code} - ${offering.section}.`,
-            );
-            continue;
-          }
-          if (existingEnrollment.status === 'COMPLETED') {
-            errors.push(
-              `Student ${student.studentNumber} has already completed ${offering.course.code} - ${offering.section}.`,
-            );
-            continue;
-          }
-          // Re-enroll if previously dropped
-          const updated = await this.prisma.enrollment.update({
-            where: { id: existingEnrollment.id },
-            data: { status: 'ENROLLED', enrolledAt: new Date() },
-            include: {
-              courseOffering: { include: { course: true, term: true } },
-              student: true,
-            },
-          });
-          enrollments.push(updated);
-          continue;
-        }
-
-        // Capacity check
-        const activeCount = await this.prisma.enrollment.count({
-          where: {
-            courseOfferingId: pair.courseOfferingId,
-            status: { not: 'DROPPED' },
-          },
-        });
-
-        if (activeCount >= offering.capacity) {
-          errors.push(
-            `Offering ${offering.course.code} - ${offering.section} is at full capacity (${offering.capacity}/${offering.capacity}).`,
-          );
-          continue;
-        }
-
-        const created = await this.prisma.enrollment.create({
-          data: {
-            studentId: pair.studentId,
-            courseOfferingId: pair.courseOfferingId,
-            status: 'ENROLLED',
-          },
-          include: {
-            student: true,
-            courseOffering: {
-              include: { course: true, term: true },
-            },
-          },
-        });
-        enrollments.push(created);
+        enrollments.push(await this.create(pair, currentUser));
       } catch (err: any) {
         errors.push(err.message || `Failed to enroll student ${pair.studentId}`);
       }
@@ -406,6 +341,10 @@ export class EnrollmentsService {
       }
       if (enrollment.studentId !== currentUser.student?.id) {
         throw new ForbiddenException('Students can only drop their own course enrollments.');
+      }
+      // Dropping a finished course would remove its grade from the average
+      if (enrollment.status !== 'ENROLLED' || enrollment.grade) {
+        throw new ConflictException('Only a course in progress can be dropped.');
       }
     }
 

@@ -74,6 +74,38 @@ describe('EnrollmentsService', () => {
       ).rejects.toThrow(ConflictException);
     });
 
+    it('checks capacity again when a dropped student re-enrolls', async () => {
+      mockPrisma.student.findUnique.mockResolvedValue({ id: 'student-1', status: 'ACTIVE' });
+      mockPrisma.courseOffering.findUnique.mockResolvedValue({
+        id: 'offering-1',
+        capacity: 30,
+        course: { code: 'CS101' },
+        section: 'CS-1A',
+      });
+      mockPrisma.enrollment.findUnique.mockResolvedValue({ id: 'enr-1', status: 'DROPPED' });
+      mockPrisma.enrollment.count.mockResolvedValue(30);
+
+      await expect(
+        service.create({ studentId: 'student-1', courseOfferingId: 'offering-1' }, adminUser),
+      ).rejects.toThrow(ConflictException);
+      expect(mockPrisma.enrollment.update).not.toHaveBeenCalled();
+    });
+
+    it('stops a student enrolling in a term that is not current', async () => {
+      mockPrisma.student.findUnique.mockResolvedValue({ id: 'student-1', status: 'ACTIVE' });
+      mockPrisma.courseOffering.findUnique.mockResolvedValue({
+        id: 'offering-1',
+        capacity: 30,
+        course: { code: 'CS101' },
+        section: 'CS-1A',
+        term: { isCurrent: false },
+      });
+
+      await expect(
+        service.create({ studentId: 'student-1', courseOfferingId: 'offering-1' }, studentUser),
+      ).rejects.toThrow(/current term/);
+    });
+
     it('OBJECT-LEVEL: should prevent student user from enrolling another student ID', async () => {
       await expect(
         service.create(
@@ -94,6 +126,7 @@ describe('EnrollmentsService', () => {
         capacity: 40,
         course: { code: 'CS101' },
         section: 'CS-1A',
+        term: { isCurrent: true },
       });
       mockPrisma.enrollment.findUnique.mockResolvedValue(null);
       mockPrisma.enrollment.count.mockResolvedValue(12);
@@ -134,6 +167,20 @@ describe('EnrollmentsService', () => {
       await expect(
         service.update('enr-2', { status: 'DROPPED' }, studentUser),
       ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('stops a student dropping a course that already has a grade', async () => {
+      mockPrisma.enrollment.findUnique.mockResolvedValue({
+        id: 'enr-1',
+        studentId: 'student-1',
+        status: 'COMPLETED',
+        grade: { numericGrade: 5.0 },
+      });
+
+      await expect(service.update('enr-1', { status: 'DROPPED' }, studentUser)).rejects.toThrow(
+        ConflictException,
+      );
+      expect(mockPrisma.enrollment.update).not.toHaveBeenCalled();
     });
 
     it('should allow student to drop their own enrollment', async () => {
@@ -180,6 +227,7 @@ describe('EnrollmentsService', () => {
         capacity: 40,
         course: { code: where.id === 'off-1' ? 'CS101' : 'MATH101' },
         section: 'Sec-A',
+        term: { isCurrent: true },
       }));
       mockPrisma.enrollment.findUnique.mockResolvedValue(null);
       mockPrisma.enrollment.count.mockResolvedValue(10);

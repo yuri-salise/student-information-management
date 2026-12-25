@@ -234,4 +234,20 @@ describe('StudentsService', () => {
       expect(mockPrisma.student.delete).toHaveBeenCalledWith({ where: { id: 's1' } });
     });
   });
+
+  it('only links a student login, so a registrar cannot reach a staff account', async () => {
+    mockPrisma.student.findUnique.mockResolvedValue({ id: 's1', studentNumber: '2024-00001' });
+    mockPrisma.user.findUnique = vi.fn().mockResolvedValue({ id: 'admin-1', role: 'ADMIN' });
+
+    await expect(
+      service.update('s1', { userId: 'admin-1', email: 'new@example.test' }),
+    ).rejects.toThrow(/Only a student login/);
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it('asks for a portal password instead of using a default one', async () => {
+    await expect(
+      service.create({ createPortalAccount: true, programId: 'p1' } as any),
+    ).rejects.toThrow(/initial password/);
+  });
 });
