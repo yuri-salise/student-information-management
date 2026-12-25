@@ -74,7 +74,7 @@ A full-stack, enterprise-grade academic administration platform engineered as a 
 
 ## Seeded Demo Credentials
 
-The database comes pre-seeded with 4 distinct roles, **160 students**, **40 courses**, **4 academic terms**, **86 offerings**, **1,298 enrollments**, and **1,117 grades**, all fictional. The login screen features a **One-Click Demo Account Picker** for instant testing and evaluation:
+The database comes pre-seeded with 4 distinct roles, **160 students**, **40 courses**, **4 academic terms**, **86 offerings**, **1,266 enrollments**, and **1,062 grades**, all fictional. The login screen features a **One-Click Demo Account Picker** for instant testing and evaluation:
 
 | Role | Email | Password | Scope & Responsibilities |
 |---|---|---|---|

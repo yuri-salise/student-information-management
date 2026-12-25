@@ -306,13 +306,19 @@ async function main() {
   const labs = ['Comp Lab 1', 'Comp Lab 2', 'Comp Lab 3', 'Networking Lab'];
   const rooms = ['Room 101', 'Room 102', 'Room 201', 'Room 202', 'Room 301'];
 
-  const load = new Map<string, number>(); // sections per teacher per term, so slots never clash
+  // Term, slot and whoever or whatever is taken then: a teacher, a room, or a college's students
+  const booked = new Set<string>();
   const newOffering = (course: (typeof courses)[number], termId: string, n: number) => {
     const [, subject, level] = course.code.match(/^([A-Z]+)(\d)/)!;
     const pool = teachers[course.department];
     const instructorId = pool[n % pool.length];
-    const slot = load.get(termId + instructorId) ?? 0;
-    load.set(termId + instructorId, slot + 1);
+    const isFree = (slot: string, ...who: string[]) => who.every((w) => !booked.has(`${termId} ${slot} ${w}`));
+    const schedule =
+      slots.find((slot) => isFree(slot, instructorId, course.department)) ??
+      slots.find((slot) => isFree(slot, instructorId))!;
+    const places = course.department === CCS ? labs : rooms;
+    const room = places.map((_, i) => places[(n + i) % places.length]).find((r) => isFree(schedule, r))!;
+    for (const who of [instructorId, course.department, room]) booked.add(`${termId} ${schedule} ${who}`);
     return {
       id: randomUUID(),
       courseId: course.id,
@@ -320,8 +326,8 @@ async function main() {
       section: `${sectionPrefix[subject]}-${level}${n % 3 === 1 ? 'B' : 'A'}`,
       instructorId: instructorId as string | null,
       capacity: 40,
-      schedule: slots[slot % slots.length],
-      room: (course.department === CCS ? labs[n % labs.length] : rooms[n % rooms.length]) as string | null,
+      schedule,
+      room: room as string | null,
     };
   };
   const offer = (term: { id: string }, keep: (code: string, i: number) => boolean) =>
@@ -355,26 +361,44 @@ async function main() {
     submittedAt: Date;
   }[] = [];
 
-  // Nobody retakes a course, and nobody takes one above their year
+  // Nobody retakes a course, takes one above their year, or sits in two classes at once
   const taken = new Map<string, Set<string>>(students.map((s) => [s.id, new Set()]));
   const enrollAll = (sections: Offering[], start: Date, yearsAgo: number) => {
     const byStudent = new Map<string, string[]>();
+    const size = new Map<string, number>();
     for (const student of students) {
       const year = student.yearLevel - yearsAgo;
       if (year < 1 || (yearsAgo === 0 && student.status !== 'ACTIVE')) continue;
       const done = taken.get(student.id)!;
       const college = programById.get(student.programId)!.department;
       const open = shuffle(sections)
-        .map((o) => ({ id: o.id, course: courseById.get(o.courseId)! }))
+        .map((o) => ({ id: o.id, schedule: o.schedule, course: courseById.get(o.courseId)! }))
         .map((o) => ({ ...o, level: Number(o.course.code.match(/\d/)![0]) }))
         .filter((o) => !done.has(o.course.id) && o.level <= year);
-      const general = open.filter((o) => o.course.code.startsWith('GE')).slice(0, 2);
-      const major = open
-        .filter((o) => o.course.department === college && !general.includes(o))
-        .sort((a, b) => b.level - a.level)
-        .slice(0, 4);
-      const chosen = [...major, ...general].slice(0, 5);
-      chosen.forEach((o) => done.add(o.course.id));
+      const busy = new Set<string>();
+      const fit = (options: typeof open, most: number) => {
+        const picked: typeof open = [];
+        for (const o of options) {
+          if (picked.length === most || busy.has(o.schedule)) continue;
+          busy.add(o.schedule);
+          picked.push(o);
+        }
+        return picked;
+      };
+      const isGeneral = (o: (typeof open)[number]) => o.course.code.startsWith('GE');
+      const major = fit(
+        open.filter((o) => o.course.department === college && !isGeneral(o)).sort((a, b) => b.level - a.level),
+        4,
+      );
+      const chosen = [...major, ...fit(
+          // The emptiest section first, so the general courses fill evenly
+          open.filter(isGeneral).sort((a, b) => (size.get(a.id) ?? 0) - (size.get(b.id) ?? 0)),
+          Math.min(2, 5 - major.length),
+        )];
+      for (const o of chosen) {
+        done.add(o.course.id);
+        size.set(o.id, (size.get(o.id) ?? 0) + 1);
+      }
       byStudent.set(student.id, chosen.map((o) => o.id));
     }
     const created = [...byStudent].flatMap(([studentId, ids], i) =>
