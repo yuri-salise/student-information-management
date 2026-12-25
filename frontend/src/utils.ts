@@ -19,16 +19,20 @@ export const fullName = (p?: { firstName?: string; lastName?: string } | null) =
 export const userName = (user: User | null) =>
   fullName(user?.student?.firstName ? user.student : user) || user?.email || '';
 
-/** Dates from the API are calendar days at midnight UTC, so they are shown in UTC. */
-export const formatDay = (iso?: string | null) =>
+/** A calendar day, such as a birthday. The API stores it as midnight UTC, so it is shown in UTC. */
+export const formatDay = (iso?: string | null, timeZone: string | undefined = 'UTC') =>
   iso
     ? new Date(iso).toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
-        timeZone: 'UTC',
+        timeZone,
       })
     : 'Not set';
+
+/** The day something happened, where the reader is. */
+export const formatMoment = (iso: string) =>
+  formatDay(iso, Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 export const count = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('en')} ${n === 1 ? one : many}`;

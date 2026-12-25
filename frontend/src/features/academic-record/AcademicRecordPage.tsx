@@ -2,7 +2,7 @@ import type { FC, ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Notice, PageHeader, StatusBadge } from '../../components/ui';
-import { formatDay, gradeText } from '../../utils';
+import { formatMoment, gradeText } from '../../utils';
 import { StudentSearchSelect } from '../students/StudentSearchSelect';
 import { useAcademicRecord } from './useAcademicRecord';
 import {
@@ -69,8 +69,10 @@ const Term: FC<{ term: AcademicRecordTerm }> = ({ term }) => (
           {term.courses.map((c) => (
             <tr key={`${c.courseCode} ${c.section}`} className="border-t border-line">
               <td className="cell-title">
-                <span className="inline-block w-20 text-muted">{c.courseCode}</span>
-                <span className="font-medium">{c.courseTitle}</span>
+                <div className="flex gap-3">
+                  <span className="w-17 shrink-0 text-muted">{c.courseCode}</span>
+                  <span className="font-medium">{c.courseTitle}</span>
+                </div>
               </td>
               <td data-label="Section">{c.section}</td>
               <td data-label="Units" className="text-right tabular-nums">
@@ -119,7 +121,7 @@ const RecordSheet: FC<{ record: AcademicRecord }> = ({ record }) => (
       <Term key={term.termId} term={term} />
     ))}
     <p className="hidden border-t border-line px-6 py-3 text-xs text-muted print:block">
-      Printed from SIMS on {formatDay(new Date().toISOString())}. Grades run from 1.00, the highest,
+      Printed from SIMS on {formatMoment(new Date().toISOString())}. Grades run from 1.00, the highest,
       to 5.00. 3.00 is the lowest pass.
     </p>
   </article>

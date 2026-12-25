@@ -10,7 +10,7 @@ import {
   StatusBadge,
 } from '../../components/ui';
 import { useListState } from '../../hooks/useListState';
-import { count, formatDay, fullName, gradeText, listName } from '../../utils';
+import { count, formatMoment, fullName, gradeText, listName } from '../../utils';
 import { TermSelect } from '../terms/TermSelect';
 import { useCurrentTerm } from '../terms/useTerms';
 import { SectionSelect } from '../offerings/SectionSelect';
@@ -110,7 +110,7 @@ export const EnrollmentsPage: FC = () => {
       header: 'Enrolled',
       sortKey: 'enrolledAt',
       className: 'whitespace-nowrap max-sm:hidden!',
-      cell: (e) => formatDay(e.enrolledAt),
+      cell: (e) => formatMoment(e.enrolledAt),
     },
     {
       id: 'status',

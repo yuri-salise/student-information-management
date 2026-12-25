@@ -2,7 +2,7 @@ import type { FC, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Button, Modal, Notice, StatusBadge } from '../../components/ui';
-import { formatDay, fullName } from '../../utils';
+import { formatDay, formatMoment, fullName } from '../../utils';
 import { useAcademicRecord } from '../academic-record/useAcademicRecord';
 import { useStudent } from './useStudents';
 import { RECORD_ROLES, type Student } from '../../types';
@@ -95,7 +95,7 @@ export const StudentDetailModal: FC<StudentDetailModalProps> = ({ studentId, onC
               {student.dateOfBirth ? formatDay(student.dateOfBirth) : 'Not recorded'}
             </Detail>
             <Detail label="On record since">
-              {student.createdAt ? formatDay(student.createdAt) : 'Not recorded'}
+              {student.createdAt ? formatMoment(student.createdAt) : 'Not recorded'}
             </Detail>
             <Detail label="Gender">{student.gender || 'Not recorded'}</Detail>
             <div className="col-span-2">

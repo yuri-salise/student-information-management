@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { DataTable, Filters, Meter, type ColumnDef } from '../../components/data';
 import { Button, Notice, PageHeader, StatusBadge } from '../../components/ui';
 import { useListState } from '../../hooks/useListState';
-import { formatDay, fullName, gradeText, listName, rosterByName } from '../../utils';
+import { formatMoment, fullName, gradeText, listName, rosterByName } from '../../utils';
 import { TermSelect } from '../terms/TermSelect';
 import { useCurrentTerm } from '../terms/useTerms';
 import { useOffering } from '../offerings/useOfferings';
@@ -244,7 +244,7 @@ const GradeList: FC = () => {
       header: 'Recorded',
       sortKey: 'submittedAt',
       className: 'whitespace-nowrap',
-      cell: (g) => formatDay(g.submittedAt),
+      cell: (g) => formatMoment(g.submittedAt),
     },
   ];
   if (!isStudent) {

@@ -13,7 +13,7 @@ Frontend single-page application for the Student Information Management System (
 - **State-Preserving Modal CRUD**: Creating and editing records opens accessible modal dialogs, keeping table search, filters, and pagination intact.
 - **Demo Quick-Fill Helper**: One-click demo credentials picker on the login screen for seamless role switching during demonstrations and defense evaluation.
 - **Official Transcript View**: Term-by-term academic records with GPA calculation, honors recognition badges, and `@media print` layout for official transcript generation.
-- **Collegiate Theme & Poppins Typography**: Dark Crimson & Warm Champagne palette, contrast-compliant Light Mode, and Google Fonts Poppins typography.
+- **Interface**: Light theme by default with a dark option, Public Sans, one set of colour tokens in `src/index.css`, and tables that become stacked records on a phone.
 
 ---
 
@@ -37,7 +37,7 @@ pnpm install
 # Run frontend development server (http://localhost:5173)
 pnpm --filter frontend dev
 
-# Run unit and integration tests (70 Vitest tests passing)
+# Run unit and integration tests (56 Vitest tests passing)
 pnpm --filter frontend test
 
 # Build for production (TypeScript check + Vite production bundle)
@@ -52,12 +52,12 @@ pnpm --filter frontend build
 frontend/src/
 ├── api/                  # Central Axios client and error normalizer
 ├── components/
-│   ├── ui/               # Reusable primitives: Button, Input, Select, Modal, ConfirmDialog, StatusBadge, ThemeToggle
-│   └── data/             # DataTable and Pagination components
-├── context/              # AuthContext (session, demo accounts) & ThemeContext (dark/light collegiate theme)
+│   ├── ui/               # Reusable primitives: Button, Input, Modal, FormDialog, Notice, SearchSelect
+│   └── data/             # DataTable, Filters, Pagination, Meter
+├── context/              # AuthContext (session, demo accounts) & ThemeContext (light by default)
 ├── features/
-│   ├── auth/             # LoginPage and DemoAccounts picker
-│   ├── dashboard/        # Role-personalized Dashboard with KPI StatCards & dynamic greeting
+│   ├── auth/             # LoginPage with the demo role list
+│   ├── dashboard/        # What each role has to act on
 │   ├── users/            # Users & Faculty provisioning, role assignment, status toggling
 │   ├── students/         # Flagship Student management table with search, filters, modals
 │   ├── programs/         # Degree programs catalog and modal forms
@@ -67,20 +67,21 @@ frontend/src/
 │   ├── enrollments/      # Student course registration, drop confirmation, and admin roster
 │   ├── grades/           # Faculty grading sheet and student grade slip (1.00–5.00)
 │   └── academic-record/  # Official transcript aggregate with GPA, honors, and print view
-├── layouts/              # AppShell, Sidebar, Header, MobileNav
+├── layouts/              # AppShell, Sidebar, Header
+├── hooks/                # useForm and useListState
 ├── routes/               # AppRouter, ProtectedRoute, RoleGuard
 ├── types/                # Domain TypeScript models matching backend OpenAPI schemas
-└── utils/                # GPA calculations, date formatters, and helpers
+└── utils.ts              # Names, dates and grade text
 ```
 
 ---
 
 ## Testing & Quality Assurance
 
-The frontend suite contains **6 test files** with **70 passing Vitest tests**:
+The frontend suite contains **6 test files** with **56 passing Vitest tests**:
 - `tests/student-search.test.ts`: Search, filtering, and query normalization
-- `tests/offering-form-ux.test.ts`: Capacity rules, section scheduling, and form validation
+- `tests/records.test.ts`: Grade scale, dashboard work lists, term dates and navigation by role
 - `tests/enrollment-permissions.test.ts`: RBAC permissions and course cart state
-- `tests/theme.test.ts`: Dark/light mode switching and theme persistence
+- `tests/theme.test.ts`: Light default, dark mode switching and theme persistence
 - `tests/api-errors.test.ts`: Axios interceptors, 401 session purge, 422 validation mapping
 - `tests/user-management.test.ts`: User status toggling and account management permissions
