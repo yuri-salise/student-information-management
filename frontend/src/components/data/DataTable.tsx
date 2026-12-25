@@ -133,7 +133,8 @@ export function DataTable<T extends { id: string }>({
                         data-label={i > 0 && col.id !== 'actions' ? col.header : undefined}
                         className={`${i === 0 ? 'cell-title' : ''} ${col.id === 'actions' ? 'cell-actions' : ''} ${col.align === 'right' ? 'text-right tabular-nums' : ''} ${col.className ?? ''}`}
                       >
-                        {col.cell(row)}
+                        {/* One child, because a phone lays the cell out as label and value */}
+                        <div>{col.cell(row)}</div>
                       </td>
                     ))}
                   </tr>

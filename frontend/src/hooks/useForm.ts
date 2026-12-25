@@ -44,8 +44,12 @@ export function useForm<T extends Record<string, string>>(initial: T) {
         try {
           await save(values);
         } catch (err) {
-          if (err instanceof AppError) setErrors(err.fieldErrors);
-          setFormError(err instanceof Error ? err.message : 'The change could not be saved.');
+          const refused = err instanceof AppError ? err.fieldErrors : {};
+          setErrors(refused);
+          setFormError(
+            Object.values(refused).join('. ') ||
+              (err instanceof Error ? err.message : 'The change could not be saved.'),
+          );
         } finally {
           setIsSaving(false);
         }

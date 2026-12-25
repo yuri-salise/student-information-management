@@ -38,7 +38,7 @@ export const StudentSearchSelect: FC<StudentSearchSelectProps> = ({
       placeholder="Search by name, number or email"
       selected={value ? (selected ?? null) : null}
       options={data?.data ?? []}
-      isLoading={isFetching}
+      isLoading={isFetching || search.trim() !== debounced}
       isError={isError}
       search={search}
       onSearch={setSearch}

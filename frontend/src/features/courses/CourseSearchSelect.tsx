@@ -29,7 +29,7 @@ export const CourseSearchSelect: FC<CourseSearchSelectProps> = ({ value, onChang
       placeholder="Search by course code or title"
       selected={value ? (selected ?? null) : null}
       options={data?.data ?? []}
-      isLoading={isFetching}
+      isLoading={isFetching || search.trim() !== debounced}
       isError={isError}
       search={search}
       onSearch={setSearch}

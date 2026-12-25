@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FC } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, LogOut, Menu } from 'lucide-react';
 import { useAuth, DEMO_CREDENTIALS } from '../context/AuthContext';
 import type { UserRole } from '../types/auth';
@@ -35,11 +36,13 @@ export const Header: FC<{ onMenuOpen: () => void }> = ({ onMenuOpen }) => {
     };
   }, [isOpen]);
 
+  const navigate = useNavigate();
   const switchTo = async (role: UserRole) => {
     setIsSwitching(true);
     setSwitchError(false);
     try {
       await switchDemoAccount(role);
+      navigate('/dashboard'); // the next role may not be allowed on this page
     } catch {
       setSwitchError(true);
       setIsSwitching(false);

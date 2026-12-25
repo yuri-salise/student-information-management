@@ -79,7 +79,9 @@ const Term: FC<{ term: AcademicRecordTerm }> = ({ term }) => (
               <td data-label="Grade" className="text-right font-medium tabular-nums">
                 {courseGrade(c) ?? <span className="font-normal text-muted">Not yet</span>}
               </td>
-              <td data-label="Letter">{c.letterGrade}</td>
+              <td data-label="Letter">
+                {c.letterGrade ?? <span className="text-muted">None</span>}
+              </td>
               <td data-label="Result">
                 <StatusBadge status={courseResult(c)} />
               </td>

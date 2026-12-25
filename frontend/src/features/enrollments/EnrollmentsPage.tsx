@@ -109,7 +109,7 @@ export const EnrollmentsPage: FC = () => {
       id: 'enrolledAt',
       header: 'Enrolled',
       sortKey: 'enrolledAt',
-      className: 'whitespace-nowrap',
+      className: 'whitespace-nowrap max-sm:hidden!',
       cell: (e) => formatDay(e.enrolledAt),
     },
     {

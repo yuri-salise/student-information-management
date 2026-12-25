@@ -6,8 +6,9 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   error?: string;
 }
 
-export const Textarea: FC<TextareaProps> = ({ label, error, required, ...props }) => {
-  const id = useId();
+export const Textarea: FC<TextareaProps> = ({ id: ownId, label, error, required, ...props }) => {
+  const generatedId = useId();
+  const id = ownId ?? generatedId;
   return (
     <Field id={id} label={label} required={required} error={error}>
       <textarea

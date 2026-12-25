@@ -54,7 +54,13 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
       className: 'whitespace-nowrap tabular-nums',
       cell: (e) => e.student.studentNumber,
     },
-    { id: 'year', header: 'Year', align: 'right', cell: (e) => e.student.yearLevel },
+    {
+      id: 'year',
+      header: 'Year',
+      align: 'right',
+      className: 'max-sm:hidden!',
+      cell: (e) => e.student.yearLevel,
+    },
     {
       id: 'grade',
       header: 'Grade',
@@ -65,6 +71,7 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
     {
       id: 'letter',
       header: 'Letter',
+      className: 'max-sm:hidden!',
       cell: (e) => e.grade?.letterGrade || <span className="text-muted">None</span>,
     },
     {
@@ -221,7 +228,12 @@ const GradeList: FC = () => {
       align: 'right',
       cell: (g) => <span className="font-medium">{gradeText(g)}</span>,
     },
-    { id: 'letter', header: 'Letter', cell: (g) => g.letterGrade },
+    {
+      id: 'letter',
+      header: 'Letter',
+      className: 'max-sm:hidden!',
+      cell: (g) => g.letterGrade,
+    },
     {
       id: 'result',
       header: 'Result',

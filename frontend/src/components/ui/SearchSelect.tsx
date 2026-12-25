@@ -63,7 +63,8 @@ export function SearchSelect<T extends { id: string }>({
       document.getElementById(`${listId}-${next}`)?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter' && isOpen) {
       e.preventDefault();
-      if (options[current]) choose(options[current]);
+      // While the search runs, the first row still belongs to the last search
+      if (!isLoading && options[current]) choose(options[current]);
     } else if (e.key === 'Escape' && isOpen) {
       // Closes the list only, not the dialog around it
       e.preventDefault();

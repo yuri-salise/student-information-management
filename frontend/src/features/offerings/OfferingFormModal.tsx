@@ -43,8 +43,6 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
   const updateOffering = useUpdateOffering();
   const { data: terms = [] } = useTerms();
   const { data: instructors = [] } = useInstructors();
-  const { data: existing } = useOfferings({ limit: 100 });
-
   const form = useForm({
     courseId: offering?.courseId ?? '',
     termId: offering?.termId ?? defaultTermId ?? '',
@@ -55,6 +53,8 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
     room: offering?.room ?? '',
   });
   type Values = typeof form.values;
+  const { termId } = form.values;
+  const { data: existing } = useOfferings({ termId, limit: 100 }, !!termId);
 
   // A deactivated instructor still shows on the sections they already hold
   const people = instructors.map((i) => ({ value: i.id, label: i.name }));
@@ -66,7 +66,12 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
   const validate = (v: Values) => {
     const errors: Record<string, string> = {};
     const capacity = Number(v.capacity);
+    // The API allows one section of a course per term
+    const taken = existing?.data.find((o) => o.courseId === v.courseId && o.id !== offering?.id);
     if (!v.courseId) errors.courseId = 'Choose a course';
+    else if (taken) {
+      errors.courseId = `${taken.course.code} already has section ${taken.section} in this term`;
+    }
     if (!v.termId) errors.termId = 'Choose a term';
     if (!v.section.trim()) errors.section = 'Enter the section';
     if (!Number.isInteger(capacity) || capacity < 1 || capacity > 200) {

@@ -1,6 +1,7 @@
 import { useState, type FC, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth, DEMO_CREDENTIALS } from '../../context/AuthContext';
+import { AppError } from '../../api/errors';
 import type { UserRole } from '../../types/auth';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { Button, Input, Notice } from '../../components/ui';
@@ -32,7 +33,13 @@ export const LoginPage: FC = () => {
     try {
       await signIn();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign in failed. Try again.');
+      setError(
+        err instanceof AppError && err.statusCode === 422
+          ? 'Enter a full email address and a password of at least 6 characters.'
+          : err instanceof Error
+            ? err.message
+            : 'Sign in failed. Try again.',
+      );
       setPending(null);
     }
   };
