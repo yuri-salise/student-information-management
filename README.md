@@ -74,14 +74,14 @@ A full-stack, enterprise-grade academic administration platform engineered as a 
 
 ## Seeded Demo Credentials
 
-The database comes pre-seeded with 4 distinct roles, **100 students**, **20 courses**, **2 academic terms**, **20 offerings**, **200 enrollments**, and **100 official grades**. The login screen features a **One-Click Demo Account Picker** for instant testing and evaluation:
+The database comes pre-seeded with 4 distinct roles, **160 students**, **40 courses**, **4 academic terms**, **86 offerings**, **1,298 enrollments**, and **1,117 grades**, all fictional. The login screen features a **One-Click Demo Account Picker** for instant testing and evaluation:
 
 | Role | Email | Password | Scope & Responsibilities |
 |---|---|---|---|
 | **Administrator** | `admin@sims.edu` | `Password123!` | Complete administrative access; create, update, and delete programs, courses, terms, offerings, user accounts, and faculty credentials. |
 | **Registrar** | `registrar@sims.edu` | `Password123!` | Academic registry management; student admission, catalog maintenance, term scheduling, course offering management, and grade auditing. |
 | **Instructor** | `instructor.smith@sims.edu` | `Password123!` | Faculty portal; view assigned course offerings, student roster inspection, and numerical grading sheet submission (1.00–5.00). |
-| **Student** | `student.demo@sims.edu` | `Password123!` | Student portal (**Yuri Salise** — `2024-00001`); self-service enrollment, course drop, enrolled classes, grade report card, and official printable transcript. |
+| **Student** | `student.demo@sims.edu` | `Password123!` | Student portal (**Mara Villanueva**); self-service enrollment, course drop, enrolled classes, grade report card, and official printable transcript. |
 
 ---
 
@@ -239,7 +239,7 @@ student-information-management/
 ├── backend/                       # NestJS 12 Authoritative REST API
 │   ├── prisma/
 │   │   ├── schema.prisma          # Relational schema (Users, Students, Courses, etc.)
-│   │   └── seed.ts                # Deterministic seed script (100 students, 20 offerings)
+│   │   └── seed.ts                # Fictional demo data (160 students, 86 offerings)
 │   ├── src/
 │   │   ├── auth/                  # JWT auth, Passport strategy, bcrypt hashing
 │   │   ├── users/                 # User entity, role management, password updates

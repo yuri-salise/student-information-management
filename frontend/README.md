@@ -24,7 +24,7 @@ Frontend single-page application for the Student Information Management System (
 | **Administrator** | `admin@sims.edu` | `Password123!` | Full system administration, user management, and deletion rights |
 | **Registrar** | `registrar@sims.edu` | `Password123!` | Student directory, user management, programs, courses, terms, offerings, enrollments, grades |
 | **Instructor** | `instructor.smith@sims.edu` | `Password123!` | Assigned sections grading sheet, rosters, grade directory |
-| **Student** | `student.demo@sims.edu` | `Password123!` | Self-service enrollment, course cart, drop, report card, official transcript (Yuri Salise — `2024-00001`) |
+| **Student** | `student.demo@sims.edu` | `Password123!` | Self-service enrollment, course cart, drop, report card, official transcript (Mara Villanueva — `2024-00001`) |
 
 ---
 
