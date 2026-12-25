@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { FormDialog, Input } from '../../components/ui';
+import { FormDialog, Input, Textarea } from '../../components/ui';
 import { useForm } from '../../hooks/useForm';
 import { useCreateProgram, useUpdateProgram } from './usePrograms';
 import type { Program } from '../../types';
@@ -52,7 +52,7 @@ export const ProgramFormModal: FC<ProgramFormModalProps> = ({ program, onClose, 
       <Input label="Code" required helperText="For example BSCS" {...form.field('code')} />
       <Input label="Name" required {...form.field('name')} />
       <Input label="Department" required {...form.field('department')} />
-      <Input label="Description" {...form.field('description')} />
+      <Textarea label="Description" {...form.field('description')} />
     </FormDialog>
   );
 };

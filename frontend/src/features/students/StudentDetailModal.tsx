@@ -52,7 +52,8 @@ export const StudentDetailModal: FC<StudentDetailModalProps> = ({ studentId, onC
       size="lg"
       onClose={onClose}
       footer={
-        student && (
+        student &&
+        (onEdit || canSeeRecord) && (
           <>
             {onEdit && (
               <Button variant="outline" onClick={() => onEdit(student)}>
@@ -80,7 +81,10 @@ export const StudentDetailModal: FC<StudentDetailModalProps> = ({ studentId, onC
       ) : (
         <div className="space-y-6">
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Detail label="Program">{student.program?.name ?? 'None'}</Detail>
+            <Detail label="Program">
+              {student.program ? `${student.program.name} (${student.program.code})` : 'None'}
+            </Detail>
+            <Detail label="Department">{student.program?.department || 'Not recorded'}</Detail>
             <Detail label="Year level">Year {student.yearLevel}</Detail>
             <Detail label="Status">
               <StatusBadge status={student.status} />
@@ -89,6 +93,9 @@ export const StudentDetailModal: FC<StudentDetailModalProps> = ({ studentId, onC
             <Detail label="Contact number">{student.contactNumber || 'Not recorded'}</Detail>
             <Detail label="Date of birth">
               {student.dateOfBirth ? formatDay(student.dateOfBirth) : 'Not recorded'}
+            </Detail>
+            <Detail label="On record since">
+              {student.createdAt ? formatDay(student.createdAt) : 'Not recorded'}
             </Detail>
             <Detail label="Gender">{student.gender || 'Not recorded'}</Detail>
             <div className="col-span-2">

@@ -64,7 +64,12 @@ export const TermFormModal: FC<TermFormModalProps> = ({ term, onClose, onSaved }
     >
       <Input label="Name" required {...form.field('name')} />
       <FieldRow>
-        <Input label="Code" required helperText="For example 2026-2027-1S" {...form.field('code')} />
+        <Input
+          label="Code"
+          required
+          helperText="For example 2026-2027-1S"
+          {...form.field('code')}
+        />
         <Input
           label="Academic year"
           required

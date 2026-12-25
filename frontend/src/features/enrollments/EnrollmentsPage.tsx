@@ -10,9 +10,10 @@ import {
   StatusBadge,
 } from '../../components/ui';
 import { useListState } from '../../hooks/useListState';
-import { formatDay, fullName, gradeText, listName } from '../../utils';
+import { count, formatDay, fullName, gradeText, listName } from '../../utils';
 import { TermSelect } from '../terms/TermSelect';
 import { useCurrentTerm } from '../terms/useTerms';
+import { SectionSelect } from '../offerings/SectionSelect';
 import { StudentSearchSelect } from '../students/StudentSearchSelect';
 import { useDeleteEnrollment, useEnrollments, useUpdateEnrollment } from './useEnrollments';
 import { EnrollModal } from './EnrollModal';
@@ -21,6 +22,12 @@ import { MANAGER_ROLES, type Enrollment, type EnrollmentStatus } from '../../typ
 type OpenDialog = { kind: 'enroll' } | { kind: 'drop' | 'delete'; enrollment: Enrollment };
 
 const className = (e: Enrollment) => `${e.courseOffering.course.code} ${e.courseOffering.section}`;
+
+const termColumn: ColumnDef<Enrollment> = {
+  id: 'term',
+  header: 'Term',
+  cell: (e) => e.courseOffering.term?.name,
+};
 
 export const EnrollmentsPage: FC = () => {
   const { user } = useAuth();
@@ -33,6 +40,7 @@ export const EnrollmentsPage: FC = () => {
   const termId = chosenTerm ?? currentTerm.data?.id ?? '';
   const [status, setStatus] = useState('');
   const [studentId, setStudentId] = useState('');
+  const [sectionId, setSectionId] = useState('');
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
@@ -45,6 +53,7 @@ export const EnrollmentsPage: FC = () => {
       termId: termId || undefined,
       status: (status as EnrollmentStatus) || undefined,
       studentId: studentId || undefined,
+      courseOfferingId: sectionId || undefined,
     },
     !currentTerm.isLoading,
   );
@@ -57,7 +66,7 @@ export const EnrollmentsPage: FC = () => {
       <>
         <span className={isStudent ? 'font-medium' : ''}>{o.course.title}</span>
         <span className="block text-muted">
-          {o.course.code} {o.section}
+          {o.course.code} {o.section}, {count(o.course.credits, 'unit')}
         </span>
       </>
     ),
@@ -78,6 +87,13 @@ export const EnrollmentsPage: FC = () => {
           },
           course,
         ]),
+    ...(termId ? [] : [termColumn]),
+    {
+      id: 'instructor',
+      header: 'Instructor',
+      cell: ({ courseOffering: o }) =>
+        fullName(o.instructor) || <span className="text-muted">Not assigned</span>,
+    },
     {
       id: 'schedule',
       header: 'Schedule',
@@ -189,9 +205,20 @@ export const EnrollmentsPage: FC = () => {
               value={termId}
               onChange={(id) => {
                 setChosenTerm(id);
+                setSectionId('');
                 list.resetPage();
               }}
             />
+            {!isStudent && (
+              <SectionSelect
+                termId={termId}
+                value={sectionId}
+                onChange={(id) => {
+                  setSectionId(id);
+                  list.resetPage();
+                }}
+              />
+            )}
             <Select
               aria-label="Status"
               value={status}

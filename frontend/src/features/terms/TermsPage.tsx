@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { DataTable, type ColumnDef } from '../../components/data';
+import { DataTable, Filters, type ColumnDef } from '../../components/data';
 import { Button, ConfirmDialog, Notice, PageHeader } from '../../components/ui';
 import { formatDay, termTiming } from '../../utils';
 import { useDeleteTerm, useTerms } from './useTerms';
@@ -18,6 +18,12 @@ export const TermsPage: FC = () => {
   const deleteTerm = useDeleteTerm();
   const { data, isLoading, error, refetch } = useTerms();
   const close = () => setDialog(null);
+
+  const [search, setSearch] = useState('');
+  const needle = search.trim().toLowerCase();
+  const terms = (data ?? []).filter((t) =>
+    `${t.code} ${t.name} ${t.academicYear} ${t.semester}`.toLowerCase().includes(needle),
+  );
 
   const columns: ColumnDef<AcademicTerm>[] = [
     {
@@ -42,7 +48,7 @@ export const TermsPage: FC = () => {
         t.isCurrent ? (
           <span className="font-medium">Current, {termTiming(t)}</span>
         ) : (
-          <span className="text-muted">{termTiming(t)}</span>
+          <span className="inline-block text-muted first-letter:uppercase">{termTiming(t)}</span>
         ),
     },
     {
@@ -97,13 +103,18 @@ export const TermsPage: FC = () => {
       )}
       <DataTable
         caption="Academic terms"
-        data={data ?? []}
+        data={terms}
         columns={columns}
         isLoading={isLoading}
         error={error}
         onRetry={refetch}
-        emptyMessage="No terms yet"
-        emptyDescription="Add the first term before you open sections."
+        emptyMessage={needle ? 'No term matches this search' : 'No terms yet'}
+        emptyDescription={needle ? undefined : 'Add the first term before you open sections.'}
+        toolbar={
+          <Filters
+            search={{ value: search, onChange: setSearch, label: 'Search name, code or year' }}
+          />
+        }
       />
 
       {(dialog?.kind === 'add' || dialog?.kind === 'edit') && (

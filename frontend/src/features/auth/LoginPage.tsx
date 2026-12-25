@@ -87,9 +87,7 @@ export const LoginPage: FC = () => {
           <h2 id="demo-heading" className="text-lg font-semibold">
             Try the demo
           </h2>
-          <p className="mt-1 text-muted">
-            Each role sees a different part of a made-up school.
-          </p>
+          <p className="mt-1 text-muted">Each role sees a different part of a made-up school.</p>
           <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
             {(Object.keys(DEMO_CREDENTIALS) as UserRole[]).map((role) => (
               <li key={role}>

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { FieldRow, FormDialog, Input, Select } from '../../components/ui';
+import { FieldRow, FormDialog, Input, Select, Textarea } from '../../components/ui';
 import { useForm } from '../../hooks/useForm';
 import { useDepartments } from '../programs/usePrograms';
 import { useCreateCourse, useUpdateCourse } from './useCourses';
@@ -58,14 +58,7 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({ course, onClose, onS
     >
       <FieldRow>
         <Input label="Code" required helperText="For example CS101" {...form.field('code')} />
-        <Input
-          label="Units"
-          type="number"
-          min={1}
-          max={10}
-          required
-          {...form.field('credits')}
-        />
+        <Input label="Units" type="number" min={1} max={10} required {...form.field('credits')} />
       </FieldRow>
       <Input label="Title" required {...form.field('title')} />
       <Select
@@ -75,7 +68,7 @@ export const CourseFormModal: FC<CourseFormModalProps> = ({ course, onClose, onS
         options={departments.map((d) => ({ value: d, label: d }))}
         {...form.field('department')}
       />
-      <Input label="Description" {...form.field('description')} />
+      <Textarea label="Description" {...form.field('description')} />
     </FormDialog>
   );
 };

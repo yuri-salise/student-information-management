@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { DataTable, Filters } from '../../components/data';
+import { DataTable, Filters, type ColumnDef } from '../../components/data';
 import { Button, ConfirmDialog, Notice, PageHeader, Select } from '../../components/ui';
 import { useListState } from '../../hooks/useListState';
 import { ROLE_LABELS, fullName, listName } from '../../utils';
@@ -9,6 +9,20 @@ import { UserFormModal } from './UserFormModal';
 import type { UserDetails, UserRole } from '../../types';
 
 type OpenDialog = { kind: 'add' } | { kind: 'edit' | 'toggle'; user: UserDetails };
+
+const studentColumn: ColumnDef<UserDetails> = {
+  id: 'student',
+  header: 'Student record',
+  className: 'whitespace-nowrap',
+  cell: (u) =>
+    u.role !== 'STUDENT' ? (
+      <span className="text-muted">Not a student</span>
+    ) : u.student ? (
+      <span className="tabular-nums">{u.student.studentNumber}</span>
+    ) : (
+      <span className="text-warn">Not linked</span>
+    ),
+};
 
 export const UsersPage: FC = () => {
   const { user: currentUser } = useAuth();
@@ -70,6 +84,7 @@ export const UsersPage: FC = () => {
               }}
             >
               <option value="">All roles</option>
+              <option value="ADMIN,REGISTRAR">All office staff</option>
               {(Object.keys(ROLE_LABELS) as UserRole[]).map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABELS[r]}
@@ -99,11 +114,11 @@ export const UsersPage: FC = () => {
           },
           { id: 'email', header: 'Email', sortKey: 'email', cell: (u) => u.email },
           { id: 'role', header: 'Role', sortKey: 'role', cell: (u) => ROLE_LABELS[u.role] },
+          ...(role === '' || role === 'STUDENT' ? [studentColumn] : []),
           {
             id: 'active',
             header: 'Sign-in',
-            cell: (u) =>
-              u.isActive ? 'Allowed' : <span className="text-warn">Switched off</span>,
+            cell: (u) => (u.isActive ? 'Allowed' : <span className="text-warn">Switched off</span>),
           },
           {
             id: 'actions',

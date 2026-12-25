@@ -26,8 +26,7 @@ export function useStudent(id?: string | null) {
 export function useCreateStudent() {
   const queryClient = useQueryClient();
   return useMutation<Student, Error, CreateStudentDto>({
-    mutationFn: (data: CreateStudentDto) =>
-      apiClient.post<Student, Student>('/students', data),
+    mutationFn: (data: CreateStudentDto) => apiClient.post<Student, Student>('/students', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['students'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });

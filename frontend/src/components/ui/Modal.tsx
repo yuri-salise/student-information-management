@@ -71,7 +71,7 @@ export const Modal: FC<ModalProps> = ({
       onClick={(e) => {
         if (pressedBackdrop.current && e.target === e.currentTarget) close();
       }}
-      className={`m-0 h-dvh max-h-none w-full max-w-none bg-surface text-ink backdrop:bg-black/45 sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-lg sm:shadow-2xl ${sizeClasses[size]}`}
+      className={`m-0 h-dvh max-h-none w-full max-w-none bg-surface text-ink backdrop:bg-black/45 sm:m-auto sm:h-fit sm:max-h-[calc(100dvh-3rem)] sm:rounded-lg sm:shadow-2xl ${sizeClasses[size]}`}
     >
       <div className="flex h-full flex-col sm:max-h-[calc(100dvh-3rem)]">
         <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">

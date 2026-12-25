@@ -32,9 +32,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return null;
     }
   });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('sims_access_token'));
+  const [token, setToken] = useState<string | null>(() =>
+    localStorage.getItem('sims_access_token'),
+  );
   const [isLoading, setIsLoading] = useState<boolean>(() => {
-    return typeof localStorage !== 'undefined' ? !!localStorage.getItem('sims_access_token') : false;
+    return typeof localStorage !== 'undefined'
+      ? !!localStorage.getItem('sims_access_token')
+      : false;
   });
 
   useEffect(() => {
@@ -72,7 +76,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [queryClient]);
 
   const login = async (email: string, password: string) => {
-    const res = await apiClient.post<AuthResponse, AuthResponse>('/auth/login', { email, password });
+    const res = await apiClient.post<AuthResponse, AuthResponse>('/auth/login', {
+      email,
+      password,
+    });
     localStorage.setItem('sims_access_token', res.accessToken);
     localStorage.setItem('sims_user', JSON.stringify(res.user));
     // After the new token is stored, so nothing can refill the cache as the previous user

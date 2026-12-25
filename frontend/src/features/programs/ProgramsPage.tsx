@@ -96,7 +96,13 @@ export const ProgramsPage: FC = () => {
         onRetry={refetch}
         emptyMessage={search ? 'No program matches this search' : 'No programs yet'}
         toolbar={
-          <Filters search={{ value: search, onChange: setSearch, label: 'Search code or name' }} />
+          <Filters
+            search={{
+              value: search,
+              onChange: setSearch,
+              label: 'Search code, name or department',
+            }}
+          />
         }
       />
 

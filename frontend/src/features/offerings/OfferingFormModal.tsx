@@ -15,11 +15,12 @@ export interface OfferingFormModalProps {
   onSaved: (offering: CourseOffering) => void;
 }
 
-const SCHEDULES = ['MWF', 'TTH'].flatMap((days) =>
-  ['07:30 - 09:00', '09:30 - 11:00', '13:00 - 14:30', '15:30 - 17:00', '17:30 - 19:00'].map(
-    (time) => `${days} ${time}`,
-  ),
-);
+const SCHEDULES = [
+  ...['07:30 - 09:00', '09:30 - 11:00', '13:00 - 14:30', '15:30 - 17:00'].map((t) => `MWF ${t}`),
+  ...['08:00 - 09:30', '10:00 - 11:30', '14:00 - 15:30', '16:00 - 17:30'].map((t) => `TTH ${t}`),
+  'Sat 08:00 - 11:00',
+  'Sat 13:00 - 16:00',
+];
 
 const Suggestions = ({ id, values }: { id: string; values: string[] }) => (
   <datalist id={id}>
@@ -128,6 +129,7 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
         <Input
           label="Section"
           required
+          list="section-options"
           helperText="For example CS-1A"
           {...form.field('section')}
         />
@@ -136,14 +138,7 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
           options={[{ value: '', label: 'Not assigned yet' }, ...people]}
           {...form.field('instructorId')}
         />
-        <Input
-          label="Seats"
-          type="number"
-          min={1}
-          max={200}
-          required
-          {...form.field('capacity')}
-        />
+        <Input label="Seats" type="number" min={1} max={200} required {...form.field('capacity')} />
         <Input
           label="Schedule"
           list="schedule-options"
@@ -158,6 +153,10 @@ export const OfferingFormModal: FC<OfferingFormModalProps> = ({
         />
       </FieldRow>
       <Suggestions id="schedule-options" values={SCHEDULES} />
+      <Suggestions
+        id="section-options"
+        values={distinct(existing?.data.map((o) => o.section) ?? [])}
+      />
       <Suggestions id="room-options" values={distinct(existing?.data.map((o) => o.room) ?? [])} />
     </FormDialog>
   );

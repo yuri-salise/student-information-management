@@ -210,9 +210,7 @@ const EnrollInSections: FC<EnrollModalProps> = ({ onClose, onSaved }) => {
     !!studentId && !!termId,
   );
   const taken = new Set(
-    existing?.data
-      .filter((e) => e.status !== 'DROPPED')
-      .map((e) => e.courseOffering.courseId),
+    existing?.data.filter((e) => e.status !== 'DROPPED').map((e) => e.courseOffering.courseId),
   );
 
   const all = sections.data?.data ?? [];

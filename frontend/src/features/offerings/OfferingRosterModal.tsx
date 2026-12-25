@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { DataTable } from '../../components/data';
 import { Button, Modal, StatusBadge } from '../../components/ui';
-import { fullName, gradeText, listName } from '../../utils';
+import { fullName, gradeText, listName, rosterByName } from '../../utils';
 import { useOffering } from './useOfferings';
 
 export interface OfferingRosterModalProps {
@@ -54,7 +54,7 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
     >
       <DataTable
         caption="Class list"
-        data={o?.enrollments ?? []}
+        data={rosterByName(o)}
         isLoading={isLoading}
         error={error}
         onRetry={refetch}
@@ -63,7 +63,12 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
           {
             id: 'student',
             header: 'Student',
-            cell: (e) => <span className="font-medium">{listName(e.student)}</span>,
+            cell: (e) => (
+              <>
+                <span className="font-medium">{listName(e.student)}</span>
+                <span className="block text-muted">{e.student.email}</span>
+              </>
+            ),
           },
           {
             id: 'number',
@@ -71,6 +76,7 @@ export const OfferingRosterModal: FC<OfferingRosterModalProps> = ({
             className: 'whitespace-nowrap tabular-nums',
             cell: (e) => e.student.studentNumber,
           },
+          { id: 'year', header: 'Year', align: 'right', cell: (e) => e.student.yearLevel },
           { id: 'status', header: 'Status', cell: (e) => <StatusBadge status={e.status} /> },
           {
             id: 'grade',

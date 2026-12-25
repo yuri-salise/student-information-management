@@ -1,5 +1,5 @@
 import type { User, UserRole } from './types/auth';
-import type { AcademicTerm } from './types/academic';
+import type { AcademicTerm, CourseOfferingDetail } from './types/academic';
 import { resolveGradeStatus } from './types/grade';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -53,3 +53,8 @@ export const gradeText = (
       ? 'INC'
       : grade.numericGrade.toFixed(2)
     : undefined;
+
+export const rosterByName = (section?: CourseOfferingDetail) =>
+  [...(section?.enrollments ?? [])].sort((a, b) =>
+    listName(a.student).localeCompare(listName(b.student)),
+  );

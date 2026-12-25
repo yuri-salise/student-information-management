@@ -30,9 +30,10 @@ export const UserFormModal: FC<UserFormModalProps> = ({ user, onClose, onSaved }
   // Only an administrator may hand out administrator or registrar access
   const roles = (Object.keys(ROLE_LABELS) as UserRole[]).filter(
     (role) =>
-      role === user?.role ||
+      currentUser?.role === 'ADMIN' ||
       role === 'INSTRUCTOR' ||
-      (role !== 'STUDENT' && currentUser?.role === 'ADMIN'),
+      role === 'STUDENT' ||
+      role === user?.role,
   );
 
   const validate = (v: Values) => {
@@ -83,7 +84,11 @@ export const UserFormModal: FC<UserFormModalProps> = ({ user, onClose, onSaved }
       <Select
         label="Role"
         required
-        helperText={user ? undefined : 'Student logins are created from the student list.'}
+        helperText={
+          form.values.role === 'STUDENT' && !user
+            ? "Use the email on the student's record, so the login is linked to it."
+            : undefined
+        }
         options={roles.map((role) => ({ value: role, label: ROLE_LABELS[role] }))}
         {...form.field('role')}
       />

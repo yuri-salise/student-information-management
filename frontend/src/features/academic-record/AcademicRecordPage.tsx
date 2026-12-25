@@ -57,6 +57,9 @@ const Term: FC<{ term: AcademicRecordTerm }> = ({ term }) => (
             <th scope="col" className="w-24 text-right font-medium">
               Grade
             </th>
+            <th scope="col" className="w-20 font-medium">
+              Letter
+            </th>
             <th scope="col" className="w-36 font-medium">
               Result
             </th>
@@ -76,6 +79,7 @@ const Term: FC<{ term: AcademicRecordTerm }> = ({ term }) => (
               <td data-label="Grade" className="text-right font-medium tabular-nums">
                 {courseGrade(c) ?? <span className="font-normal text-muted">Not yet</span>}
               </td>
+              <td data-label="Letter">{c.letterGrade}</td>
               <td data-label="Result">
                 <StatusBadge status={courseResult(c)} />
               </td>
@@ -113,8 +117,8 @@ const RecordSheet: FC<{ record: AcademicRecord }> = ({ record }) => (
       <Term key={term.termId} term={term} />
     ))}
     <p className="hidden border-t border-line px-6 py-3 text-xs text-muted print:block">
-      Printed from SIMS on {formatDay(new Date().toISOString())}. Grades run from 1.00, the
-      highest, to 5.00. 3.00 is the lowest pass.
+      Printed from SIMS on {formatDay(new Date().toISOString())}. Grades run from 1.00, the highest,
+      to 5.00. 3.00 is the lowest pass.
     </p>
   </article>
 );

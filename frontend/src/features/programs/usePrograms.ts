@@ -1,11 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
-import type {
-  Program,
-  ProgramQuery,
-  CreateProgramDto,
-  UpdateProgramDto,
-} from '../../types';
+import type { Program, ProgramQuery, CreateProgramDto, UpdateProgramDto } from '../../types';
 
 export function usePrograms(query?: ProgramQuery) {
   return useQuery<Program[]>({
@@ -25,8 +20,7 @@ export function useProgram(id?: string | null) {
 export function useCreateProgram() {
   const queryClient = useQueryClient();
   return useMutation<Program, Error, CreateProgramDto>({
-    mutationFn: (data: CreateProgramDto) =>
-      apiClient.post<Program, Program>('/programs', data),
+    mutationFn: (data: CreateProgramDto) => apiClient.post<Program, Program>('/programs', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['programs'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });

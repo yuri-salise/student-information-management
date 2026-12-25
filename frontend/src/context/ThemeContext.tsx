@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type FC,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useState, type FC, type ReactNode } from 'react';
 
 export type Theme = 'dark' | 'light';
 
@@ -22,7 +15,7 @@ export const THEME_STORAGE_KEY = 'sims-theme';
 
 export function resolveInitialTheme(
   storedValue: string | null | undefined,
-  defaultTheme: Theme = 'light'
+  defaultTheme: Theme = 'light',
 ): Theme {
   if (storedValue === 'light' || storedValue === 'dark') {
     return storedValue;
@@ -32,7 +25,7 @@ export function resolveInitialTheme(
 
 export function applyThemeClass(
   element: { classList: { add: (c: string) => void; remove: (c: string) => void } },
-  theme: Theme
+  theme: Theme,
 ): void {
   if (theme === 'light') {
     element.classList.add('light');
@@ -48,10 +41,7 @@ export interface ThemeProviderProps {
   defaultTheme?: Theme;
 }
 
-export const ThemeProvider: FC<ThemeProviderProps> = ({
-  children,
-  defaultTheme = 'light',
-}) => {
+export const ThemeProvider: FC<ThemeProviderProps> = ({ children, defaultTheme = 'light' }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem(THEME_STORAGE_KEY);

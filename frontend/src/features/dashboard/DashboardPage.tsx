@@ -8,7 +8,12 @@ import { useOfferings } from '../offerings/useOfferings';
 import { useStudents } from '../students/useStudents';
 import { useEnrollments } from '../enrollments/useEnrollments';
 import { useAcademicRecord } from '../academic-record/useAcademicRecord';
-import { MANAGER_ROLES, type AcademicTerm, type CourseOffering, type Enrollment } from '../../types';
+import {
+  MANAGER_ROLES,
+  type AcademicTerm,
+  type CourseOffering,
+  type Enrollment,
+} from '../../types';
 import { count, fullName, gradeText, termTiming } from '../../utils';
 import { findAttention, ungraded } from './attention';
 
@@ -88,9 +93,7 @@ const ManagerDashboard: FC<{ term: AcademicTerm }> = ({ term }) => {
   const { missingGrades, missingGradeCount, unassigned, full } = findAttention(sections);
   const loginCount = withoutLogin.data?.meta.total ?? 0;
   const nothingElse =
-    !!offerings.data &&
-    !!withoutLogin.data &&
-    unassigned.length + full.length + loginCount === 0;
+    !!offerings.data && !!withoutLogin.data && unassigned.length + full.length + loginCount === 0;
 
   return (
     <>

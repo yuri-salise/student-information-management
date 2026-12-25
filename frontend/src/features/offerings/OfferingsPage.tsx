@@ -14,8 +14,13 @@ import { EnrollModal } from '../enrollments/EnrollModal';
 import { MANAGER_ROLES, type CourseOffering } from '../../types';
 
 type OpenDialog =
-  | { kind: 'add' }
-  | { kind: 'edit' | 'delete' | 'roster' | 'enroll'; offering: CourseOffering };
+  { kind: 'add' } | { kind: 'edit' | 'delete' | 'roster' | 'enroll'; offering: CourseOffering };
+
+const termColumn: ColumnDef<CourseOffering> = {
+  id: 'term',
+  header: 'Term',
+  cell: (o) => o.term?.name,
+};
 
 export const OfferingsPage: FC = () => {
   const { user } = useAuth();
@@ -62,6 +67,7 @@ export const OfferingsPage: FC = () => {
         </>
       ),
     },
+    ...(termId ? [] : [termColumn]),
     {
       id: 'instructor',
       header: 'Instructor',

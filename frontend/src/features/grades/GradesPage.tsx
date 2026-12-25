@@ -2,12 +2,13 @@ import { useState, type FC } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { DataTable, Filters, Meter, type ColumnDef } from '../../components/data';
-import { Button, Notice, PageHeader, Select, StatusBadge } from '../../components/ui';
+import { Button, Notice, PageHeader, StatusBadge } from '../../components/ui';
 import { useListState } from '../../hooks/useListState';
-import { formatDay, fullName, gradeText, listName } from '../../utils';
+import { formatDay, fullName, gradeText, listName, rosterByName } from '../../utils';
 import { TermSelect } from '../terms/TermSelect';
 import { useCurrentTerm } from '../terms/useTerms';
-import { useOffering, useOfferings } from '../offerings/useOfferings';
+import { useOffering } from '../offerings/useOfferings';
+import { SectionSelect } from '../offerings/SectionSelect';
 import { StudentSearchSelect } from '../students/StudentSearchSelect';
 import { useGrades } from './useGrades';
 import { GradeEntryModal, type GradeTarget } from './GradeEntryModal';
@@ -25,28 +26,14 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
   sectionId,
   onSelect,
 }) => {
-  const { user } = useAuth();
   const currentTerm = useCurrentTerm();
   const { data: section, isLoading, error, refetch } = useOffering(sectionId);
   const [chosenTerm, setChosenTerm] = useState<string | null>(null);
   const termId = chosenTerm ?? section?.termId ?? currentTerm.data?.id ?? '';
-  const sections = useOfferings(
-    {
-      termId: termId || undefined,
-      instructorId: user?.role === 'INSTRUCTOR' ? user.id : undefined,
-      sortBy: 'course',
-      sortOrder: 'asc',
-      limit: 100,
-    },
-    !currentTerm.isLoading && (!sectionId || !isLoading),
-  );
   const [target, setTarget] = useState<GradeTarget | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
-  const options = sections.data?.data ?? [];
-  const roster = (section?.enrollments ?? [])
-    .filter((e) => e.status !== 'DROPPED')
-    .sort((a, b) => listName(a.student).localeCompare(listName(b.student)));
+  const roster = rosterByName(section).filter((e) => e.status !== 'DROPPED');
   const graded = roster.filter((e) => e.grade).length;
   const className = section ? `${section.course.code} ${section.section}` : '';
 
@@ -54,7 +41,12 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
     {
       id: 'student',
       header: 'Student',
-      cell: (e) => <span className="font-medium">{listName(e.student)}</span>,
+      cell: (e) => (
+        <>
+          <span className="font-medium">{listName(e.student)}</span>
+          <span className="block text-muted">{e.student.email}</span>
+        </>
+      ),
     },
     {
       id: 'number',
@@ -62,6 +54,7 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
       className: 'whitespace-nowrap tabular-nums',
       cell: (e) => e.student.studentNumber,
     },
+    { id: 'year', header: 'Year', align: 'right', cell: (e) => e.student.yearLevel },
     {
       id: 'grade',
       header: 'Grade',
@@ -79,9 +72,7 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
       header: 'Result',
       cell: (e) => (
         <StatusBadge
-          status={
-            e.grade ? resolveGradeStatus(e.grade.remarks, e.grade.numericGrade) : 'PENDING'
-          }
+          status={e.grade ? resolveGradeStatus(e.grade.remarks, e.grade.numericGrade) : 'PENDING'}
         />
       ),
     },
@@ -116,14 +107,12 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
         data={roster}
         columns={columns}
         isLoading={!!sectionId && isLoading}
-        error={sectionId ? error : sections.error}
-        onRetry={sectionId ? refetch : sections.refetch}
+        error={sectionId ? error : null}
+        onRetry={refetch}
         emptyMessage={
           sectionId
             ? 'Nobody is enrolled in this section'
-            : options.length > 0 || sections.isLoading
-              ? 'Choose a section to see its class list'
-              : 'No sections in this term'
+            : 'Choose a section to see its class list'
         }
         toolbar={
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -135,21 +124,15 @@ const GradeSheet: FC<{ sectionId: string; onSelect: (id: string) => void }> = ({
                   onSelect('');
                 }}
               />
-              <Select
-                aria-label="Section"
+              <SectionSelect
+                termId={termId}
                 value={sectionId}
-                onChange={(e) => {
+                emptyLabel="Choose a section"
+                onChange={(id) => {
                   setSaved(null);
-                  onSelect(e.target.value);
+                  onSelect(id);
                 }}
-              >
-                <option value="">Choose a section</option>
-                {options.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.course.code} {o.section}, {o.course.title}
-                  </option>
-                ))}
-              </Select>
+              />
             </div>
             {section && (
               <div className="flex items-center gap-5">
@@ -182,11 +165,15 @@ const GradeList: FC = () => {
   const list = useListState({ sortBy: 'submittedAt', sortOrder: 'desc' });
   const [termId, setTermId] = useState('');
   const [studentId, setStudentId] = useState('');
+  const [sectionId, setSectionId] = useState('');
+  const [target, setTarget] = useState<GradeTarget | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const { search: _, ...query } = list.query;
   const { data, isLoading, error, refetch } = useGrades({
     ...query,
     termId: termId || undefined,
     studentId: studentId || undefined,
+    courseOfferingId: sectionId || undefined,
   });
 
   const course: ColumnDef<Grade> = {
@@ -234,6 +221,7 @@ const GradeList: FC = () => {
       align: 'right',
       cell: (g) => <span className="font-medium">{gradeText(g)}</span>,
     },
+    { id: 'letter', header: 'Letter', cell: (g) => g.letterGrade },
     {
       id: 'result',
       header: 'Result',
@@ -247,43 +235,91 @@ const GradeList: FC = () => {
       cell: (g) => formatDay(g.submittedAt),
     },
   ];
+  if (!isStudent) {
+    columns.push({
+      id: 'actions',
+      header: 'Actions',
+      align: 'right',
+      cell: (g) =>
+        g.enrollment && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Change grade for ${fullName(g.enrollment.student)}`}
+            onClick={() =>
+              setTarget({
+                enrollmentId: g.enrollmentId,
+                student: g.enrollment!.student,
+                className: `${g.enrollment!.courseOffering.course.code} ${g.enrollment!.courseOffering.section}`,
+                grade: g,
+              })
+            }
+          >
+            Change
+          </Button>
+        ),
+    });
+  }
 
   return (
-    <DataTable
-      caption="Recorded grades"
-      data={data?.data ?? []}
-      columns={columns}
-      {...list.sorting}
-      isLoading={isLoading}
-      error={error}
-      onRetry={refetch}
-      emptyMessage={termId || studentId ? 'No grades match these filters' : 'No grades yet'}
-      pagination={data && { meta: data.meta, ...list.paging }}
-      toolbar={
-        <Filters>
-          {canManage && (
-            <div className="col-span-2 lg:w-80! lg:max-w-80!">
-              <StudentSearchSelect
-                value={studentId}
+    <>
+      {saved && (
+        <Notice tone="ok" onDismiss={() => setSaved(null)}>
+          {saved}
+        </Notice>
+      )}
+      <DataTable
+        caption="Recorded grades"
+        data={data?.data ?? []}
+        columns={columns}
+        {...list.sorting}
+        isLoading={isLoading}
+        error={error}
+        onRetry={refetch}
+        emptyMessage={
+          termId || studentId || sectionId ? 'No grades match these filters' : 'No grades yet'
+        }
+        pagination={data && { meta: data.meta, ...list.paging }}
+        toolbar={
+          <Filters>
+            {canManage && (
+              <div className="col-span-2 lg:w-80! lg:max-w-80!">
+                <StudentSearchSelect
+                  value={studentId}
+                  onChange={(id) => {
+                    setStudentId(id);
+                    list.resetPage();
+                  }}
+                />
+              </div>
+            )}
+            <div className={isStudent ? 'col-span-2 lg:max-w-80!' : ''}>
+              <TermSelect
+                value={termId}
                 onChange={(id) => {
-                  setStudentId(id);
+                  setTermId(id);
+                  setSectionId('');
                   list.resetPage();
                 }}
               />
             </div>
-          )}
-          <div className="col-span-2 lg:max-w-80!">
-            <TermSelect
-              value={termId}
-              onChange={(id) => {
-                setTermId(id);
-                list.resetPage();
-              }}
-            />
-          </div>
-        </Filters>
-      }
-    />
+            {!isStudent && (
+              <SectionSelect
+                termId={termId}
+                value={sectionId}
+                onChange={(id) => {
+                  setSectionId(id);
+                  list.resetPage();
+                }}
+              />
+            )}
+          </Filters>
+        }
+      />
+      {target && (
+        <GradeEntryModal target={target} onClose={() => setTarget(null)} onSaved={setSaved} />
+      )}
+    </>
   );
 };
 
