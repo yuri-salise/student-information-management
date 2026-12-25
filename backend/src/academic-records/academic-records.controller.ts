@@ -23,7 +23,7 @@ export class AcademicRecordsController {
   constructor(private readonly academicRecordsService: AcademicRecordsService) {}
 
   @Get(':studentId/academic-record')
-  @Roles('ADMIN', 'REGISTRAR', 'INSTRUCTOR', 'STUDENT')
+  @Roles('ADMIN', 'REGISTRAR', 'STUDENT')
   @UseGuards(StudentIsolationGuard)
   @ApiOperation({
     summary: 'Get full academic record and transcript aggregate for a student (Object-level guarded)',
@@ -36,7 +36,7 @@ export class AcademicRecordsController {
   })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden if a student account queries another student record.',
+    description: 'Forbidden for instructors, and for students querying another student.',
   })
   @ApiResponse({ status: 404, description: 'Student not found.' })
   getRecord(@Param('studentId') studentId: string) {

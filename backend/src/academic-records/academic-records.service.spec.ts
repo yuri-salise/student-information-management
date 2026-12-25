@@ -80,6 +80,29 @@ describe('AcademicRecordsService', () => {
     expect(record.summary.academicStanding).toBe("Dean's List (First Honors)");
   });
 
+  it('leaves an incomplete grade out of the average and the earned units', async () => {
+    const term = { id: 'term-1', code: 'T1', name: 'Term 1', academicYear: 'Y', semester: '1st' };
+    const course = (code: string) => ({
+      status: 'COMPLETED',
+      courseOffering: { section: 'A', course: { code, title: code, credits: 3 }, term },
+    });
+    mockPrisma.student.findUnique.mockResolvedValue({
+      id: 'stud-1',
+      program: { code: 'BSCS', name: 'Computer Science' },
+      enrollments: [
+        { ...course('CS101'), grade: { numericGrade: 2, remarks: 'Passed' } },
+        { ...course('CS102'), grade: { numericGrade: 1, remarks: 'Incomplete' } },
+      ],
+    });
+
+    const { summary } = await service.getStudentAcademicRecord('stud-1');
+    expect(summary).toMatchObject({
+      cumulativeGpa: 2,
+      totalCreditsAttempted: 6,
+      totalCreditsEarned: 3,
+    });
+  });
+
   it('should throw NotFoundException when student ID does not exist', async () => {
     mockPrisma.student.findUnique.mockResolvedValue(null);
 

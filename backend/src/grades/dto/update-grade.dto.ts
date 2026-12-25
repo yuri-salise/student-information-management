@@ -8,7 +8,7 @@ export class UpdateGradeDto {
   @Type(() => Number)
   @IsNumber({}, { message: 'Numeric grade must be a number' })
   @Min(1.0, { message: 'Numeric grade minimum is 1.0' })
-  @Max(100.0, { message: 'Numeric grade maximum is 100.0' })
+  @Max(5.0, { message: 'Numeric grade maximum is 5.0' })
   numericGrade?: number;
 
   @ApiPropertyOptional({ example: 'A', description: 'Updated letter grade' })

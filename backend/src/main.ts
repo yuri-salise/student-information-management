@@ -1,51 +1,20 @@
-import { NestFactory, Reflector } from '@nestjs/core';
-import { ValidationPipe, UnprocessableEntityException } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
-import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
-import { RolesGuard } from './common/guards/roles.guard.js';
+import { configureApp } from './app.setup.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // 1. Enable CORS for frontend client
+  // Enable CORS for frontend client
   app.enableCors({
     origin: true,
     credentials: true,
   });
 
-  // 2. Global versioned prefix
-  app.setGlobalPrefix('api/v1');
+  configureApp(app);
 
-  // 3. Global validation pipe with 422 UnprocessableEntity semantics
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-      exceptionFactory: (errors) => {
-        const messages = errors.map((err) => {
-          const constraints = err.constraints ? Object.values(err.constraints) : [];
-          return `${err.property}: ${constraints.join(', ')}`;
-        });
-        return new UnprocessableEntityException({
-          message: 'Validation failed',
-          errors: messages,
-        });
-      },
-    }),
-  );
-
-  // 4. Global exception filter for normalized errors
-  app.useGlobalFilters(new AllExceptionsFilter());
-
-  // 5. Global security guards
-  const reflector = app.get(Reflector);
-  app.useGlobalGuards(new JwtAuthGuard(reflector), new RolesGuard(reflector));
-
-  // 6. Swagger / OpenAPI documentation
+  // Swagger / OpenAPI documentation
   const config = new DocumentBuilder()
     .setTitle('Student Information Management System API')
     .setDescription(

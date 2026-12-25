@@ -136,7 +136,7 @@ Cross-cutting concerns belong in common infrastructure:
 
 Use a relational DB with Prisma ORM:
 - **Dedicated Docker Container**: `postgres:17-alpine` managed via [`docker-compose.yml`](./docker-compose.yml), exposed on host port `5433:5432` (`localhost:5433/sims_db`).
-- **Local Fallback**: Windows PostgreSQL 17 on `localhost:5432/sims_db` (using same credentials: `postgres:341648`).
+- **Local Fallback**: Windows PostgreSQL 17 on `localhost:5432/sims_db` (using same credentials: `postgres:<your-password>`).
 - **Connection pooling**: Managed via `@prisma/adapter-pg` and `pg.Pool`.
 
 

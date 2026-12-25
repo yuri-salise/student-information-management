@@ -30,6 +30,20 @@ describe('StudentsService', () => {
   });
 
   describe('findAll', () => {
+    it.each([
+      ['yes', { not: null }],
+      ['no', null],
+    ] as const)('should filter by portalLogin=%s', async (portalLogin, userId) => {
+      mockPrisma.student.count.mockResolvedValue(0);
+      mockPrisma.student.findMany.mockResolvedValue([]);
+
+      await service.findAll({ portalLogin });
+
+      expect(mockPrisma.student.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ userId }) }),
+      );
+    });
+
     it('should return paginated students with metadata envelope', async () => {
       mockPrisma.student.count.mockResolvedValue(25);
       mockPrisma.student.findMany.mockResolvedValue([
@@ -233,5 +247,21 @@ describe('StudentsService', () => {
       expect(result.message).toContain('successfully deleted');
       expect(mockPrisma.student.delete).toHaveBeenCalledWith({ where: { id: 's1' } });
     });
+  });
+
+  it('only links a student login, so a registrar cannot reach a staff account', async () => {
+    mockPrisma.student.findUnique.mockResolvedValue({ id: 's1', studentNumber: '2024-00001' });
+    mockPrisma.user.findUnique = vi.fn().mockResolvedValue({ id: 'admin-1', role: 'ADMIN' });
+
+    await expect(
+      service.update('s1', { userId: 'admin-1', email: 'new@example.test' }),
+    ).rejects.toThrow(/Only a student login/);
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it('asks for a portal password instead of using a default one', async () => {
+    await expect(
+      service.create({ createPortalAccount: true, programId: 'p1' } as any),
+    ).rejects.toThrow(/initial password/);
   });
 });

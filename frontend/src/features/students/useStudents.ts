@@ -6,8 +6,6 @@ import type {
   CreateStudentDto,
   UpdateStudentDto,
   PaginatedResult,
-  Program,
-  AcademicRecord,
 } from '../../types';
 
 export function useStudents(query: StudentQuery = {}) {
@@ -25,36 +23,10 @@ export function useStudent(id?: string | null) {
   });
 }
 
-export function useStudentAcademicRecord(studentId?: string | null) {
-  return useQuery<AcademicRecord | null>({
-    queryKey: ['students', studentId, 'academic-record'],
-    queryFn: async () => {
-      if (!studentId) return null;
-      try {
-        return await apiClient.get<AcademicRecord, AcademicRecord>(
-          `/students/${studentId}/academic-record`,
-        );
-      } catch {
-        return null;
-      }
-    },
-    enabled: !!studentId,
-  });
-}
-
-export function usePrograms() {
-  return useQuery<Program[]>({
-    queryKey: ['programs'],
-    queryFn: () => apiClient.get('/programs'),
-    staleTime: 5 * 60 * 1000,
-  });
-}
-
 export function useCreateStudent() {
   const queryClient = useQueryClient();
   return useMutation<Student, Error, CreateStudentDto>({
-    mutationFn: (data: CreateStudentDto) =>
-      apiClient.post<Student, Student>('/students', data),
+    mutationFn: (data: CreateStudentDto) => apiClient.post<Student, Student>('/students', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['students'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });

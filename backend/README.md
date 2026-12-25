@@ -47,7 +47,7 @@ Ensure the PostgreSQL container is running:
 docker run -d \
   --name sims-postgres \
   -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_PASSWORD=<choose-a-password> \
   -e POSTGRES_DB=sims_db \
   -p 5433:5432 \
   postgres:17-alpine
@@ -60,20 +60,22 @@ docker run -d \
 cp .env.example .env
 ```
 
-Ensure `.env` contains:
+Then edit `.env`. Every `replace-me` must be filled in; the API and the seed stop with a clear message if `DATABASE_URL` or `JWT_SECRET` is missing.
+
 ```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5433/sims_db?schema=public"
-JWT_SECRET="super-secret-development-jwt-key"
+DATABASE_URL="postgresql://postgres:<your-password>@localhost:5433/sims_db?schema=public"
+JWT_SECRET="<output of: node -p \"crypto.randomBytes(32).toString('hex')\">"
 PORT=3000
 ```
 
-### 3. Database Migration & Realistic Seeding
+### 3. Schema and Demo Data
 
 ```bash
-# Run migrations
-npx prisma migrate deploy
+# Create the tables
+npx prisma db push
 
-# Seed initial academic dataset (100 students, 20 courses, 20 offerings, 200 enrollments, 100 grades)
+# Load fictional demo data. This deletes every existing row first,
+# and refuses to run when NODE_ENV=production.
 npx prisma db seed
 ```
 
@@ -110,7 +112,7 @@ pnpm test:watch
 pnpm test:cov
 ```
 
-Current test suite status: **8 test suites**, **45 passed**, covering authentication, bcrypt hashing, object-level isolation guards, duplicate enrollment guardrails, grading scale validation, and GPA computation.
+Current test suite status: **10 unit files with 72 tests** and **2 end-to-end files with 14 tests**, covering authentication, bcrypt hashing, object-level isolation guards, duplicate enrollment guardrails, grading scale validation, and GPA computation.
 
 ---
 

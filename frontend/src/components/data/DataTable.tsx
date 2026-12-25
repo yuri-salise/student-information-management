@@ -1,285 +1,169 @@
 import type { ReactNode } from 'react';
-import { ArrowUpDown, ArrowUp, ArrowDown, Inbox } from 'lucide-react';
-import { Pagination } from './Pagination';
-import type { PaginatedMeta } from '../../types/api';
+import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Pagination, type PaginationProps } from './Pagination';
+import { Button } from '../ui/Button';
 
 export interface ColumnDef<T> {
-  id?: string;
-  header: ReactNode | ((ctx: { column: ColumnDef<T> }) => ReactNode);
-  accessorKey?: keyof T & string;
-  accessor?: (row: T, index: number) => ReactNode;
-  cell?: (row: T, index: number) => ReactNode;
-  sortable?: boolean;
+  /** Use the id `actions` for the column that holds row buttons. */
+  id: string;
+  header: string;
+  cell: (row: T) => ReactNode;
+  /** Set to make the column sortable by this API field. */
   sortKey?: string;
-  align?: 'left' | 'center' | 'right';
+  align?: 'left' | 'right';
   className?: string;
-  headerClassName?: string;
-  width?: string;
 }
 
 export interface DataTableProps<T> {
+  caption: string;
   data: T[];
+  /** The first column names the record; on a phone it becomes the heading of the row. */
   columns: ColumnDef<T>[];
-  keyExtractor?: (item: T, index: number) => string | number;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
-  onSort?: (columnKey: string, order: 'asc' | 'desc') => void;
+  onSort?: (sortKey: string, order: 'asc' | 'desc') => void;
   isLoading?: boolean;
-  loadingRowCount?: number;
-  emptyMessage?: ReactNode;
+  error?: unknown;
+  onRetry?: () => void;
+  emptyMessage: string;
   emptyDescription?: ReactNode;
-  emptyIcon?: ReactNode;
   emptyAction?: ReactNode;
-  pagination?: {
-    meta: PaginatedMeta;
-    onPageChange: (page: number) => void;
-    onLimitChange?: (limit: number) => void;
-    limitOptions?: number[];
-  };
+  pagination?: PaginationProps;
   toolbar?: ReactNode;
-  onRowClick?: (item: T) => void;
-  className?: string;
 }
 
-const alignClasses: Record<'left' | 'center' | 'right', string> = {
-  left: 'text-left',
-  center: 'text-center',
-  right: 'text-right',
-};
+const Message = ({
+  title,
+  description,
+  action,
+  isError = false,
+}: {
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+  isError?: boolean;
+}) => (
+  <div role={isError ? 'alert' : undefined} className="border-t border-line px-4 py-12 text-center">
+    <p className={`font-medium ${isError ? 'text-bad' : ''}`}>{title}</p>
+    {description && <p className="mx-auto mt-1 max-w-sm text-muted">{description}</p>}
+    {action && <div className="mt-4">{action}</div>}
+  </div>
+);
 
-export function DataTable<T>({
+export function DataTable<T extends { id: string }>({
+  caption,
   data,
   columns,
-  keyExtractor,
   sortBy,
   sortOrder,
   onSort,
   isLoading = false,
-  loadingRowCount = 5,
-  emptyMessage = 'No records found.',
+  error,
+  onRetry,
+  emptyMessage,
   emptyDescription,
-  emptyIcon,
   emptyAction,
   pagination,
   toolbar,
-  onRowClick,
-  className = '',
 }: DataTableProps<T>) {
-  const getKey = (item: T, index: number): string | number => {
-    if (keyExtractor) return keyExtractor(item, index);
-    if (typeof item === 'object' && item !== null && 'id' in item) {
-      const withId = item as { id: string | number };
-      return withId.id;
-    }
-    return index;
-  };
-
-  const getSortKey = (col: ColumnDef<T>): string | undefined => {
-    return col.sortKey || col.id || col.accessorKey;
-  };
-
-  const handleHeaderClick = (col: ColumnDef<T>) => {
-    if (!col.sortable || !onSort) return;
-    const key = getSortKey(col);
-    if (!key) return;
-
-    if (sortBy === key) {
-      onSort(key, sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      onSort(key, 'asc');
-    }
-  };
-
-  const renderCellValue = (col: ColumnDef<T>, row: T, rowIndex: number): ReactNode => {
-    if (col.cell) {
-      return col.cell(row, rowIndex);
-    }
-    if (col.accessor) {
-      return col.accessor(row, rowIndex);
-    }
-    if (col.accessorKey) {
-      const val = row[col.accessorKey];
-      if (val === null || val === undefined) return '—';
-      return String(val);
-    }
-    return null;
-  };
+  const failed = !!error && !isLoading;
+  const rows = failed ? [] : data;
 
   return (
-    <div
-      className={`w-full bg-maroon-dark/95 rounded-xl border border-garnet/40 shadow-lg overflow-hidden text-champagne ${className}`}
-    >
-      {/* Optional Toolbar Slot */}
-      {toolbar && (
-        <div className="p-4 border-b border-maroon/60 bg-canvas-surface/80">{toolbar}</div>
-      )}
+    <section className="overflow-hidden rounded-lg border border-line bg-surface">
+      {toolbar && <div className="border-b border-line p-3">{toolbar}</div>}
 
-      {/* Table Container */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          {/* Table Header */}
+      <div className="overflow-x-auto" aria-busy={isLoading}>
+        <table className="data-table stack w-full border-collapse text-left">
+          <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-maroon/60 bg-canvas-surface text-xs font-semibold uppercase tracking-wider text-champagne select-none">
-              {columns.map((col, idx) => {
-                const align = col.align || 'left';
-                const sortKey = getSortKey(col);
-                const isCurrentSort = !!sortKey && sortBy === sortKey;
-                const headerContent =
-                  typeof col.header === 'function' ? col.header({ column: col }) : col.header;
-
-                const ariaSort = !col.sortable
-                  ? undefined
-                  : isCurrentSort
-                  ? sortOrder === 'asc'
-                    ? 'ascending'
-                    : 'descending'
-                  : 'none';
-
+            <tr className="border-b border-line bg-sunken text-muted">
+              {columns.map((col) => {
+                const active = !!col.sortKey && sortBy === col.sortKey;
+                const Icon = !active ? ArrowUpDown : sortOrder === 'asc' ? ArrowUp : ArrowDown;
                 return (
                   <th
-                    key={col.id || col.accessorKey || idx}
+                    key={col.id}
                     scope="col"
-                    aria-sort={ariaSort}
-                    style={{ width: col.width }}
-                    className={`px-4 py-3.5 ${alignClasses[align]} ${
-                      col.headerClassName || ''
-                    }`}
+                    aria-sort={
+                      active ? (sortOrder === 'asc' ? 'ascending' : 'descending') : undefined
+                    }
+                    className={`font-medium whitespace-nowrap ${col.align === 'right' ? 'text-right' : ''} ${col.className ?? ''}`}
                   >
-                    {col.sortable ? (
+                    {col.id === 'actions' ? (
+                      <span className="sr-only">{col.header}</span>
+                    ) : col.sortKey && onSort ? (
                       <button
                         type="button"
-                        onClick={() => handleHeaderClick(col)}
-                        className={`inline-flex items-center gap-1.5 hover:text-flame transition-colors cursor-pointer group focus:outline-none focus:text-flame ${
-                          align === 'center'
-                            ? 'mx-auto'
-                            : align === 'right'
-                            ? 'ml-auto'
-                            : ''
-                        }`}
+                        onClick={() =>
+                          onSort(col.sortKey!, active && sortOrder === 'asc' ? 'desc' : 'asc')
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-sm hover:text-ink ${active ? 'text-ink' : ''}`}
                       >
-                        <span className="font-semibold">{headerContent}</span>
-                        <span className="shrink-0">
-                          {isCurrentSort ? (
-                            sortOrder === 'asc' ? (
-                              <ArrowUp
-                                className="w-3.5 h-3.5 text-flame"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <ArrowDown
-                                className="w-3.5 h-3.5 text-flame"
-                                aria-hidden="true"
-                              />
-                            )
-                          ) : (
-                            <ArrowUpDown
-                              className="w-3.5 h-3.5 text-champagne-dark opacity-60 group-hover:opacity-100 transition-opacity"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </span>
+                        {col.header}
+                        <Icon
+                          className={`size-3.5 ${active ? '' : 'opacity-50'}`}
+                          aria-hidden="true"
+                        />
                       </button>
                     ) : (
-                      <span>{headerContent}</span>
+                      col.header
                     )}
                   </th>
                 );
               })}
             </tr>
           </thead>
-
-          {/* Table Body */}
-          <tbody className="divide-y divide-maroon/40 bg-canvas-surface/40 text-sm text-champagne">
-            {isLoading ? (
-              // Loading Skeleton Rows
-              Array.from({ length: loadingRowCount }).map((_, rowIdx) => (
-                <tr key={`skeleton-${rowIdx}`} className="animate-pulse">
-                  {columns.map((col, colIdx) => (
-                    <td
-                      key={`skeleton-cell-${rowIdx}-${colIdx}`}
-                      style={{ width: col.width }}
-                      className={`px-4 py-3.5 ${alignClasses[col.align || 'left']}`}
-                    >
-                      <div
-                        className={`h-4 bg-maroon/60 rounded-md ${
-                          colIdx % 3 === 0 ? 'w-2/3' : colIdx % 2 === 0 ? 'w-1/2' : 'w-4/5'
-                        }`}
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            ) : data.length === 0 ? (
-              // Empty State
-              <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center">
-                  <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
-                    {emptyIcon ? (
-                      <div className="mb-3">{emptyIcon}</div>
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-maroon/60 border border-garnet/40 flex items-center justify-center mb-3 text-champagne-muted">
-                        <Inbox className="w-6 h-6" aria-hidden="true" />
-                      </div>
-                    )}
-                    <h4 className="text-sm font-semibold text-champagne-light tracking-tight">
-                      {emptyMessage}
-                    </h4>
-                    {emptyDescription && (
-                      <p className="text-xs text-champagne-muted mt-1 leading-relaxed">
-                        {emptyDescription}
-                      </p>
-                    )}
-                    {emptyAction && <div className="mt-4">{emptyAction}</div>}
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              // Data Rows
-              data.map((row, rowIdx) => {
-                const rowKey = getKey(row, rowIdx);
-                const isClickable = !!onRowClick;
-
-                return (
-                  <tr
-                    key={rowKey}
-                    onClick={() => isClickable && onRowClick(row)}
-                    className={`transition-colors ${
-                      isClickable
-                        ? 'cursor-pointer hover:bg-garnet/30 active:bg-garnet/50'
-                        : 'hover:bg-maroon/40'
-                    }`}
-                  >
-                    {columns.map((col, colIdx) => {
-                      const align = col.align || 'left';
-                      return (
-                        <td
-                          key={col.id || col.accessorKey || colIdx}
-                          style={{ width: col.width }}
-                          className={`px-4 py-3.5 ${alignClasses[align]} ${
-                            col.className || ''
-                          }`}
-                        >
-                          {renderCellValue(col, row, rowIdx)}
-                        </td>
-                      );
-                    })}
+          <tbody>
+            {isLoading
+              ? Array.from({ length: 8 }, (_, i) => (
+                  <tr key={i} aria-hidden="true">
+                    {columns.map((col) => (
+                      <td key={col.id}>
+                        <span className="block h-5 w-3/4 rounded bg-sunken" />
+                      </td>
+                    ))}
                   </tr>
-                );
-              })
-            )}
+                ))
+              : rows.map((row) => (
+                  <tr key={row.id} className="hover:bg-sunken/70">
+                    {columns.map((col, i) => (
+                      <td
+                        key={col.id}
+                        data-label={i > 0 && col.id !== 'actions' ? col.header : undefined}
+                        className={`${i === 0 ? 'cell-title' : ''} ${col.id === 'actions' ? 'cell-actions' : ''} ${col.align === 'right' ? 'text-right tabular-nums' : ''} ${col.className ?? ''}`}
+                      >
+                        {/* One child, because a phone lays the cell out as label and value */}
+                        <div>{col.cell(row)}</div>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
           </tbody>
         </table>
       </div>
 
-      {/* Integrated Pagination */}
-      {pagination && (
-        <Pagination
-          meta={pagination.meta}
-          onPageChange={pagination.onPageChange}
-          onLimitChange={pagination.onLimitChange}
-          limitOptions={pagination.limitOptions}
+      {failed ? (
+        <Message
+          isError
+          title="This list could not be loaded"
+          description={error instanceof Error ? error.message : 'The server did not answer.'}
+          action={
+            onRetry && (
+              <Button variant="outline" onClick={onRetry}>
+                Try again
+              </Button>
+            )
+          }
         />
+      ) : (
+        !isLoading &&
+        rows.length === 0 && (
+          <Message title={emptyMessage} description={emptyDescription} action={emptyAction} />
+        )
       )}
-    </div>
+
+      {pagination && !failed && <Pagination {...pagination} />}
+    </section>
   );
 }

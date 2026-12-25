@@ -35,7 +35,7 @@ export class CoursesService {
         where,
         skip,
         take: limit,
-        orderBy: { [orderByField]: sortOrder },
+        orderBy: [{ [orderByField]: sortOrder }, { code: 'asc' }],
         include: {
           _count: {
             select: { offerings: true },

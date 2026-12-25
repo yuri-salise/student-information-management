@@ -1,340 +1,111 @@
-import { useState, useEffect, useRef, type FC, type FormEvent, type ChangeEvent } from 'react';
-import { AlertCircle, AlertTriangle, Eye, EyeOff } from 'lucide-react';
-import { Modal } from '../../components/ui/Modal';
-import { Input } from '../../components/ui/Input';
-import { Select } from '../../components/ui/Select';
-import { Button } from '../../components/ui/Button';
-import { AppError } from '../../api/errors';
-import { useCreateUser, useUpdateUser } from './useUsers';
+import type { FC } from 'react';
+import { Checkbox, FieldRow, FormDialog, Input, Select } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
+import { useForm } from '../../hooks/useForm';
+import { ROLE_LABELS } from '../../utils';
+import { useCreateUser, useUpdateUser } from './useUsers';
 import type { UserDetails, UserRole } from '../../types';
 
 export interface UserFormModalProps {
-  isOpen: boolean;
+  user: UserDetails | null;
   onClose: () => void;
-  user?: UserDetails | null;
-  defaultRole?: UserRole;
-  onSuccess?: (user: UserDetails) => void;
+  onSaved: (user: UserDetails) => void;
 }
 
-interface FormDataState {
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: UserRole;
-  password: string;
-  isActive: boolean;
-}
-
-const initialFormData: FormDataState = {
-  firstName: '',
-  lastName: '',
-  email: '',
-  role: 'INSTRUCTOR',
-  password: '',
-  isActive: true,
-};
-
-export const UserFormModal: FC<UserFormModalProps> = ({
-  isOpen,
-  onClose,
-  user,
-  defaultRole = 'INSTRUCTOR',
-  onSuccess,
-}) => {
+export const UserFormModal: FC<UserFormModalProps> = ({ user, onClose, onSaved }) => {
   const { user: currentUser } = useAuth();
-  const isEditMode = !!user;
+  const createUser = useCreateUser();
+  const updateUser = useUpdateUser();
 
-  const createMutation = useCreateUser();
-  const updateMutation = useUpdateUser();
-  const isSubmitting = createMutation.isPending || updateMutation.isPending;
-
-  const effectiveDefaultRole: UserRole =
-    currentUser?.role !== 'ADMIN' && (defaultRole === 'REGISTRAR' || defaultRole === 'ADMIN')
-      ? 'INSTRUCTOR'
-      : defaultRole;
-
-  const [formData, setFormData] = useState<FormDataState>({
-    ...initialFormData,
-    role: effectiveDefaultRole,
+  const form = useForm({
+    firstName: user?.firstName ?? '',
+    lastName: user?.lastName ?? '',
+    email: user?.email ?? '',
+    role: user?.role ?? 'INSTRUCTOR',
+    password: '',
+    active: (user?.isActive ?? true) ? 'yes' : '',
   });
-  const [showPassword, setShowPassword] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [conflictError, setConflictError] = useState<string | null>(null);
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  type Values = typeof form.values;
 
-  const prevOpenRef = useRef(false);
-  const prevUserIdRef = useRef<string | undefined>(undefined);
+  // Only an administrator may hand out administrator or registrar access
+  const roles = (Object.keys(ROLE_LABELS) as UserRole[]).filter(
+    (role) =>
+      currentUser?.role === 'ADMIN' ||
+      role === 'INSTRUCTOR' ||
+      role === 'STUDENT' ||
+      role === user?.role,
+  );
 
-  useEffect(() => {
-    const isTransitioningToOpen = isOpen && !prevOpenRef.current;
-    const isUserChanging = isOpen && user?.id !== prevUserIdRef.current;
-
-    if (isTransitioningToOpen || isUserChanging) {
-      if (user) {
-        setFormData({
-          firstName: user.firstName || '',
-          lastName: user.lastName || '',
-          email: user.email || '',
-          role: user.role || 'INSTRUCTOR',
-          password: '',
-          isActive: user.isActive ?? true,
-        });
-      } else {
-        setFormData({
-          ...initialFormData,
-          role: effectiveDefaultRole,
-        });
-      }
-      setShowPassword(false);
-      setFieldErrors({});
-      setConflictError(null);
-      setGeneralError(null);
-    }
-
-    prevOpenRef.current = isOpen;
-    prevUserIdRef.current = user?.id;
-  }, [isOpen, user, defaultRole]);
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    const checked = (e.target as HTMLInputElement).checked;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
-
-    if (fieldErrors[name]) {
-      setFieldErrors((prev) => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-    }
-    if (conflictError) setConflictError(null);
-    if (generalError) setGeneralError(null);
-  };
-
-  const validate = (): boolean => {
+  const validate = (v: Values) => {
     const errors: Record<string, string> = {};
-
-    if (!formData.firstName.trim()) {
-      errors.firstName = 'First name is required.';
+    if (!v.firstName.trim()) errors.firstName = 'Enter the first name';
+    if (!v.lastName.trim()) errors.lastName = 'Enter the last name';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) {
+      errors.email = 'Enter a full email address';
     }
-    if (!formData.lastName.trim()) {
-      errors.lastName = 'Last name is required.';
+    if ((!user || v.password) && v.password.length < 6) {
+      errors.password = 'Use at least 6 characters';
     }
-    if (!formData.email.trim()) {
-      errors.email = 'Email address is required.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      errors.email = 'Please enter a valid email address.';
-    }
-
-    if (!isEditMode) {
-      if (!formData.password) {
-        errors.password = 'Initial password is required.';
-      } else if (formData.password.length < 6) {
-        errors.password = 'Password must be at least 6 characters.';
-      }
-    } else if (formData.password && formData.password.length < 6) {
-      errors.password = 'Password must be at least 6 characters if updating.';
-    }
-
-    setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setConflictError(null);
-    setGeneralError(null);
-
-    if (!validate()) return;
-
-    try {
-      if (isEditMode && user) {
-        const payload: any = {
-          firstName: formData.firstName.trim(),
-          lastName: formData.lastName.trim(),
-          email: formData.email.trim().toLowerCase(),
-          role: formData.role,
-          isActive: formData.isActive,
-        };
-        if (formData.password) {
-          payload.password = formData.password;
-        }
-
-        const updated = await updateMutation.mutateAsync({
+  const save = async (v: Values) => {
+    const shared = {
+      firstName: v.firstName.trim(),
+      lastName: v.lastName.trim(),
+      email: v.email.trim().toLowerCase(),
+      role: v.role as UserRole,
+      isActive: !!v.active,
+    };
+    const saved = user
+      ? await updateUser.mutateAsync({
           id: user.id,
-          data: payload,
-        });
-        onSuccess?.(updated);
-        onClose();
-      } else {
-        const created = await createMutation.mutateAsync({
-          firstName: formData.firstName.trim(),
-          lastName: formData.lastName.trim(),
-          email: formData.email.trim().toLowerCase(),
-          role: formData.role,
-          password: formData.password,
-          isActive: formData.isActive,
-        });
-        onSuccess?.(created);
-        onClose();
-      }
-    } catch (err: any) {
-      if (err instanceof AppError) {
-        if (err.statusCode === 409) {
-          setConflictError(err.message || 'A user with this email address already exists.');
-        } else if (err.statusCode === 422 && err.fieldErrors) {
-          setFieldErrors(err.fieldErrors);
-        } else if (err.statusCode === 403) {
-          setGeneralError(err.message || 'You do not have permission to perform this action.');
-        } else {
-          setGeneralError(err.message || 'An unexpected error occurred. Please try again.');
-        }
-      } else {
-        setGeneralError('Network error or server unavailable. Please try again.');
-      }
-    }
+          data: { ...shared, password: v.password || undefined },
+        })
+      : await createUser.mutateAsync({ ...shared, password: v.password });
+    onSaved(saved);
+    onClose();
   };
-
-  // Role options filter: only ADMIN can assign REGISTRAR or ADMIN role
-  const roleOptions: { value: UserRole; label: string }[] = [
-    { value: 'INSTRUCTOR', label: 'Instructor / Faculty' },
-    { value: 'STUDENT', label: 'Student' },
-    ...(currentUser?.role === 'ADMIN'
-      ? [
-          { value: 'REGISTRAR' as UserRole, label: 'Registrar / Staff' },
-          { value: 'ADMIN' as UserRole, label: 'Administrator' },
-        ]
-      : []),
-  ];
 
   return (
-    <Modal
-      isOpen={isOpen}
+    <FormDialog
+      title={user ? 'Edit user' : 'Add a user'}
+      submitText={user ? 'Save changes' : 'Add user'}
+      isSaving={form.isSaving}
+      error={form.formError}
+      onSubmit={form.onSubmit(validate, save)}
       onClose={onClose}
-      title={isEditMode ? 'Edit User Account' : 'Create User Account'}
-      size="md"
     >
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {conflictError && (
-          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-flame-dark/20 border border-flame/40 text-flame text-sm">
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-            <div className="flex-1 font-medium">{conflictError}</div>
-          </div>
-        )}
-
-        {generalError && (
-          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-garnet-dark/20 border border-garnet/40 text-rose-300 text-sm">
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-            <div className="flex-1">{generalError}</div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-4">
-          <Input
-            label="First Name"
-            name="firstName"
-            value={formData.firstName}
-            onChange={handleChange}
-            placeholder="e.g. Alan"
-            required
-            error={fieldErrors.firstName}
-          />
-
-          <Input
-            label="Last Name"
-            name="lastName"
-            value={formData.lastName}
-            onChange={handleChange}
-            placeholder="e.g. Turing"
-            required
-            error={fieldErrors.lastName}
-          />
-        </div>
-
-        <Input
-          label="Email Address"
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          placeholder="e.g. alan.turing@sims.edu"
-          required
-          error={fieldErrors.email}
-          helperText="Used for system authentication and notifications."
-        />
-
-        <div className="grid grid-cols-2 gap-4 items-start">
-          <Select
-            label="System Role"
-            name="role"
-            value={formData.role}
-            onChange={handleChange}
-            options={roleOptions}
-            required
-            error={fieldErrors.role}
-          />
-
-          <div className="pt-7">
-            <label className="flex items-center gap-2.5 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                name="isActive"
-                checked={formData.isActive}
-                onChange={handleChange}
-                className="w-4 h-4 rounded border-maroon/60 bg-maroon-dark text-flame focus:ring-flame"
-              />
-              <span className="text-sm font-medium text-champagne">Account is Active</span>
-            </label>
-            <p className="text-xs text-champagne/60 mt-1 pl-6">
-              Inactive accounts cannot log into the portal.
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <label className="block text-sm font-medium text-champagne">
-            {isEditMode ? 'New Password (leave blank to keep current)' : 'Account Password'}
-            {!isEditMode && <span className="text-flame ml-1">*</span>}
-          </label>
-          <div className="relative">
-            <input
-              type={showPassword ? 'text' : 'password'}
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder={isEditMode ? '••••••••' : 'Enter secure password (min 6 chars)'}
-              required={!isEditMode}
-              className={`w-full px-3.5 py-2 pr-10 rounded-lg bg-maroon-dark/60 border ${
-                fieldErrors.password ? 'border-flame' : 'border-maroon/60'
-              } text-champagne placeholder-champagne/40 focus:outline-none focus:ring-1 focus:ring-flame text-sm`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-champagne/60 hover:text-champagne transition-colors"
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-          {fieldErrors.password && (
-            <p className="text-xs text-flame mt-1">{fieldErrors.password}</p>
-          )}
-        </div>
-
-        <div className="flex justify-end gap-3 pt-4 border-t border-maroon/60">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" isLoading={isSubmitting}>
-            {isEditMode ? 'Save Changes' : 'Create Account'}
-          </Button>
-        </div>
-      </form>
-    </Modal>
+      <FieldRow>
+        <Input label="First name" required {...form.field('firstName')} />
+        <Input label="Last name" required {...form.field('lastName')} />
+      </FieldRow>
+      <Input label="Email" type="email" required {...form.field('email')} />
+      <Select
+        label="Role"
+        required
+        helperText={
+          form.values.role === 'STUDENT' && !user
+            ? "Use the email on the student's record, so the login is linked to it."
+            : undefined
+        }
+        options={roles.map((role) => ({ value: role, label: ROLE_LABELS[role] }))}
+        {...form.field('role')}
+      />
+      <Input
+        label={user ? 'New password' : 'First password'}
+        type="password"
+        required={!user}
+        autoComplete="new-password"
+        helperText={user ? 'Leave empty to keep the current one.' : 'At least 6 characters.'}
+        {...form.field('password')}
+      />
+      <Checkbox
+        label="Can sign in"
+        checked={!!form.values.active}
+        disabled={user?.id === currentUser?.id}
+        onChange={(on) => form.setValue('active', on ? 'yes' : '')}
+      />
+    </FormDialog>
   );
 };

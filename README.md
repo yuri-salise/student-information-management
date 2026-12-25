@@ -7,14 +7,14 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Prisma ORM](https://img.shields.io/badge/Prisma-7.10-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Vitest](https://img.shields.io/badge/Vitest-115_Tests_Passing-729B1B?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-142_Tests_Passing-729B1B?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0_Swagger-85EA2D?style=flat-square&logo=swagger&logoColor=black)](http://localhost:3000/api/docs)
 [![License](https://img.shields.io/badge/License-Academic-blue?style=flat-square)](#license)
 
 A full-stack, enterprise-grade academic administration platform engineered as a decoupled two-tier application:
 
 - **`backend/`** — Authoritative NestJS 12 REST API backed by PostgreSQL 17 via Prisma ORM, featuring JWT authentication, role-based authorization, object-level student data isolation (`StudentIsolationGuard`), DTO validation with 422 error mapping, and interactive Swagger/OpenAPI 3.0 documentation.
-- **`frontend/`** — Modern React 19 Single Page Application (SPA) powered by Vite 8 and Tailwind CSS v4, consuming the backend API over HTTP with centralized token management, server-state caching (TanStack Query v5), accessible modal dialogs, collegiate crimson/champagne theme, Poppins typography, and official printable transcript export.
+- **`frontend/`** — Modern React 19 Single Page Application (SPA) powered by Vite 8 and Tailwind CSS v4, consuming the backend API over HTTP with centralized token management, server-state caching (TanStack Query v5), native dialogs that keep keyboard focus, a light theme by default with a dark option, and a printable academic record.
 
 ---
 
@@ -68,20 +68,20 @@ A full-stack, enterprise-grade academic administration platform engineered as a 
 | **Backend REST API** | NestJS 12, Node.js 22, TypeScript 5.7, Prisma ORM 7.10, PostgreSQL 17, Passport JWT, Bcrypt, Class-Validator, Class-Transformer, Swagger (OpenAPI 3.0), Vitest |
 | **Frontend Client SPA** | React 19.3, Vite 8.2, TypeScript 6.0, Tailwind CSS v4.3 (`@tailwindcss/vite`), TanStack Query v5.102, Axios 1.20, React Router 7.18, Lucide React, Vitest 5.0 |
 | **Database & Runtime** | PostgreSQL 17 Alpine (Docker), Connection Pooling (`@prisma/adapter-pg` + `pg`), PNPM Monorepo Workspaces |
-| **Typography & Theme** | Google Fonts (**Poppins** 300–700 weights), Tailwind v4 Theme Variables (Collegiate Dark Crimson & Warm Champagne, Light Mode) |
+| **Typography & Theme** | Public Sans, Tailwind v4 theme variables, light by default with a dark option |
 
 ---
 
 ## Seeded Demo Credentials
 
-The database comes pre-seeded with 4 distinct roles, **100 students**, **20 courses**, **2 academic terms**, **20 offerings**, **200 enrollments**, and **100 official grades**. The login screen features a **One-Click Demo Account Picker** for instant testing and evaluation:
+The database comes pre-seeded with 4 distinct roles, **160 students**, **40 courses**, **4 academic terms**, **86 offerings**, **1,266 enrollments**, and **1,062 grades**, all fictional. The login screen features a **One-Click Demo Account Picker** for instant testing and evaluation:
 
 | Role | Email | Password | Scope & Responsibilities |
 |---|---|---|---|
 | **Administrator** | `admin@sims.edu` | `Password123!` | Complete administrative access; create, update, and delete programs, courses, terms, offerings, user accounts, and faculty credentials. |
 | **Registrar** | `registrar@sims.edu` | `Password123!` | Academic registry management; student admission, catalog maintenance, term scheduling, course offering management, and grade auditing. |
 | **Instructor** | `instructor.smith@sims.edu` | `Password123!` | Faculty portal; view assigned course offerings, student roster inspection, and numerical grading sheet submission (1.00–5.00). |
-| **Student** | `student.demo@sims.edu` | `Password123!` | Student portal (**Yuri Salise** — `2024-00001`); self-service enrollment, course drop, enrolled classes, grade report card, and official printable transcript. |
+| **Student** | `student.demo@sims.edu` | `Password123!` | Student portal (**Mara Villanueva**); self-service enrollment, course drop, enrolled classes, grade report card, and official printable transcript. |
 
 ---
 
@@ -89,7 +89,7 @@ The database comes pre-seeded with 4 distinct roles, **100 students**, **20 cour
 
 | Resource / Screen | Route | ADMIN | REGISTRAR | INSTRUCTOR | STUDENT |
 |---|---|:---:|:---:|:---:|:---:|
-| **Dashboard** | `/dashboard` | System KPIs | Registrar KPIs | Assigned Sections | Personal Stats & GPA |
+| **Dashboard** | `/dashboard` | Work That Needs Action | Work That Needs Action | Own Sections & Missing Grades | Current Classes & GPA |
 | **Users & Faculty** | `/users` | Full CRUD | CRUD (Protected Staff) | ❌ Forbidden (403) | ❌ Forbidden (403) |
 | **Students Registry** | `/students` | Full CRUD | Full CRUD | View Directory | ❌ Forbidden (403) |
 | **Degree Programs** | `/programs` | Full CRUD | CRUD (No Deletion) | View Only | View Only |
@@ -97,20 +97,20 @@ The database comes pre-seeded with 4 distinct roles, **100 students**, **20 cour
 | **Academic Terms** | `/terms` | Full CRUD | CRUD (No Deletion) | View Only | View Only |
 | **Course Offerings** | `/offerings` | Full CRUD | CRUD (No Deletion) | View / Rosters | View / Capacity |
 | **Enrollments** | `/enrollments` | Manage All | Manage All | View Assigned | Self-Enroll / Drop |
-| **Grades** | `/grades` | View All | View All | Enter / Edit Grades | View Report Card |
+| **Grades** | `/grades` | Enter / Edit All | Enter / Edit All | Enter / Edit Grades | View Report Card |
 | **Academic Record** | `/academic-record` | Search Any Student | Search Any Student | ❌ Forbidden (403) | Personal Transcript |
 
 ---
 
 ## Key Functional Highlights
 
-- **Dynamic Student Dashboard**: Personalized greeting with real-time academic progress metrics, current term enrollments, cumulative GPA, and earned credits.
+- **Dashboards That Show Work**: Registrars see missing grades, sections without an instructor, full sections and students without a login. Instructors see the grades they still owe. Students see this semester's classes and their average.
 - **Flagship Student Directory**: Multi-criteria search (by name, student number, or email), status and program filtering, server-side sorting, and paginated navigation.
-- **Live Course Offering Capacity**: Visual seat indicators dynamically warning when classes are near capacity or fully booked, with enrolled student roster modals.
-- **Enrollment Guardrails**: Real-time validation preventing duplicate enrollments in the same offering and schedule conflicts.
-- **Philippine Academic Grading**: Standard 1.00–5.00 grading scale with numeric grade conversion, remarks validation (`Passed`, `Failed`, `Incomplete`), and automatic honors detection (President's List $\le 1.25$, Dean's List $\le 1.50$).
-- **Official Print-Ready Transcript**: Browser-native `@media print` formatted transcript view with university header, term-by-term course grades, and aggregate GPA.
-- **Adaptive UI & Design System**: Responsive sidebar navigation, dark crimson/champagne collegiate theme, high-contrast light mode, custom scrollbars, and **Poppins** typography.
+- **Live Course Offering Capacity**: Seats taken in every section, a plain "Full" when none are left, and the class list one click away.
+- **Enrollment Guardrails**: The API refuses duplicate enrollments, full sections and self-enrollment outside the current term. When only some of a batch is refused, the screen lists each reason.
+- **Philippine Academic Grading**: Standard 1.00–5.00 grading scale with numeric grade conversion, remarks validation (`Passed`, `Failed`, `Incomplete`), and automatic standing (Dean's List, First Honors up to 1.50 and Second Honors up to 1.75).
+- **Printable Academic Record**: Term-by-term courses, grades and averages, with a print stylesheet.
+- **Interface**: One set of colour tokens, tables that become stacked records on a phone, visible keyboard focus, and a deep red accent kept for the main action and the current page.
 
 ---
 
@@ -140,7 +140,7 @@ Start the dedicated PostgreSQL 17 Docker container on port `5433`:
 docker run -d \
   --name sims-postgres \
   -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_PASSWORD=<choose-a-password> \
   -e POSTGRES_DB=sims_db \
   -p 5433:5432 \
   postgres:17-alpine
@@ -153,12 +153,12 @@ docker run -d \
 Configure environment variables and run database migrations & seeding:
 
 ```bash
-# Setup backend environment (configured for localhost:5433)
 cd backend
 cp .env.example .env
+# Edit .env: set your database password and a JWT_SECRET. Nothing starts without them.
 
-# Run Prisma migrations and seed realistic academic data
-npx prisma migrate deploy
+# Create the tables, then load fictional demo data (this deletes existing rows)
+npx prisma db push
 npx prisma db seed
 
 # Return to root
@@ -197,9 +197,10 @@ The repository enforces automated testing across both backend and frontend layer
 
 | Test Suite | Test Files | Tests | Key Areas Covered |
 |---|:---:|:---:|---|
-| **Backend REST API** | 8 suites | **45 passed** | JWT authentication, bcrypt password validation, `StudentIsolationGuard` object-level security, duplicate enrollment prevention, grade validation (1.00–5.00), and academic record GPA/honors computation. |
-| **Frontend Client** | 6 suites | **70 passed** | Axios interceptors, 401 session purge, 422 field error mapping, student directory search, offering form UX, enrollment permission matrix, theme context, and user management. |
-| **Total Automated Tests** | **14 suites** | **115 passed** | **100% test pass rate across unit, integration, and security boundaries.** |
+| **Backend unit** | 10 files | **72 passed** | JWT authentication, required secrets, `StudentIsolationGuard`, enrollment rules, grade validation (1.00–5.00), and academic record GPA and honors. |
+| **Backend end-to-end** | 2 files | **14 passed** | Real HTTP requests as each role against the seeded database. Run with `pnpm --filter backend test:e2e`. |
+| **Frontend** | 6 files | **56 passed** | API error mapping, 401 session handling, grade entry rules, dashboard work lists, navigation by role, theme. |
+| **Total** | **18 files** | **142 passed** | |
 
 ### Running Tests
 
@@ -239,7 +240,7 @@ student-information-management/
 ├── backend/                       # NestJS 12 Authoritative REST API
 │   ├── prisma/
 │   │   ├── schema.prisma          # Relational schema (Users, Students, Courses, etc.)
-│   │   └── seed.ts                # Deterministic seed script (100 students, 20 offerings)
+│   │   └── seed.ts                # Fictional demo data (160 students, 86 offerings)
 │   ├── src/
 │   │   ├── auth/                  # JWT auth, Passport strategy, bcrypt hashing
 │   │   ├── users/                 # User entity, role management, password updates
@@ -258,12 +259,12 @@ student-information-management/
 │   ├── src/
 │   │   ├── api/                   # Central Axios client & error normalizer
 │   │   ├── components/
-│   │   │   ├── ui/                # Button, Modal, ConfirmDialog, StatusBadge, ThemeToggle
-│   │   │   └── data/              # DataTable and Pagination components
+│   │   │   ├── ui/                # Button, Input, Modal, FormDialog, Notice, SearchSelect
+│   │   │   └── data/              # DataTable, Filters, Pagination, Meter
 │   │   ├── context/               # AuthContext (session & demo picker) & ThemeContext
 │   │   ├── features/
 │   │   │   ├── auth/              # LoginPage & one-click demo role picker
-│   │   │   ├── dashboard/         # Role-adaptive Dashboard & KPI cards
+│   │   │   ├── dashboard/         # What each role has to act on
 │   │   │   ├── users/             # User & Faculty provisioning directory
 │   │   │   ├── students/          # Student registry with search & filters
 │   │   │   ├── programs/          # Degree programs catalog & modal forms
@@ -276,7 +277,8 @@ student-information-management/
 │   │   ├── layouts/               # AppShell, responsive Sidebar, Header
 │   │   ├── routes/                # ProtectedRoute, RoleGuard, AppRouter
 │   │   ├── types/                 # TypeScript models matching backend OpenAPI schemas
-│   │   └── utils/                 # GPA calculations, date formatters, and helpers
+│   │   ├── hooks/                 # useForm and useListState
+│   │   └── utils.ts               # Names, dates and grade text
 │   └── tests/                     # Vitest UI unit & error normalization tests
 │
 ├── docs/                          # Architectural & Contract Documentation

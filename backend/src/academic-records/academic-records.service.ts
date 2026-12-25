@@ -81,7 +81,9 @@ export class AcademicRecordsService {
           termEarned += credits;
         }
 
-        if (e.grade && !isDropped) {
+        // An incomplete has no final grade yet, so it stays out of the average.
+        const isIncomplete = ['Incomplete', 'INC'].includes(e.grade?.remarks ?? '');
+        if (e.grade && !isDropped && !isIncomplete) {
           termWeightedGradeSum += e.grade.numericGrade * course.credits;
           termGradedUnits += course.credits;
 

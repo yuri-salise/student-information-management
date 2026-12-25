@@ -1,179 +1,231 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap');
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --color-canvas-root: var(--canvas-root);
-  --color-canvas-surface: var(--canvas-surface);
-  --color-maroon-dark: var(--maroon-dark);
-  --color-maroon: var(--maroon);
-  --color-maroon-light: var(--maroon-light);
-  --color-garnet: var(--garnet);
-  --color-garnet-light: var(--garnet-light);
-  --color-flame: var(--flame);
-  --color-flame-light: var(--flame-light);
-  --color-champagne: var(--champagne);
-  --color-champagne-light: var(--champagne-light);
-  --color-champagne-muted: var(--champagne-muted);
-  --color-champagne-dark: var(--champagne-dark);
-}
-
+/*
+ * One palette, named by job. Screens use these tokens only.
+ * The school red (accent) marks the main action and the current place, nothing else.
+ */
 :root {
-  /* Default: Dark Crimson Dominant Palette */
-  --canvas-root: #140002;
-  --canvas-surface: #240003;
-  --maroon-dark: #380004;
-  --maroon: #5E0006;
-  --maroon-light: #730008;
-  --garnet: #9B0F06;
-  --garnet-light: #B8190E;
-  --flame: #D53E0F;
-  --flame-light: #E85020;
-  --champagne: #EED9B9;
-  --champagne-light: #FAF3E7;
-  --champagne-muted: #BFA88F;
-  --champagne-dark: #8F7860;
-  color-scheme: dark;
-}
-
-.light {
-  /* Collegiate Light Palette */
-  --canvas-root: #FAF7F5;
-  --canvas-surface: #FFFFFF;
-  --maroon-dark: #F3EAE6;
-  --maroon: #EFE4DF;
-  --maroon-light: #E5D5CE;
-  --garnet: #9B0F06;
-  --garnet-light: #B8190E;
-  --flame: #D53E0F;
-  --flame-light: #E85020;
-  --champagne: #3B1215;
-  --champagne-light: #1A0406;
-  --champagne-muted: #7E6360;
-  --champagne-dark: #A38C89;
+  --page: #f3f5f7;
+  --surface: #ffffff;
+  --sunken: #f3f5f7;
+  --line: #dde1e7;
+  --line-strong: #b9c0ca;
+  --ink: #18202b;
+  --muted: #566172;
+  --accent: #8c1c24;
+  --accent-hover: #73141b;
+  --accent-text: #8c1c24;
+  --accent-soft: #f7ecec;
+  --ok: #1c6b45;
+  --ok-soft: #e9f4ee;
+  --warn: #8a5300;
+  --warn-soft: #fcf3e3;
+  --bad: #b3261e;
+  --bad-soft: #fcedeb;
+  --focus: #1f5fbf;
   color-scheme: light;
 }
 
+.dark {
+  --page: #12161c;
+  --surface: #1a2028;
+  --sunken: #222933;
+  --line: #2e3743;
+  --line-strong: #4a5666;
+  --ink: #e8ebef;
+  --muted: #a1abb9;
+  --accent: #a5303a;
+  --accent-hover: #b83c47;
+  --accent-text: #f0969c;
+  --accent-soft: #3a2227;
+  --ok: #7cc9a0;
+  --ok-soft: #1c3128;
+  --warn: #e3b566;
+  --warn-soft: #362b18;
+  --bad: #f2968e;
+  --bad-soft: #3d2322;
+  --focus: #8ab4f8;
+  color-scheme: dark;
+}
+
+@theme {
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+}
+
 @layer base {
-  html,
   body {
-    font-family: var(--font-sans);
-    background-color: var(--color-canvas-root);
-    color: var(--color-champagne);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background: var(--page);
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
 
-  button,
-  input,
-  optgroup,
-  select,
-  textarea {
-    font-family: inherit;
+  button:not(:disabled),
+  select:not(:disabled),
+  [role='option'] {
+    cursor: pointer;
   }
 
-  /* Custom scrollbar for theme */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  ::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
   }
-  ::-webkit-scrollbar-track {
-    background: var(--canvas-root);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--maroon);
-    border-radius: 4px;
-    border: 1px solid rgba(238, 217, 185, 0.1);
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--garnet);
+
+  /* iOS zooms the page when a focused field is smaller than 16px */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 1rem !important;
+    }
   }
 }
 
-/* ========================================================================= */
-/* Animations, Effects & Visual Utilities                                    */
-/* ========================================================================= */
+/* Unlayered on purpose, so no utility class can switch keyboard focus off. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[role='dialog']:focus-visible {
+  outline: none;
+}
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+/* Shared shape for text fields, selects and pickers */
+.field {
+  width: 100%;
+  min-height: 2.375rem;
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.field:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.field:focus {
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+.field[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+.field:disabled {
+  background: var(--sunken);
+  color: var(--muted);
+}
+
+/* Tables: ledger on a desk, stacked records on a phone */
+.data-table th,
+.data-table td {
+  padding: 0.625rem 1rem;
+  vertical-align: middle;
+}
+.data-table tbody tr + tr {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 639px) {
+  .data-table.stack,
+  .data-table.stack tbody {
+    display: block;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .data-table.stack thead {
+    display: none;
+  }
+  .data-table.stack tbody tr {
+    display: block;
+    padding: 0.75rem 1rem;
+  }
+  .data-table.stack tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: auto !important;
+    padding: 0.1875rem 0;
+    text-align: right;
+  }
+  .data-table.stack tbody td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 400;
+    flex-shrink: 0;
+    color: var(--muted);
+    text-align: left;
+  }
+  .data-table.stack tbody td.cell-title {
+    display: block;
+    padding-bottom: 0.375rem;
+    text-align: left;
+  }
+  .data-table.stack tbody td.cell-actions {
+    justify-content: flex-start;
+    padding-top: 0.5rem;
   }
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 12px -2px rgba(213, 62, 15, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 22px 2px rgba(213, 62, 15, 0.4);
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-slide-up {
-  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 3s ease-in-out infinite;
-}
-
-.card-hover {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.35);
-  border-color: rgba(213, 62, 15, 0.45);
-}
-
-.glass-panel {
-  backdrop-filter: blur(12px);
-  background-color: color-mix(in srgb, var(--canvas-surface) 90%, transparent);
-  border: 1px solid color-mix(in srgb, var(--garnet) 35%, transparent);
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
 }
 
 @media print {
-  body {
-    background-color: #ffffff !important;
-    color: #000000 !important;
+  :root,
+  .dark {
+    --page: #ffffff;
+    --surface: #ffffff;
+    --sunken: #ffffff;
+    --line: #c8c8c8;
+    --ink: #000000;
+    --muted: #333333;
+    --accent-text: #000000;
+    color-scheme: light;
   }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* A record's name opens the record */
+.record-link {
+  border-radius: 2px;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.record-link:hover {
+  color: var(--accent-text);
+  text-decoration-color: currentColor;
 }

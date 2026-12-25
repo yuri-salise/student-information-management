@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ConflictException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import { CreateGradeDto } from './dto/create-grade.dto.js';
@@ -42,6 +43,13 @@ export class GradesService {
       } else {
         derivedRemarks = 'Failed';
       }
+    }
+
+    const contradiction = numericGrade <= 3.0 ? 'Failed' : 'Passed';
+    if (derivedRemarks === contradiction) {
+      throw new BadRequestException(
+        `A grade of ${numericGrade.toFixed(2)} cannot be recorded as ${contradiction}.`,
+      );
     }
 
     return {
@@ -93,7 +101,7 @@ export class GradesService {
     if (termId) {
       where.enrollment = {
         ...where.enrollment,
-        courseOffering: { termId },
+        courseOffering: { ...where.enrollment?.courseOffering, termId },
       };
     }
 
@@ -103,7 +111,7 @@ export class GradesService {
         where,
         skip,
         take: limit,
-        orderBy: { [sortBy]: sortOrder },
+        orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }],
         include: {
           enrollment: {
             include: {
@@ -195,6 +203,12 @@ export class GradesService {
         'Object-level access violation: You cannot view grades of another student.',
       );
     }
+    if (
+      currentUser.role === 'INSTRUCTOR' &&
+      grade.enrollment.courseOffering.instructorId !== currentUser.id
+    ) {
+      throw new ForbiddenException('Instructors may only view grades for their own sections.');
+    }
 
     return grade;
   }
@@ -226,6 +240,10 @@ export class GradesService {
           'Unauthorized: Instructors may only submit grades for course offerings assigned to them.',
         );
       }
+    }
+
+    if (enrollment.status === 'DROPPED') {
+      throw new ConflictException('This student dropped the course, so it cannot be graded.');
     }
 
     const { letterGrade, remarks } = this.deriveGradeDetails(
@@ -279,10 +297,12 @@ export class GradesService {
     }
 
     const targetNumericGrade = dto.numericGrade ?? grade.numericGrade;
+    // A new number makes the old letter and remarks wrong, so derive them again.
+    const kept = targetNumericGrade === grade.numericGrade ? grade : undefined;
     const { letterGrade, remarks } = this.deriveGradeDetails(
       targetNumericGrade,
-      dto.letterGrade ?? grade.letterGrade,
-      dto.remarks ?? grade.remarks,
+      dto.letterGrade ?? kept?.letterGrade,
+      dto.remarks ?? kept?.remarks,
     );
 
     return this.prisma.grade.update({

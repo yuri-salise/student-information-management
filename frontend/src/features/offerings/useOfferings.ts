@@ -9,7 +9,7 @@ import type {
   PaginatedResult,
 } from '../../types';
 
-export function useOfferings(query: CourseOfferingQuery = {}) {
+export function useOfferings(query: CourseOfferingQuery = {}, enabled = true) {
   return useQuery<PaginatedResult<CourseOffering>>({
     queryKey: ['course-offerings', query],
     queryFn: () =>
@@ -17,6 +17,7 @@ export function useOfferings(query: CourseOfferingQuery = {}) {
         '/course-offerings',
         { params: query },
       ),
+    enabled,
   });
 }
 

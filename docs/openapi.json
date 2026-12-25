@@ -31,6 +31,296 @@
         ]
       }
     },
+    "/api/v1/users": {
+      "get": {
+        "operationId": "UsersController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search term across text fields",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field name to sort by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "description": "Filter by user role (or comma-separated roles e.g. ADMIN,REGISTRAR)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter by account active status",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user accounts retrieved."
+          },
+          "403": {
+            "description": "Forbidden for Instructor or Student roles."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "List user accounts with search, role filters, active status filter, and pagination",
+        "tags": [
+          "Users"
+        ]
+      },
+      "post": {
+        "operationId": "UsersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User account created successfully."
+          },
+          "400": {
+            "description": "Validation failure."
+          },
+          "403": {
+            "description": "Non-admin cannot create Admin role."
+          },
+          "409": {
+            "description": "Email address already in use."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new user account (Instructor, Staff, Student, Admin)",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "operationId": "UsersController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "User UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User account details found."
+          },
+          "404": {
+            "description": "User not found."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get user account details by ID",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "User UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User account updated successfully."
+          },
+          "404": {
+            "description": "User not found."
+          },
+          "409": {
+            "description": "Email conflict."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update user account profile or credentials",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/status": {
+      "patch": {
+        "operationId": "UsersController_toggleStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "User UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account status toggled successfully."
+          },
+          "404": {
+            "description": "User not found."
+          },
+          "409": {
+            "description": "Cannot deactivate own logged-in account."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Toggle active status (activate/deactivate account)",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/students/{studentId}/provision": {
+      "post": {
+        "operationId": "UsersController_provisionStudentAccount",
+        "parameters": [
+          {
+            "name": "studentId",
+            "required": true,
+            "in": "path",
+            "description": "Student UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Portal account created and linked to student."
+          },
+          "404": {
+            "description": "Student not found."
+          },
+          "409": {
+            "description": "Student already has account or email conflict."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Provision a student portal login user account for an existing student",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "AuthController_login",
@@ -783,6 +1073,19 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "name": "portalLogin",
+            "required": false,
+            "in": "query",
+            "description": "Only students with a portal login, or only students without one",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
           }
         ],
         "responses": {
@@ -947,6 +1250,52 @@
           }
         ],
         "summary": "Delete or deactivate a student (Admin / Registrar). Deactivates if student has enrollments.",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
+    "/api/v1/students/{id}/account": {
+      "post": {
+        "operationId": "StudentsController_provisionAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Student UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Student portal account provisioned successfully."
+          },
+          "404": {
+            "description": "Student not found."
+          },
+          "409": {
+            "description": "Student already has user account or email conflict."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Provision a student portal user login account (Admin / Registrar)",
         "tags": [
           "Students"
         ]
@@ -1459,6 +1808,42 @@
         ]
       }
     },
+    "/api/v1/enrollments/bulk": {
+      "post": {
+        "operationId": "EnrollmentsController_bulkEnroll",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bulk enrollment process completed."
+          },
+          "400": {
+            "description": "Invalid payload structure."
+          },
+          "403": {
+            "description": "Forbidden if unauthorized role or student attempts enrolling others."
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Bulk enroll students into offerings (Multi-course by student or multi-student by section)",
+        "tags": [
+          "Enrollments"
+        ]
+      }
+    },
     "/api/v1/grades": {
       "get": {
         "operationId": "GradesController_findAll",
@@ -1705,7 +2090,7 @@
             }
           },
           "403": {
-            "description": "Forbidden if a student account queries another student record."
+            "description": "Forbidden for instructors, and for students querying another student."
           },
           "404": {
             "description": "Student not found."
@@ -1743,6 +2128,123 @@
       }
     },
     "schemas": {
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "faculty@sims.edu",
+            "description": "Unique user login email address"
+          },
+          "password": {
+            "type": "string",
+            "example": "Secret123!",
+            "description": "User account initial password (min 6 chars)"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Alan",
+            "description": "User first name"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Turing",
+            "description": "User last name"
+          },
+          "role": {
+            "type": "string",
+            "example": "INSTRUCTOR",
+            "enum": [
+              "ADMIN",
+              "REGISTRAR",
+              "INSTRUCTOR",
+              "STUDENT"
+            ],
+            "description": "System authorization role"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the account is active for login",
+            "default": true
+          },
+          "studentId": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "description": "Student UUID to associate if role is STUDENT"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "firstName",
+          "lastName",
+          "role"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "faculty@sims.edu",
+            "description": "Updated email address"
+          },
+          "password": {
+            "type": "string",
+            "example": "NewSecret123!",
+            "description": "Updated password (min 6 chars)"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Alan",
+            "description": "User first name"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Turing",
+            "description": "User last name"
+          },
+          "role": {
+            "type": "string",
+            "example": "INSTRUCTOR",
+            "enum": [
+              "ADMIN",
+              "REGISTRAR",
+              "INSTRUCTOR",
+              "STUDENT"
+            ],
+            "description": "System authorization role"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the account is active"
+          },
+          "studentId": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          }
+        }
+      },
+      "ProvisionAccountDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "example": "StudentPass123!",
+            "description": "Initial login password (min 6 characters)"
+          },
+          "email": {
+            "type": "string",
+            "example": "custom.student@sims.edu",
+            "description": "Optional override login email"
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
       "LoginDto": {
         "type": "object",
         "properties": {
@@ -2045,6 +2547,16 @@
             "type": "string",
             "example": "user-uuid-here",
             "description": "Optional linked login user account UUID"
+          },
+          "createPortalAccount": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether to automatically provision a portal login user account for the student"
+          },
+          "portalPassword": {
+            "type": "string",
+            "example": "StudentPass123!",
+            "description": "Initial portal login password if createPortalAccount is true (min 6 chars)"
           }
         },
         "required": [
@@ -2126,6 +2638,16 @@
             "type": "string",
             "example": "user-uuid-here",
             "description": "Optional linked login user account UUID"
+          },
+          "createPortalAccount": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether to automatically provision a portal login user account for the student"
+          },
+          "portalPassword": {
+            "type": "string",
+            "example": "StudentPass123!",
+            "description": "Initial portal login password if createPortalAccount is true (min 6 chars)"
           }
         }
       },
@@ -2217,6 +2739,43 @@
           }
         }
       },
+      "BulkEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "example": "student-uuid",
+            "description": "Target student UUID when enrolling one student into multiple course offerings"
+          },
+          "courseOfferingIds": {
+            "example": [
+              "offering-uuid-1",
+              "offering-uuid-2"
+            ],
+            "description": "Array of Course Offering UUIDs to enroll the student into",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "courseOfferingId": {
+            "type": "string",
+            "example": "offering-uuid",
+            "description": "Target course offering UUID when enrolling multiple students into one section"
+          },
+          "studentIds": {
+            "example": [
+              "student-uuid-1",
+              "student-uuid-2"
+            ],
+            "description": "Array of Student UUIDs to enroll into the course offering",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "CreateEnrollmentDto": {
         "type": "object",
         "properties": {
@@ -2265,7 +2824,7 @@
           "numericGrade": {
             "type": "number",
             "example": 1.5,
-            "description": "Numeric grade (1.0 to 5.0 Philippine collegiate scale, or 50-100 percentage)"
+            "description": "Numeric grade (1.0 highest, 3.0 passing, 5.0 failed)"
           },
           "letterGrade": {
             "type": "string",

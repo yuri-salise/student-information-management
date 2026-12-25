@@ -11,11 +11,11 @@ describe('Theme Context & Utility Functions', () => {
   });
 
   describe('resolveInitialTheme', () => {
-    it('should default to dark when stored value is null or invalid', () => {
-      expect(resolveInitialTheme(null)).toBe('dark');
-      expect(resolveInitialTheme(undefined)).toBe('dark');
-      expect(resolveInitialTheme('')).toBe('dark');
-      expect(resolveInitialTheme('invalid-theme')).toBe('dark');
+    it('should default to light when stored value is null or invalid', () => {
+      expect(resolveInitialTheme(null)).toBe('light');
+      expect(resolveInitialTheme(undefined)).toBe('light');
+      expect(resolveInitialTheme('')).toBe('light');
+      expect(resolveInitialTheme('invalid-theme')).toBe('light');
     });
 
     it('should restore "light" mode when stored in localStorage', () => {
