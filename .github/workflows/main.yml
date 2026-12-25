@@ -1,97 +1,55 @@
-name: CI/CD Pipeline
+name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   lint-and-test:
     name: Lint and Test
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run Code Quality Checks (Oxlint)
-        run: pnpm -r run lint --if-present
-
-      - name: Run Tests (Vitest)
-        run: pnpm -r run test --if-present
-
-  deploy-backend:
-    name: Build & Deploy Backend (Container)
-    runs-on: ubuntu-latest
-    needs: [lint-and-test]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to Container Registry (Placeholder)
-        run: echo "Replace this step with docker/login-action when credentials are set"
-        # uses: docker/login-action@v3
-        # with:
-        #   registry: ghcr.io
-        #   username: ${{ github.actor }}
-        #   password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build Backend Image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          # Assuming Dockerfile will be in backend directory
-          file: ./backend/Dockerfile
-          # Set push to true once registry login is enabled
-          push: false 
-          tags: student-information-management-backend:latest
-
-  deploy-frontend:
-    name: Deploy Frontend (Vercel)
-    runs-on: ubuntu-latest
-    needs: [lint-and-test]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'pnpm'
-
-      - name: Deploy to Vercel
+    services:
+      postgres:
+        image: postgres:17-alpine
         env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: sims_ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@localhost:5432/sims_ci?schema=public
+      JWT_SECRET: only-for-this-throwaway-ci-database
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generate the Prisma client
+        run: pnpm --filter backend exec prisma generate --config prisma7.config.ts
+
+      - run: pnpm -r run lint --if-present
+
+      - run: pnpm -r run test --if-present
+
+      - run: pnpm -r run build
+
+      - name: Create and fill the test database
         run: |
-          echo "Vercel deployment step scaffolded."
-          echo "To enable, configure the Vercel secrets and uncomment the deployment commands."
-          # npx vercel pull --yes --environment=production --token=$VERCEL_TOKEN
-          # npx vercel build --prod --token=$VERCEL_TOKEN
-          # npx vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+          pnpm --filter backend exec prisma db push --config prisma7.config.ts
+          pnpm --filter backend run seed
+
+      - run: pnpm --filter backend run test:e2e
