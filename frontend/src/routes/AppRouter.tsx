@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RoleGuard } from './RoleGuard';
+import { MANAGER_ROLES, RECORD_ROLES, STAFF_ROLES } from '../types/auth';
 import { AppShell } from '../layouts/AppShell';
 import { LoginPage } from '../features/auth/LoginPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
@@ -38,7 +39,7 @@ export const AppRouter: FC = () => {
           <Route
             path="/students"
             element={
-              <RoleGuard allowedRoles={['ADMIN', 'REGISTRAR', 'INSTRUCTOR']}>
+              <RoleGuard allowedRoles={STAFF_ROLES}>
                 <StudentsPage />
               </RoleGuard>
             }
@@ -47,7 +48,7 @@ export const AppRouter: FC = () => {
           <Route
             path="/users"
             element={
-              <RoleGuard allowedRoles={['ADMIN', 'REGISTRAR']}>
+              <RoleGuard allowedRoles={MANAGER_ROLES}>
                 <UsersPage />
               </RoleGuard>
             }
@@ -64,15 +65,15 @@ export const AppRouter: FC = () => {
           <Route path="/enrollments" element={<EnrollmentsPage />} />
 
           <Route path="/grades" element={<GradesPage />} />
- 
-           <Route
-             path="/academic-record"
-             element={
-               <RoleGuard allowedRoles={['STUDENT', 'ADMIN', 'REGISTRAR', 'INSTRUCTOR']}>
-                 <AcademicRecordPage />
-               </RoleGuard>
-             }
-           />
+
+          <Route
+            path="/academic-record"
+            element={
+              <RoleGuard allowedRoles={RECORD_ROLES}>
+                <AcademicRecordPage />
+              </RoleGuard>
+            }
+          />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

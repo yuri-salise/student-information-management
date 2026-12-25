@@ -22,7 +22,7 @@ export const THEME_STORAGE_KEY = 'sims-theme';
 
 export function resolveInitialTheme(
   storedValue: string | null | undefined,
-  defaultTheme: Theme = 'dark'
+  defaultTheme: Theme = 'light'
 ): Theme {
   if (storedValue === 'light' || storedValue === 'dark') {
     return storedValue;
@@ -50,7 +50,7 @@ export interface ThemeProviderProps {
 
 export const ThemeProvider: FC<ThemeProviderProps> = ({
   children,
-  defaultTheme = 'dark',
+  defaultTheme = 'light',
 }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {

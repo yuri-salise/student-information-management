@@ -58,3 +58,11 @@ export function useDeleteProgram() {
     },
   });
 }
+
+/** Every department that runs a program, plus the one already in use on a record. */
+export function useDepartments(current?: string): string[] {
+  const { data = [] } = usePrograms();
+  return [...new Set([...data.map((p) => p.department ?? ''), current ?? ''])]
+    .filter(Boolean)
+    .sort();
+}

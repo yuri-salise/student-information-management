@@ -15,11 +15,11 @@ export interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const DEMO_CREDENTIALS: Record<UserRole, { email: string; password: string; label: string }> = {
-  ADMIN: { email: 'admin@sims.edu', password: 'Password123!', label: 'Administrator' },
-  REGISTRAR: { email: 'registrar@sims.edu', password: 'Password123!', label: 'Registrar' },
-  INSTRUCTOR: { email: 'instructor.smith@sims.edu', password: 'Password123!', label: 'Instructor' },
-  STUDENT: { email: 'student.demo@sims.edu', password: 'Password123!', label: 'Student (Demo)' },
+export const DEMO_CREDENTIALS: Record<UserRole, { email: string; password: string }> = {
+  ADMIN: { email: 'admin@sims.edu', password: 'Password123!' },
+  REGISTRAR: { email: 'registrar@sims.edu', password: 'Password123!' },
+  INSTRUCTOR: { email: 'instructor.smith@sims.edu', password: 'Password123!' },
+  STUDENT: { email: 'student.demo@sims.edu', password: 'Password123!' },
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -72,10 +72,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [queryClient]);
 
   const login = async (email: string, password: string) => {
-    queryClient.clear();
     const res = await apiClient.post<AuthResponse, AuthResponse>('/auth/login', { email, password });
     localStorage.setItem('sims_access_token', res.accessToken);
     localStorage.setItem('sims_user', JSON.stringify(res.user));
+    // After the new token is stored, so nothing can refill the cache as the previous user
+    queryClient.clear();
     setToken(res.accessToken);
     setUser(res.user);
   };
@@ -95,7 +96,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const switchDemoAccount = async (role: UserRole) => {
-    queryClient.clear();
     const creds = DEMO_CREDENTIALS[role];
     await login(creds.email, creds.password);
   };

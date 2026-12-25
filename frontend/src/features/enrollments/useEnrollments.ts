@@ -10,13 +10,14 @@ import type {
   PaginatedResult,
 } from '../../types';
 
-export function useEnrollments(query: EnrollmentQuery = {}) {
+export function useEnrollments(query: EnrollmentQuery = {}, enabled = true) {
   return useQuery<PaginatedResult<Enrollment>>({
     queryKey: ['enrollments', query],
     queryFn: () =>
       apiClient.get<PaginatedResult<Enrollment>, PaginatedResult<Enrollment>>('/enrollments', {
         params: query,
       }),
+    enabled,
   });
 }
 

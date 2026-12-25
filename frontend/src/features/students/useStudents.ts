@@ -6,8 +6,6 @@ import type {
   CreateStudentDto,
   UpdateStudentDto,
   PaginatedResult,
-  Program,
-  AcademicRecord,
 } from '../../types';
 
 export function useStudents(query: StudentQuery = {}) {
@@ -22,31 +20,6 @@ export function useStudent(id?: string | null) {
     queryKey: ['students', id],
     queryFn: () => apiClient.get(`/students/${id}`),
     enabled: !!id,
-  });
-}
-
-export function useStudentAcademicRecord(studentId?: string | null) {
-  return useQuery<AcademicRecord | null>({
-    queryKey: ['students', studentId, 'academic-record'],
-    queryFn: async () => {
-      if (!studentId) return null;
-      try {
-        return await apiClient.get<AcademicRecord, AcademicRecord>(
-          `/students/${studentId}/academic-record`,
-        );
-      } catch {
-        return null;
-      }
-    },
-    enabled: !!studentId,
-  });
-}
-
-export function usePrograms() {
-  return useQuery<Program[]>({
-    queryKey: ['programs'],
-    queryFn: () => apiClient.get('/programs'),
-    staleTime: 5 * 60 * 1000,
   });
 }
 

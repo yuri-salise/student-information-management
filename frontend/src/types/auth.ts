@@ -27,3 +27,8 @@ export interface LoginPayload {
   email: string;
   password: string;
 }
+
+/** Who may open which part of the app. The API enforces the same lists. */
+export const MANAGER_ROLES: UserRole[] = ['ADMIN', 'REGISTRAR'];
+export const STAFF_ROLES: UserRole[] = [...MANAGER_ROLES, 'INSTRUCTOR'];
+export const RECORD_ROLES: UserRole[] = [...MANAGER_ROLES, 'STUDENT'];

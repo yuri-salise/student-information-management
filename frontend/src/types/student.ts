@@ -38,6 +38,7 @@ export interface StudentQuery {
   programId?: string;
   status?: StudentStatus;
   yearLevel?: number;
+  portalLogin?: 'yes' | 'no';
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   page?: number;
@@ -61,4 +62,6 @@ export interface CreateStudentDto {
   portalPassword?: string;
 }
 
-export type UpdateStudentDto = Partial<CreateStudentDto>;
+export type UpdateStudentDto = Partial<Omit<CreateStudentDto, 'dateOfBirth'>> & {
+  dateOfBirth?: string | null;
+};

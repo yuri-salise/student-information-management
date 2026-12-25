@@ -10,7 +10,7 @@ describe('User Management and Role Access', () => {
         return item.allowedRoles.includes('ADMIN');
       });
 
-      const usersItem = adminNav.find((item) => item.name === 'Users & Faculty');
+      const usersItem = adminNav.find((item) => item.name === 'Users and faculty');
       expect(usersItem).toBeDefined();
       expect(usersItem?.href).toBe('/users');
     });
@@ -21,7 +21,7 @@ describe('User Management and Role Access', () => {
         return item.allowedRoles.includes('REGISTRAR');
       });
 
-      const usersItem = registrarNav.find((item) => item.name === 'Users & Faculty');
+      const usersItem = registrarNav.find((item) => item.name === 'Users and faculty');
       expect(usersItem).toBeDefined();
       expect(usersItem?.href).toBe('/users');
     });
@@ -32,7 +32,7 @@ describe('User Management and Role Access', () => {
         return item.allowedRoles.includes('INSTRUCTOR');
       });
 
-      const usersItem = instructorNav.find((item) => item.name === 'Users & Faculty');
+      const usersItem = instructorNav.find((item) => item.name === 'Users and faculty');
       expect(usersItem).toBeUndefined();
     });
 
@@ -42,7 +42,7 @@ describe('User Management and Role Access', () => {
         return item.allowedRoles.includes('STUDENT');
       });
 
-      const usersItem = studentNav.find((item) => item.name === 'Users & Faculty');
+      const usersItem = studentNav.find((item) => item.name === 'Users and faculty');
       expect(usersItem).toBeUndefined();
     });
   });

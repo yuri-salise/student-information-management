@@ -47,6 +47,8 @@ export interface CourseOffering {
     email: string;
   } | null;
   enrolledCount: number;
+  /** Only on list responses. */
+  gradedCount?: number;
   availableSeats: number;
   isFull: boolean;
 }
@@ -132,7 +134,10 @@ export interface CreateCourseOfferingDto {
   room?: string;
 }
 
-export type UpdateCourseOfferingDto = Partial<CreateCourseOfferingDto>;
+/** `null` leaves the section without an instructor. */
+export type UpdateCourseOfferingDto = Partial<Omit<CreateCourseOfferingDto, 'instructorId'>> & {
+  instructorId?: string | null;
+};
 
 export interface CourseOfferingQuery {
   page?: number;

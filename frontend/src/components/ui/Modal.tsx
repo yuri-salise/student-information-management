@@ -1,175 +1,105 @@
-import {
-  useEffect,
-  useRef,
-  useId,
-  type ReactNode,
-  type FC,
-  type MouseEvent,
-  type KeyboardEvent,
-} from 'react';
+import { useEffect, useId, useRef, type FC, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export interface ModalProps {
-  isOpen: boolean;
   onClose: () => void;
-  title?: ReactNode;
+  title: ReactNode;
   description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   size?: ModalSize;
-  closeOnClickOutside?: boolean;
-  closeOnEsc?: boolean;
-  showCloseButton?: boolean;
-  className?: string;
+  /** False while a save is running, so a stray Escape cannot drop it. */
+  dismissible?: boolean;
 }
 
 const sizeClasses: Record<ModalSize, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-2xl',
-  full: 'max-w-4xl',
+  sm: 'sm:max-w-md',
+  md: 'sm:max-w-lg',
+  lg: 'sm:max-w-2xl',
+  xl: 'sm:max-w-3xl',
+  full: 'sm:max-w-5xl',
 };
 
+/** Render it only while it is open. */
 export const Modal: FC<ModalProps> = ({
-  isOpen,
   onClose,
   title,
   description,
   children,
   footer,
   size = 'md',
-  closeOnClickOutside = true,
-  closeOnEsc = true,
-  showCloseButton = true,
-  className = '',
+  dismissible = true,
 }) => {
-  const modalRef = useRef<HTMLDivElement>(null);
-  const previouslyFocusedElement = useRef<HTMLElement | null>(null);
-  const baseId = useId();
-  const titleId = title ? `${baseId}-title` : undefined;
-  const descId = description ? `${baseId}-desc` : undefined;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const pressedBackdrop = useRef(false);
 
-  // Escape key listener & body scroll locking
+  // Runs once per opening: typing in a form must never move focus.
   useEffect(() => {
-    if (!isOpen) return;
-
-    previouslyFocusedElement.current = document.activeElement as HTMLElement | null;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    // Focus the modal container
-    modalRef.current?.focus();
-
-    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (closeOnEsc && e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-      previouslyFocusedElement.current?.focus();
-    };
-  }, [isOpen, closeOnEsc, onClose]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (closeOnClickOutside && e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
-  const handleContainerKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    // Basic Tab-key boundary cycling inside dialog
-    if (e.key !== 'Tab' || !modalRef.current) return;
-
-    const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    const dialog = dialogRef.current!;
+    const opener = document.activeElement as HTMLElement | null;
+    dialog.showModal();
+    const firstField = bodyRef.current?.querySelector<HTMLElement>(
+      'input:not(:disabled), select:not(:disabled), textarea:not(:disabled)',
     );
-    if (focusableElements.length === 0) return;
+    (firstField ?? dialog).focus();
+    return () => {
+      dialog.close();
+      opener?.focus();
+    };
+  }, []);
 
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-
-    if (e.shiftKey && document.activeElement === firstElement) {
-      e.preventDefault();
-      lastElement.focus();
-    } else if (!e.shiftKey && document.activeElement === lastElement) {
-      e.preventDefault();
-      firstElement.focus();
-    }
-  };
+  const close = () => dismissible && onClose();
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs transition-opacity"
-      onClick={handleBackdropClick}
-      aria-hidden="false"
+    <dialog
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        close();
+      }}
+      onMouseDown={(e) => {
+        pressedBackdrop.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (pressedBackdrop.current && e.target === e.currentTarget) close();
+      }}
+      className={`m-0 h-dvh max-h-none w-full max-w-none bg-surface text-ink backdrop:bg-black/45 sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-lg sm:shadow-2xl ${sizeClasses[size]}`}
     >
-      <div
-        ref={modalRef}
-        role="dialog"
-        tabIndex={-1}
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descId}
-        onKeyDown={handleContainerKeyDown}
-        className={`relative w-full bg-maroon-dark rounded-2xl shadow-2xl border border-garnet/50 overflow-hidden flex flex-col outline-none animate-in fade-in zoom-in-95 duration-150 text-champagne ${sizeClasses[size]} ${className}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        {(title || showCloseButton) && (
-          <div className="flex items-start justify-between px-6 py-5 border-b border-maroon/60 bg-canvas-surface/60">
-            <div>
-              {title && (
-                <h2
-                  id={titleId}
-                  className="text-lg font-bold text-champagne-light tracking-tight leading-6"
-                >
-                  {title}
-                </h2>
-              )}
-              {description && (
-                <p id={descId} className="text-xs text-champagne-muted mt-1">
-                  {description}
-                </p>
-              )}
-            </div>
-            {showCloseButton && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close dialog"
-                className="rounded-lg p-1.5 text-champagne-muted hover:text-champagne-light hover:bg-maroon transition-colors cursor-pointer -mr-2"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            )}
+      <div className="flex h-full flex-col sm:max-h-[calc(100dvh-3rem)]">
+        <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-lg leading-6 font-semibold">
+              {title}
+            </h2>
+            {description && <div className="mt-0.5 text-sm text-muted">{description}</div>}
           </div>
-        )}
-
-        {/* Content Body */}
-        <div className="px-6 py-5 overflow-y-auto max-h-[calc(85vh-8rem)] text-sm text-champagne">
+          <button
+            type="button"
+            onClick={close}
+            disabled={!dismissible}
+            aria-label="Close"
+            className="-my-1 -mr-2 grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-sunken hover:text-ink disabled:opacity-50"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </header>
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
           {children}
         </div>
-
-        {/* Footer */}
         {footer && (
-          <div className="px-6 py-4 bg-canvas-surface/80 border-t border-maroon/60 flex items-center justify-end gap-3 rounded-b-2xl">
+          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5">
             {footer}
-          </div>
+          </footer>
         )}
       </div>
-    </div>
+    </dialog>
   );
 };
